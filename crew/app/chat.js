@@ -10,7 +10,7 @@ const CREW = {
   marketer: ["Marketing", "Writes clips and store pages"], "live-ops": ["Stats", "Reads your game's numbers"],
 };
 const name = (id) => CREW[id]?.[0] || title(id);
-const face = (id, cls = "") => el("img", { class: "face " + cls, src: `/crew/${CREW[id] ? id : "lead"}.png`, alt: "" });
+const face = (id, cls = "") => el("span", { class: "face " + cls, "data-is": CREW[id] ? id : "lead", "aria-hidden": "true" }, icon(CREW[id] ? id : "lead", 16));
 const AI = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini" };
 const machine = () => state.setup?.os === "mac" ? "Mac" : "PC";
 const cheer = (err) => toast(err.message);
@@ -173,7 +173,7 @@ function alertOwner(head, body) {
   if (!document.hidden) return;
   document.title = head + " - Game Crew";
   if ("Notification" in window && Notification.permission === "granted") {
-    const n = new Notification(head, { body, icon: "/crew/lead.png", tag: "crew" });
+    const n = new Notification(head, { body, icon: "/crew/logo.png", tag: "crew" });
     n.onclick = () => { window.focus(); show("chat"); n.close(); };
   }
 }

@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Crew</title>
-<link rel="icon" href="/crew/lead.png">
+<link rel="icon" href="/crew/logo.png">
 <link rel="stylesheet" href="/app.css">
 </head>
 <body>
-<div id="world" aria-hidden="true"></div>
 <aside id="side" aria-label="Main menu">
-  <p class="brand"><img src="/crew/lead.png" alt="">Game Crew</p>
+  <p class="brand"><img src="/crew/logo.png" alt=""><span>Game Crew<small>Your Roblox studio</small></span></p>
   <button id="jump" type="button"></button>
   <label id="which"><span>Working on</span></label>
   <nav id="nav" aria-label="Pages"></nav>
@@ -20,6 +19,7 @@
 <div id="body">
   <header id="top">
     <button id="menu" type="button" aria-label="Open the menu" aria-expanded="false"></button>
+    <strong id="crumb"></strong>
     <div id="sub" role="group" aria-label="In this part" hidden></div>
     <button id="now" type="button" title="See it on Home"></button>
     <button id="pause" type="button" hidden>Pause all</button>

@@ -21,6 +21,8 @@ function tabs(to) {
   const box = $("sub");
   lastIn[group] = to;
   box.hidden = !subs.length;
+  $("crumb").textContent = inside(to)[1];
+  $("crumb").classList.toggle("more", Boolean(subs.length));
   if (box.dataset.group !== group) {
     box.dataset.group = group;
     box.replaceChildren(...subs.map(([id, label]) => el("button", { type: "button", "data-view": id, onclick: () => { spying.who = ""; show(id); } }, label, badge())));
@@ -35,11 +37,6 @@ function enter(group) {
   show(!subs.length ? group : subs.find((id) => due[id]) || lastIn[group] || subs[0]);
 }
 
-/** The place the crew lives in. It's a still picture, so it costs nothing. Only the clouds, lights and fireflies move, and only on Home. */
-const mood = () => { const h = new Date().getHours(), t = state.settings.theme; return t === "night" || t === "day" ? t : h >= 8 && h < 17 ? "day" : (h >= 5 && h < 8) || (h >= 17 && h < 20) ? "dusk" : "night"; };
-$("world").append(el("div", { class: "frame" }, ...["cloud c1", "cloud c2", "cloud c3", "lit l1", "lit l2", "lit l3", ...Array.from({ length: 9 }, (_, n) => "fly f" + n)].map((c) => el("span", { class: c }))));
-$("page").addEventListener("scroll", () => { if (view === "home") $("world").style.transform = `translateY(${-Math.min($("page").scrollTop, innerHeight)}px)`; }, { passive: true });
-
 let view = "home";
 let chatPictures = null, arriving = true, settled;
 
@@ -50,7 +47,6 @@ function show(to) {
   $("menu").setAttribute("aria-expanded", "false");
   tabs(to);
   document.body.dataset.at = to;
-  $("world").style.transform = "";
   arriving = true;
   $("chat").hidden = to !== "chat";
   $("page").hidden = to === "chat";
@@ -103,7 +99,6 @@ async function refresh() {
   try { fresh = await api("/api/state"); } catch { return; }
   state = { ...state, ...fresh, studio: fresh.studio ?? state.studio };
   document.body.dataset.theme = state.settings.theme;
-  document.body.dataset.world = mood();
   document.body.dataset.text = state.settings.text;
   document.body.dataset.motion = state.settings.motion;
   for (const w of [...working.values()]) if (!state.active.includes(w.run)) clearRun(w.run);
@@ -146,7 +141,7 @@ function paint() {
   slide($("nav"));
   if (!$("sub").hidden) slide($("sub"));
   const busyNow = state.active.length, needs = asks.size + w.jobs.length;
-  $("now").textContent = needs ? `${count(needs, "thing")} waiting for your OK` : busyNow ? `${count(Math.max(new Set([...working.values()].map((x) => x.agent)).size, busyNow), "of them", "of them")} working` : "Nobody's working";
+  $("now").textContent = needs ? `${count(needs, "thing")} waiting for your OK` : busyNow ? `${count(Math.max(new Set([...working.values()].map((x) => x.agent)).size, busyNow), "of them", "of them")} working` : "All quiet";
   $("now").className = needs ? "needs" : busyNow ? "going" : "";
   $("loose").hidden = state.settings.trust !== "danger";
   $("pause").hidden = !busyNow && !state.auto.on;
@@ -205,9 +200,10 @@ async function listen() {
   }
 }
 
-$("nav").append(...MENU.map((m) => !m ? el("span", { class: "gap" }) : el("button", { type: "button", "data-view": m[0], class: ["settings", "help"].includes(m[0]) ? "quiet" : "", onclick: () => enter(m[0]) }, icon(m[0]), m[1], badge())));
-$("jump").append(icon("search", 18), "Jump to", el("kbd", {}, "Ctrl K"));
-$("menu").append(icon("menu", 26));
+$("nav").append(...MENU.flatMap((m) => [m?.[0] === "home" ? el("small", {}, "Workspace") : m?.[0] === "make" ? el("small", {}, "Studio") : null, m]).map((m) => m instanceof Node ? m : !m ? null : el("button", { type: "button", "data-view": m[0], class: ["settings", "help"].includes(m[0]) ? "quiet" : "", onclick: () => enter(m[0]) }, icon(m[0], 17), m[1], badge())).filter(Boolean));
+$("nav").querySelector("[data-view=settings]").before(el("span", { class: "gap" }));
+$("jump").append(icon("search", 15), "Search or jump to", el("kbd", {}, "Ctrl K"));
+$("menu").append(icon("menu", 20));
 $("jump").addEventListener("click", jump);
 $("now").addEventListener("click", () => show("home"));
 $("loose").addEventListener("click", () => show("settings"));

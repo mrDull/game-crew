@@ -17,8 +17,7 @@ const tab = { review: "new", library: "free", create: "model", ideas: "new", mar
 const PAGES = {};
 const ROBUX = 0.0038;
 
-const HOST = { Jobs: "lead", Review: "critic", Ideas: "designer", Create: "modeler", "Level up": "vfx-artist", Library: "builder", Market: "trend-scout", "Live numbers": "live-ops", Money: "live-ops", Games: "playtester", Reports: "marketer", Crew: "animator", Settings: "scripter", Help: "ui-artist", Peek: "reviewer" };
-const head = (text, about, ...keys) => el("div", { class: "head" }, HOST[text] ? face(HOST[text], "host") : null, el("div", { class: "title" }, el("h1", {}, text), about ? el("p", { class: "soft" }, about) : null), keys.length ? el("div", { class: "row" }, ...keys) : null);
+const head = (text, about, ...keys) => el("div", { class: "head" }, el("div", { class: "title" }, el("h1", {}, text), about ? el("p", { class: "soft" }, about) : null), keys.length ? el("div", { class: "row" }, ...keys) : null);
 const turn = (group) => (id) => { tab[group] = id; draw(); };
 const empty = (who, text, ...keys) => el("div", { class: "empty" }, face(who, "big"), el("div", {}, el("p", {}, text), keys.length ? el("div", { class: "row" }, ...keys) : null));
 const act = (path, body) => api(path, body).then(refresh).catch(cheer);
@@ -118,33 +117,25 @@ PAGES.home = (page) => {
   const hour = new Date().getHours(), w = waitingOn();
   const hello = `Good ${hour < 5 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}${state.settings.name ? ", " + state.settings.name : ""}`;
   const editing = draft("edit", el("input", { type: "checkbox" }));
-  page.append(el("section", { class: "workshop" }, el("h1", {}, hello), el("p", { id: "mood" }),
-    el("div", { class: "floor", id: "floor" }, ...Object.entries(CREW).map(([id, [label]]) => el("button", { type: "button", class: "worker", "data-who": id, "aria-label": label, onclick: () => { const at = crewNow().get(id); at ? peekAt(at.run || "chat", id) : id === "lead" ? show("chat") : newTask({ who: id }); } }, face(id), el("i", {}, label))))));
+  page.append(el("section", { class: "hello" }, el("p", { class: "over" }, new Date().toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })), el("h1", {}, hello), el("p", { id: "mood" })));
   page.append(el("div", { class: "talk" }, state.running ? el("div", { class: "row spread" }, el("p", {}, "The lead is on the last thing you said."), el("div", { class: "row" }, button("Open the chat", () => show("chat")), button("Give them something else", () => newTask(), "plainer")))
-    : askBox("home", "What should they work on?", "Go", (text, pics) => { cheerUp(); return new Promise((go) => setTimeout(go, state.settings.motion === "calm" ? 0 : 550)).then(() => send(text || "Look at this.", "", editing.checked ? "build" : "make", pics)); }, el("label", { class: "check" }, editing, "They can change the game I have open in Studio"))));
+    : askBox("home", "Ask the lead anything, or say what you want made", "Go", (text, pics) => send(text || "Look at this.", "", editing.checked ? "build" : "make", pics), el("label", { class: "check" }, editing, "They can change the game I have open in Studio"))));
 
   const needs = [...[...asks.values()].map(askCard), ...w.jobs.map(jobRow)];
   if (w.ideas.length) needs.push(el("button", { type: "button", class: "line", onclick: () => { tab.ideas = "new"; show("ideas"); } }, face("designer"), el("span", {}, el("strong", {}, `${count(w.ideas.length, "game idea")} to decide on`), w.ideas.slice(0, 3).map((i) => i.name).join(", "))));
   if (w.work.length) needs.push(el("button", { type: "button", class: "line", onclick: () => { tab.review = "new"; show("review"); } }, face(w.work[0].who), el("span", {}, el("strong", {}, `${count(w.work.length, "new thing")} to look at`), w.work.slice(0, 3).map((r) => spaced(r.path.split("/").pop())).join(", ")),
     ...w.work.filter((r) => r.kind !== "clip").slice(0, 3).map((r) => el("img", { src: file(r.path, r.changed), alt: "" }))));
-  if (needs.length) page.append(el("section", {}, el("h2", {}, "Needs you"), ...needs));
   // One next step at a time. The rest waits its turn.
   const set = toSetUp().filter(([, what]) => !skipped.has(what)), first = set[0];
   if (first) page.append(el("section", { class: "nextup" }, face(first[0]), el("h2", {}, el("small", {}, set.length > 1 ? `Next step, ${set.length} left` : "Last step"), first[1]), el("p", {}, first[2]), el("div", { class: "keys" }, first[3], button("Skip", () => { skipped.add(first[1]); draw(); }, "plainer"))));
-  page.append(el("section", { id: "working", hidden: true }, el("h2", {}, "Working now"), el("div", { id: "live" })));
   page.append(el("div", { class: "cards" }, ...STARTS.map((s) => el("button", { type: "button", class: "card", onclick: s.go }, face(s.who, "big"), el("strong", {}, s.name), el("span", {}, s.about)))));
-  page.append(el("section", { id: "lately", hidden: !feed.length }, el("h2", {}, "What's happening"), el("div", { class: "feed", id: "feed" })));
+  page.append(el("div", { class: "split" },
+    el("div", {}, el("section", {}, el("h2", {}, "Needs you", el("span", { class: "n" }, needs.length)), ...(needs.length ? needs : [el("p", { class: "clear" }, icon("check", 16), "All clear")])),
+      el("section", { id: "lately", hidden: !feed.length }, el("h2", { class: "over" }, "What's happening"), el("div", { class: "feed", id: "feed" }))),
+    el("aside", { class: "panel side", id: "working" }, el("h2", {}, el("span", { class: "dot" }), "Live now"), el("div", { id: "live" }),
+      el("div", { class: "floor", id: "floor" }, ...Object.entries(CREW).map(([id, [label]]) => el("button", { type: "button", class: "worker", "data-who": id, "aria-label": label, onclick: () => { const at = crewNow().get(id); at ? peekAt(at.run || "chat", id) : id === "lead" ? show("chat") : newTask({ who: id }); } }, face(id), el("i", {}, label)))),
+      el("p", { class: "soft" }, "Click anyone to give them something."))));
 };
-/** Every few seconds somebody idle does something small, so the place feels lived in. */
-setInterval(() => {
-  if (document.hidden || view !== "home" || state.settings.motion === "calm") return;
-  const idle = [...document.querySelectorAll("#floor .worker:not(.on):not(:hover)")], who = idle[Math.floor(Math.random() * idle.length)];
-  if (who) act1(who, ["jump", "wiggle", "look"][Math.floor(Math.random() * 3)]);
-}, 2600);
-function act1(who, what) { who.classList.remove("jump", "wiggle", "look"); void who.offsetWidth; who.classList.add(what); setTimeout(() => who.classList.remove(what), 1100); }
-/** Everyone cheers when you give them something to do. */
-const cheerUp = () => [...document.querySelectorAll("#floor .worker")].forEach((w, i) => setTimeout(() => act1(w, "jump"), i * 35));
-
 /** Who's busy and with what. */
 const crewNow = () => new Map([...working.values()].map((x) => [x.agent, x]));
 
@@ -152,16 +143,16 @@ const crewNow = () => new Map([...working.values()].map((x) => [x.agent, x]));
 function drawLive() {
   if (!$("feed")) return;
   $("lately").hidden = !feed.length;
-  $("feed").replaceChildren(...feed.slice(0, 6).map((f) => el("p", {}, face(f.who), el("span", {}, el("b", {}, name(f.who)), " " + f.text), el("time", {}, ago(f.t)))));
+  $("feed").replaceChildren(...feed.slice(0, 6).map((f) => el("p", {}, face(f.who), el("b", {}, name(f.who)), el("time", {}, ago(f.t)), el("span", {}, f.text))));
   const jobs = state.jobs.filter((j) => j.status === "working"), busy = crewNow();
   const rows = [state.running ? ["chat", "What you asked in the chat", () => peekAt("chat")] : null, ...jobs.map((j) => [j.id, j.label, () => peekAt(j.id)])].filter(Boolean);
   const next = state.jobs.filter((j) => j.status === "next").length;
   if (rows.length && !busy.size) busy.set("lead", {});
   // Only flips what changed, so nobody's hop starts over.
   for (const w of document.querySelectorAll("#floor .worker")) w.classList.toggle("on", busy.has(w.dataset.who));
-  $("mood").textContent = rows.length ? `${count(busy.size, "of the crew is", "of the crew are")} on it.${next ? ` ${count(next, "job")} waiting.` : ""}` : "The crew's ready when you are.";
-  $("working").hidden = !rows.length;
-  $("live").replaceChildren(...rows.map(([run, what, go]) => { const who = crewOn(run); return el("button", { type: "button", class: "line", onclick: go }, ...(who.length ? who.slice(0, 3) : ["lead"]).map((id) => face(id)), el("span", {}, el("strong", {}, what.slice(0, 90)), steps.get(run) || "Getting started")); }));
+  $("mood").textContent = rows.length ? `${count(busy.size, "of the crew is", "of the crew are")} on it.${next ? ` ${count(next, "job")} waiting.` : ""}` : "Nobody's working right now. The crew's ready when you are.";
+  $("working").classList.toggle("on", Boolean(rows.length));
+  $("live").replaceChildren(...rows.map(([run, what, go]) => { const who = crewOn(run); return el("button", { type: "button", class: "line", onclick: go }, ...(who.length ? who.slice(0, 3) : ["lead"]).map((id) => face(id)), el("span", {}, el("strong", {}, what.slice(0, 90)), steps.get(run) || "Getting started"), el("span", { class: "spin" })); }));
 }
 
 // jobs -------------------------------------------------------------------------
@@ -569,7 +560,7 @@ PAGES.crew = async (page) => {
     box.addEventListener("change", () => act("/api/settings", id === "lead" ? { engine: box.value } : { crew: { [id]: box.value } }).then(() => box.blur()));
     return box;
   };
-  page.append(head("Crew", "Click one to give them something, or a yellow one to see what they're up to. The menu under each one picks the AI they run on."), el("div", { class: "mates" }, ...Object.entries(CREW).map(([id, [label, does]]) => el("div", { class: "mate" + (on.has(id) ? " on" : "") }, el("button", { type: "button", onclick: () => on.has(id) ? peekAt(on.get(id).run || "chat", id) : id === "lead" ? show("chat") : newTask({ who: id }) },
+  page.append(head("Crew", "Click one to give them something, or a green one to see what they're up to. The menu under each one picks the AI they run on."), el("div", { class: "mates" }, ...Object.entries(CREW).map(([id, [label, does]]) => el("div", { class: "mate" + (on.has(id) ? " on" : "") }, el("button", { type: "button", onclick: () => on.has(id) ? peekAt(on.get(id).run || "chat", id) : id === "lead" ? show("chat") : newTask({ who: id }) },
     face(id, "big"), el("strong", {}, label), el("span", {}, on.get(id)?.job || does)), runsOn(id)))));
   const now = state.playbook.includes(docView.rules) ? docView.rules : state.playbook[0];
   const box = el("section", {}, el("h2", {}, "What they go by"), el("p", { class: "soft" }, "They read these before working. Change them in the kit's playbook folder and they'll do it your way."), el("div", { class: "pills small" }, ...state.playbook.map((p) => { const id = p.split("/").pop().replace(".md", ""), last = read.get(id);
@@ -649,7 +640,7 @@ PAGES.settings = (page) => {
       el("p", { class: "soft" }, "Loosening it counts right away. Asking more starts with the next thing you send. While you're away, jobs save anything that needs a yes for later.")),
     el("section", { class: "panel" }, el("h2", {}, "Updates"), el("p", {}, state.news.build ? `You have version ${state.news.build}.` : "This copy doesn't know its version."), state.news.text ? el("details", {}, el("summary", {}, "What's new"), markdown(state.news.text)) : null,
       flip("updates", "Get the newest version when I open the app")),
-    el("section", { class: "panel" }, el("h2", {}, "How it looks"), el("div", { class: "cols" }, field("Your name", who), choose("theme", "The world outside", [["sea", "Follows your clock"], ["night", "Always night"], ["day", "Always day, light windows"]]), choose("text", "Text size", [["small", "Small"], ["normal", "Normal"], ["big", "Big"]]), choose("motion", "Movement", [["full", "Lively"], ["calm", "Calm"]])), flip("sounds", "Play a sound when they finish or need me"), ping),
+    el("section", { class: "panel" }, el("h2", {}, "How it looks"), el("div", { class: "cols" }, field("Your name", who), choose("theme", "Colors", [["sea", "Dark"], ["night", "Pure black"], ["day", "Light"]]), choose("text", "Text size", [["small", "Small"], ["normal", "Normal"], ["big", "Big"]]), choose("motion", "Movement", [["full", "Lively"], ["calm", "Calm"]])), flip("sounds", "Play a sound when they finish or need me"), ping),
     el("section", { class: "panel" }, el("div", { class: "row spread" }, el("h2", {}, "What's connected"), look), has(state.setup.blender, "Blender", "Get it from blender.org"), has(checked?.studio.ok ?? state.studio, "Roblox Studio", checked?.studio.text || "Press Check now"), has(state.setup.skills, "Expert shelf", "Download them from Home"), has(state.setup.ffmpeg, "ffmpeg, for clips", state.setup.os === "mac" ? "Run: brew install ffmpeg" : "Run: winget install Gyan.FFmpeg"),
       has(state.keys.live, "Key for live numbers", "Help shows how"), has(state.keys.upload, "Key for uploading models", "Help shows how"), el("p", { class: "soft" }, "Keys stay on your computer as environment variables. This app never shows or saves them."), el("div", { class: "row" }, button("Close Game Crew", async () => { if (!confirm("Close Game Crew? Anything they're doing is paused.")) return; await api("/api/quit", {}); document.body.replaceChildren(el("p", { class: "bye" }, "Game Crew is closed. You can close this window.")); if (/Electron/.test(navigator.userAgent)) location.href = "gamecrew:close"; }, "plainer"))));
 };
