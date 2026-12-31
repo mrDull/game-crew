@@ -143,6 +143,7 @@ function handle(e) {
     case "step": {
       const rule = e.text.match(/^Read .*?playbook[\\/](\w+)\.md/);
       if (rule) read.set(rule[1], { t: e.t, who: e.agent });
+      lit(e.text, e.t);
       steps.set(e.run, doing(e));
       happened(e, e.agent, doing(e).replace(/^.* is /, "").replace(/^./, (c) => c.toUpperCase()));
       break;

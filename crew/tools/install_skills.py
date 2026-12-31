@@ -7,6 +7,7 @@ Every pack is locked to the exact version that was checked, so a later
 change to someone's repo can't reach you. No git needed. Each keeps its license.
 """
 import argparse
+import hashlib
 import importlib.util
 import io
 import json
@@ -15,8 +16,10 @@ import ssl
 import subprocess
 import sys
 import time
+import urllib.parse
 import urllib.request
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,7 +47,32 @@ PACKS = [
     ("unslop", "SalvatoreCampagnese/unslop-skill", "d16fe29e08bd285d611f7a40138e36bdbe809b68", "", None, "MIT", []),
 ]
 NOTES = {".md", ".py", ".json", ".csv", ".txt"}  # the vault without its pictures and 3D files
-VERSION = "3 " + " ".join(p[2][:7] for p in PACKS)
+# These keep their own folders, because their guides point at each other: id, repo, version, license, what to keep, one file at a time
+WHOLE = [
+    ("guide", "jestermaxdelta/roblox-building-skill", "c152eaca3b3deb3f620ecc36ab2fa465fc787b53", "free on GitHub, see its CREDITS.md", ["SKILL.md", "references", "skills", "templates", "kit", "assets/reference"], False),
+    ("vfxmith", "Frxctured/roblox-vfxmith", "593834d68038e99547709a70653138a391b470a5", "MIT, the studied effects belong to their makers", ["library/cards", "THIRD_PARTY.md"], False),
+    ("vfxcraft", "Frxctured/roblox-vfxmith", "593834d68038e99547709a70653138a391b470a5", "MIT", ["archive/knowledge"], True),
+    ("roclicks", "zriptic/roclicks-skills", "a8b66c1bb9cad59cc7c188a0688e80a0637a9f55", "MIT", ["studify", "roblox-ui-maker", "roblox-trailer", "skills/studify", "skills/roblox-ui-maker", "skills/roblox-trailer"], False),
+    ("rbxui", "MarkRuiz00/RbxUiStudio", "55f51557983878a2689fbda761ad1b10539aafac", "MIT", ["SKILL.md", "checklist.md", "juegos", "estilos", "roblox-ui", "ejemplos", "rbxui"], True),
+    ("studui", "TemporaryLooker22/Stud-UI-Clean-Roblox", "7ae67f3f4cf4bd55a597d8f58d81feebb1be7dee", "MIT", ["SKILL.md", "THIRD_PARTY_NOTICES.md", "references", "src", "examples", "assets/screenshots"], False),
+    ("robrain", "TabooHarmony/roblox-brain", "df19f2545ec5eae64022cf22754b0ee29d6b6aa9", "MIT", ["skills"], False),
+    ("blender5", "EL4CTEO/blender-skills", "b41afe28b202d88502666979493aaf093e3fccef", "MIT", ["skills"], True),
+    ("flowrpot", "Flowerpotqq/Flowrpot-Roblox-Skills", "f9fc0bd3eb59cb345923b815082b159f0d609da8", "MIT", ["skills"], False),
+    ("gamestack", "rondorkerin/gamestack", "0419358df31455e63820bdd89f3c5b446665f604", "MIT", ["plugins/gamestack/skills"], False),
+    ("craft", "gamedev-skills/awesome-gamedev-agent-skills", "1963ef1e45628f2e7ade9acf23ef5f2cb09c0c74", "Apache 2.0", ["skills/disciplines", "skills/genres", "skills/other-engines/roblox-simulator-economy", "skills/other-engines/roblox-ui"], False),
+    ("gates", "0CE4NS/claude-roblox-gamedev-kit", "d22f4ccff76969116301915654dbaf84f7cec3a3", "MIT", ["skills"], False),
+    ("lessons", "rodrigo-guerraa/roblox-hub", "550dd77f65850111bd97341c239c6a94f97fd4b6", "MIT", ["skills/roblox-lessons", "skills/game-video"], False),
+    ("agentcode", "m4bwav/roblox-agent", "76b907eba14f8f514934dabfd5f3abf53af0f8eb", "MIT", ["skills"], False),
+    ("practices", "andrian-syh/roblox-best-practices-skill", "66e195433dd10e152fa91cbef33cd51edb354d7d", "MIT", ["roblox-best-practices"], False),
+    ("topgames", "Filhao2019/Roblox-Obsidian-Vault", "d8d1a62c33034ceacf6b03ed7e1b25dce7e7e320", "MIT", ["01 Games", "02 Game Design", "03 3D Assets and Models", "04 UI and GUI", "05 Animation and Cutscenes", "06 SFX and Audio", "07 VFX", "08 Coding", "10 Reference Workflows"], True),
+    ("moves", "zawarudoovaheaven/gamedev-vault", "e18e57d545456073a2a3a69d1db346750adccf6e", "CC BY 4.0", ["03 Notes", "05 Reference"], False),
+    ("course", "MintCodes/roblox-dev-skills", "5e7aece20f4847c3f6eb5672fa529575b9ca3596", "MIT", ["skills", "guide"], False),
+    ("grill", "Matt-Hulme/grill-my-game", "45e6b72039f3d512fa255e859a6ef545206df6cc", "MIT", ["skills"], False),
+    ("mechanics", "luisMDev/game-mechanics-skill", "eef5c8ddcffeb66da4910e3df7bcb800bcd77024", "free on GitHub", ["skills"], False),
+    ("town", "laSenu/roblox-in-this-town", "b1352660e291d26fcbdec57e0034c7c5a4732382", "MIT", ["SKILL.md", "references"], False),
+]
+KEEP = NOTES | {".luau", ".lua", ".png", ".jpg", ".jpeg"}
+VERSION = "4 " + " ".join(p[2][:7] for p in PACKS + WHOLE)
 
 
 def fetch(url):
@@ -101,6 +129,46 @@ def get(pack, dest):
     return len(list((dest / name / "skills").glob("*/SKILL.md")))
 
 
+def ours(name, keep):
+    """Is this a file we want from a pack that keeps its own folders?"""
+    if ".." in name.split("/") or name.startswith("/") or "/." in "/" + name or any(ord(c) < 32 or c in '<>:"|?*\\' for c in name):
+        return False
+    if "/" not in name and name.upper().split(".")[0] in ("LICENSE", "CREDITS", "NOTICE"):
+        return True
+    return any(name == k or name.startswith(k + "/") for k in keep) and Path(name).suffix.lower() in KEEP
+
+
+def get_whole(pack, dest):
+    name, repo, version, _, keep, single = pack
+    new = dest / f"{name}.new"
+    shutil.rmtree(new, ignore_errors=True)
+    if single:  # most of these are pictures and videos we don't need, so ask for the notes one by one
+        want = json.loads((ROOT / "tools" / "shelf_files.json").read_text(encoding="utf-8"))[name]  # every path with the fingerprint of the file that was checked
+
+        def one(f):
+            data = fetch(f"https://raw.githubusercontent.com/{repo}/{version}/{urllib.parse.quote(f[0])}")
+            if hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() != f[1]:
+                raise OSError(f"{f[0]} isn't the file that was checked")
+            return f[0], data
+        with ThreadPoolExecutor(12) as pool:
+            files = list(pool.map(one, want))
+    else:
+        with zipfile.ZipFile(io.BytesIO(fetch(f"https://codeload.github.com/{repo}/zip/{version}"))) as z:
+            if z.comment.decode("ascii", "ignore") != version:
+                sys.exit(f"{repo} sent a different version than the one that was checked.")
+            files = [(i.filename.split("/", 1)[1], z.read(i)) for i in z.infolist()
+                     if not i.is_dir() and (i.external_attr >> 28) != 0xA and i.file_size < 2_000_000 and ours(i.filename.split("/", 1)[1], keep)]
+    for path, data in files:
+        to = new / path
+        to.parent.mkdir(parents=True, exist_ok=True)
+        to.write_bytes(data)
+    if not files:
+        raise OSError("nothing came")
+    shutil.rmtree(dest / name, ignore_errors=True)
+    new.rename(dest / name)
+    return sum(1 for f in (dest / name).rglob("SKILL.md"))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--yes", action="store_true")
@@ -108,6 +176,8 @@ def main():
     args = ap.parse_args()
     for name, repo, version, _, skills, terms, _ in PACKS:
         print(f"github.com/{repo} at {version[:10]} ({terms})" + (": " + ", ".join(skills) if skills else ""))
+    for name, repo, version, terms, keep, _ in WHOLE:
+        print(f"github.com/{repo} at {version[:10]} ({terms}): " + ", ".join(keep))
     if not args.yes:
         return print("\nNothing downloaded. Add --yes to get them.")
     args.dest.mkdir(parents=True, exist_ok=True)
@@ -117,12 +187,14 @@ def main():
     except (OSError, ValueError):
         have = {}
     packs, missed = have.get("packs", {}), []
-    for i, pack in enumerate(PACKS):
-        if packs.get(pack[0], [""])[0] != VERSION.split()[0] + pack[2] or not (args.dest / pack[0]).is_dir():
-            print(f"Getting {pack[0]} ({i + 1} of {len(PACKS)})", flush=True)
+    packs = {k: v for k, v in packs.items() if k in {p[0] for p in PACKS + WHOLE}}
+    todo = [(p, "3" + p[2], get) for p in PACKS] + [(p, "4" + p[2], get_whole) for p in WHOLE]
+    for i, (pack, stamp, how) in enumerate(todo):
+        if packs.get(pack[0], [""])[0] != stamp or not (args.dest / pack[0]).is_dir():
+            print(f"Getting {pack[0]} ({i + 1} of {len(todo)})", flush=True)
             try:
-                packs[pack[0]] = [VERSION.split()[0] + pack[2], get(pack, args.dest)]
-            except (OSError, zipfile.BadZipFile, KeyError) as err:
+                packs[pack[0]] = [stamp, how(pack, args.dest)]
+            except (OSError, zipfile.BadZipFile, KeyError, ValueError) as err:
                 missed.append(f"{pack[0]}: {err}")
                 continue
             mark.write_text(json.dumps({"packs": packs}), encoding="utf-8")
@@ -135,7 +207,12 @@ def main():
     if missed:
         sys.exit("Couldn't get everything. " + "; ".join(missed))
     mark.write_text(json.dumps({"packs": packs, "version": VERSION}), encoding="utf-8")
-    print(f"Ready. {sum(p[1] for p in packs.values())} expert skills and the note vault are on the shelf.")
+    count = ""
+    if args.dest == SHELF:
+        print("Sorting the notes so they can be searched", flush=True)
+        import skill
+        count = f" and {skill.build():,} searchable notes"
+    print(f"Ready. {sum(p[1] for p in packs.values())} expert skills{count} are on the shelf.")
 
 
 if __name__ == "__main__":

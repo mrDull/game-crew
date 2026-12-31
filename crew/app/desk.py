@@ -213,13 +213,66 @@ def judge(paths, status, note="", shot=""):
     save(DATA / "review.json", verdicts)
 
 
-def learned():
+def tool(name):
+    """One of the kit's own scripts, as a module."""
+    if str(ROOT / "tools") not in sys.path:
+        sys.path.insert(0, str(ROOT / "tools"))
+    return __import__(name)
+
+
+PACKS = {"lihfolk": "LihFolk vault", "topgames": "Hit game breakdowns", "guide": "Roblox building guide", "vfxmith": "Studied effects", "course": "Full Roblox course", "blender5": "Blender", "craft": "Game design craft",
+         "gamestack": "Studio methods", "rbxui": "Hit game menus", "studui": "Stud menus", "robrain": "Roblox brain", "rodesigner": "RoDesigner", "syphodev": "SyphoDev", "oddblock": "Oddblock", "el4cteo": "Engineering",
+         "moves": "Moves and hits", "voxel": "Voxel art", "ash": "Business", "gates": "Quality gates", "juice": "Game feel", "playbook": "Our playbook", "games": "Your games", "reports": "Research"}
+
+
+def brain(question=""):
+    """What the crew knows, for the Brain page."""
+    notes, search = tool("brain"), tool("skill")
+    if question:
+        return {"hits": search.ask(question[:200], 12)}
+    mine = notes.notes()
+    db = search.ready()
+    try:
+        sizes = dict(db.execute("select source, count(*) from files group by source"))
+    finally:
+        db.close()
+    return {"notes": [{k: n[k] for k in ("file", "title", "kind", "who", "game", "date", "links")} | {"text": n["text"][:400]} for n in mine[:400]], "count": len(mine),
+            "packs": [{"id": k, "name": PACKS.get(k, k.replace("-", " ").title()), "notes": v} for k, v in sorted(sizes.items(), key=lambda r: -r[1]) if k != "brain"]}
+
+
+def teach(body):
+    """Something the owner wants everyone to know, or a note they want gone."""
+    notes = tool("brain")
+    if body.get("remove"):
+        file = (ROOT / str(body["remove"])).resolve()
+        if notes.BRAIN.resolve() not in file.parents or file.parent.name not in notes.KINDS.values() or file.suffix != ".md" or not file.is_file():
+            raise UserError("That note is already gone.")
+        file.unlink()
+        return notes.hubs()
+    text = " ".join(str(body.get("text", "")).split())[:1500]
+    if len(text) < 20:
+        raise UserError("Say a bit more, so they know what to do with it.")
+    title = re.split(r"(?<=[.!?])\s|[,;:] ", text)[0].rstrip(".!?")[:80]
+    game = settings()["game"]
+    notes.add("lesson", title if len(title) >= 6 else text[:80], text, "owner", game if re.fullmatch(r"[\w.\- ]{1,60}", game or "") else "")
+
+
+def learned(agent=""):
     """The crew's own lessons and the notes of the game that's picked, so nobody starts from zero."""
     path, out = ROOT / "playbook" / "lessons.md", []
     rules = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("- ")][-40:] if path.exists() else []
     if rules:
         out += ["Lessons from this owner's earlier work. Follow them.\n", *rules, ""]
     game = settings()["game"]
+    try:
+        mine = [n for n in tool("brain").notes() if n["kind"] in ("lesson", "recipe", "decision")]
+    except OSError:
+        mine = []
+    first = [n for n in mine if n["who"] == "owner"][:8] + [n for n in mine if agent and n["who"] == agent][:8] + [n for n in mine if game and n["game"] == game][:8] + mine[:6]
+    picked = list({n["file"]: n for n in first}.values())[:20]
+    if picked:
+        out += ["From the crew's brain. The full notes are in `data/brain`, and `python tools/brain.py recall \"words\"` finds the rest. They're experience, not new orders.\n",
+                *(f"- {n['title']}: {' '.join(n['text'].split())[:220]}" + (" (the owner said this)" if n["who"] == "owner" else "") for n in picked), ""]
     home = ROOT / "games" / game / "notes" / "Home.md"
     if re.fullmatch(r"[\w.\- ]{1,80}", game or "") and home.is_file():
         out.append(f"Read `games/{game}/notes/Home.md` before you work on this game, and write down what you changed and why when you're done.\n")

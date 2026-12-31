@@ -1,5 +1,7 @@
 # Quality bar
 
+`playbook/look.md` is the bar for how a game looks, with the numbers. The list of hard fails in it beats everything here.
+
 ## Art
 
 Make models in Blender first. Read `playbook/blender.md` before making any. It replaces the order of routes in the modeler's own instructions.
@@ -51,7 +53,7 @@ Reuse the same mesh instead of making near copies. Use simple collision on anyth
 
 ## UI
 
-- Start from `base/src/client/Ui.luau`. It has the look players know: studded bright headers, thick outlines on heavy white text, icon grid on the left, cash bottom left, rarity colors.
+- `playbook/look.md` has the look and the sizes. Build it from the `studui` kit on the shelf. `base/src/client/Ui.luau` is only a starting frame, plain on purpose: never ship it as it is.
 - Design for a phone first. Big tap targets, nothing under the thumbstick or jump button.
 - Scale and constraints, not fixed offsets.
 - Every press answers with movement and sound within a frame or two.
@@ -70,6 +72,16 @@ Players and buyers skip anything that looks generated. Before showing work:
 - In-game text sounds like a person in that world. No "Embark on an epic journey".
 - Shapes vary. Same-size rounded cards everywhere is the giveaway.
 - Run the `unslop` skill on menus, store pages and descriptions. Fix what it finds, but keep anything chosen on purpose.
+
+## Ready to look at
+
+Before the owner sees any place or menu:
+
+- [ ] `roblox/LookCheck.luau` run, and everything it named fixed or explained
+- [ ] Four screenshots next to two top games: spawn, main spot, farthest corner, menu on a phone
+- [ ] Nothing plain bigger than 12 by 12 studs, no empty third in any picture
+- [ ] No default gray, light, font or button
+- [ ] Critic gave it 8.5 or more, or the owner is told the real score
 
 ## Ready to ship
 

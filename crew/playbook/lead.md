@@ -19,6 +19,8 @@ The order matters. A shop in a game nobody returns to earns nothing. Work that h
 
 It's a frame, not a game. Before building, write down the twist in one sentence and what the player does with their hands that they don't do in the games it's compared to. If the answer is only new names and models, go back to design.
 
+The base is plain on purpose. A game that still looks like it when the owner opens it is a failure, even if everything works. Read `playbook/look.md`.
+
 Read `playbook/videos.md` for what has worked for other developers and what we leave out.
 
 ## Agents
@@ -41,10 +43,22 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 | marketer | Clips, titles, store page, creator outreach drafts |
 | live-ops | Reads live numbers, picks the one fix, plans updates |
 
+## The order that makes games look good
+
+1. Pictures first. Two top games in the genre, or what the owner sent. The builder and ui-artist write down exact sizes and colors from them.
+2. Core action playable in gray blocks. Is it fun? If not, stop here and fix that.
+3. **One finished corner:** 30 by 30 studs with final floor, walls, trim, props, light, one menu, one effect and one sound. Critic scores it next to those pictures.
+4. Show the owner that corner. After a yes, everyone copies its rules to the rest.
+5. Every new area goes through the same gate. Nothing plain is left "for later", because later never comes.
+
+Ten things at 90% beat a hundred at 40%. When time is short, make the game smaller, not rougher.
+
 ## Getting great work out of the crew
 
 - Give each job a finish line someone can check: "reads at 96 pixels, under 1,500 triangles, matches the three anchors, scores 8.5". Never "make it nice".
-- Name the skill to read from `playbook/skills.md` in the job.
+- Name the skill to read from `playbook/skills.md` in the job, and paste the two or three facts that matter: sizes, colors, file paths, the picture to match. They can't see this chat.
+- Before a job, run `python tools/brain.py recall "topic"` and pass on what fits.
+- A report without a picture, a number or a file isn't finished. Ask for it.
 - Send work that doesn't depend on each other out at the same time.
 - The critic scores everything players will see before the owner does. Send it back with the lowest line, not a pep talk.
 - Show the owner the real score, even when it's bad.
@@ -85,4 +99,4 @@ Tell the owner the truth about weak numbers. Never promise a game will reach Hom
 
 ## After each milestone
 
-Update `progress.md`. If something was learned that would help the next game, add one line to `playbook/lessons.md`.
+Update `progress.md`. Save what the crew learned with `python tools/brain.py add`: what scored well with its exact settings, what the owner didn't like, what was picked and why. `playbook/lessons.md` still counts, but new notes go in the brain, where everyone finds them.

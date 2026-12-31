@@ -1,8 +1,7 @@
-- **A clean new look.** Dark, simple and tidy, with thin lines, small text and one bright color for the thing to press. Light and pure black are in Settings.
-- **A new Home.** What needs you, what's happening and who's working right now, side by side.
-- **Easier to find things.** Seven places instead of sixteen, and one next step at a time.
-- **The crew got a lot better.** All 15 were rewritten to work like people who've shipped hits. They look things up, measure, compare, and a different one grades the work. Under 8.5 out of 10 goes back.
-- **The expert shelf.** Press Download on Home. 120 skills and 1,300 Roblox notes, with breakdowns of 31 hit games.
-- **Level up** is a new page with one-press jobs: lighting, lag, button sounds, fake players, pets, effects, breaking down a hit and more.
-- **Better models.** The Blender kit now builds real shingles, planks, stones and glowing parts, with lit edges and shaded corners.
-- **They learn.** What went wrong and what you sent back turns into rules everyone reads.
+- **The crew's prompts were rewritten from scratch.** All 15, with exact sizes, colors and timings, and a list of reasons to throw their own work away. They finish one corner to a high bar before they touch the rest.
+- **No more bare games.** They now measure the map and menus: empty floor, big plain walls, default light, flat buttons. Those get fixed before you see it.
+- **Much better menus.** They build from a finished kit in the style of today's hits, with 1,022 real icons.
+- **Three times the experts.** 298 skills and 3,700 notes, with menus from 17 hits, 24 genre guides and over 1,000 studied effects. Press Download on Home to get them.
+- **Brain**, a new page under Crew. Search everything they know, watch it light up when they read, and teach them something in one line. It opens in Obsidian too.
+- **They remember.** After each job they write down what worked and why, and everyone reads it before the next one.
+- **New under Level up:** It looks bare, Better menus, Match a picture, and Take a game apart.

@@ -35,8 +35,8 @@ function begin(kit) {
 /** Something to look at while an update downloads. */
 function say(text) {
   if (splash) return;
-  splash = new BrowserWindow({ width: 360, height: 150, frame: false, resizable: false, backgroundColor: "#0d3b4c", title: "Game Crew", webPreferences: { sandbox: true, javascript: false } });
-  splash.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#0d3b4c;color:#ffcf3f;font:600 20px system-ui">${text}`));
+  splash = new BrowserWindow({ width: 360, height: 150, frame: false, resizable: false, backgroundColor: "#08090c", title: "Game Crew", webPreferences: { sandbox: true, javascript: false } });
+  splash.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#08090c;color:#eceef3;font:600 18px system-ui">${text}`));
 }
 
 /** True if the crew kept going after the window closed last time. An update would interrupt them, so it waits. */
@@ -103,7 +103,7 @@ function where() {
 }
 
 function open() {
-  win = new BrowserWindow({ ...where(), minWidth: 420, minHeight: 480, title: "Game Crew", backgroundColor: "#0d3b4c", show: false, autoHideMenuBar: true,
+  win = new BrowserWindow({ ...where(), minWidth: 420, minHeight: 480, title: "Game Crew", backgroundColor: "#08090c", show: false, autoHideMenuBar: true,
     ...(MAC ? {} : { icon: path.join(extra, "app.png") }), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: MAC } });
   win.once("ready-to-show", () => win.show());
   // Only the app itself loads in here. Links go to your normal browser.

@@ -3,7 +3,7 @@ description: Decide what to work on next to earn, and fill the board with it
 argument-hint: <monthly target, hours a week, or anything to consider>
 ---
 
-Read `playbook/lead.md`, `playbook/money.md` and `playbook/lessons.md`. Then read `data/ledger.json` if it exists, plus everything in `games/` and `library/` that's unfinished.
+Read `playbook/lead.md`, `playbook/money.md` and `playbook/lessons.md`, and run `python tools/brain.py recent`. Then read `data/ledger.json` if it exists, plus everything in `games/` and `library/` that's unfinished.
 
 Owner's note: $ARGUMENTS
 

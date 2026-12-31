@@ -85,7 +85,7 @@ Type `/build`, `/ideas` and the other commands there the same way.
 
 1. Install Blender 5.2 or newer from blender.org.
 2. Test it: `python tools/blender.py blender/example_pizza.py models/pizza`. You should get three FBX files, renders and a smoke flipbook.
-3. On Home, press Download next to Get the expert shelf. It fills `data/shelf` with 120 skills and a note vault. `python tools/install_skills.py` lists every one.
+3. On Home, press Download next to Get the expert shelf. It fills `data/shelf` with 298 skills and 3,700 notes. `python tools/install_skills.py` lists every one.
 4. Optional, to watch it work in an open Blender window: add the official Blender connector from Claude's connector directory and its add-on from lab.blender.org/mcp-server.
 
 To let agents upload models without the Import window, make an Open Cloud key with Assets read and write, then set `ROBLOX_ASSET_KEY` and `ROBLOX_CREATOR` (`user:YOUR_ID` or `group:YOUR_ID`). It still needs `--yes` for each upload.
@@ -96,6 +96,10 @@ To let agents upload models without the Import window, make an Open Cloud key wi
 |---|---|
 | `/ideas` | Trends, 5 pitches, critic, best 3 for you to pick from |
 | `/build <idea>` | Spec, style, playable core, then the full game. Stops for you 3 times |
+| `/bare` | Finds out why your game looks empty and fixes it, one finished corner first |
+| `/menus <look>` | Rebuilds every menu in the style of today's hits |
+| `/match <picture>` | Matches the quality of a picture you like, with your own design |
+| `/teardown <game>` | Takes a game apart and remembers how it's made |
 | `/polish <focus>` | Finds and fixes the biggest problems in a game you already have |
 | `/money <target>` | Picks what should earn next and fills the board |
 | `/pack <theme>` | Makes a model pack to sell, from research to listing |
@@ -127,10 +131,14 @@ Run `/mcp` after and check its name. If it isn't `meshy`, change that name in `.
 
 Make an API key on the Creator Dashboard for one game, with only `universe-analytics` > `universe.analytics:read`. Put it in the `ROBLOX_ANALYTICS_KEY` environment variable. Don't paste it in chat or save it in this folder.
 
+## Brain
+
+Crew, then Brain. Search everything the crew can look up, and see what they learned. Their own notes are plain linked files in `data/brain`: in Obsidian, pick Open folder as vault and choose that folder. `python tools/skill.py ask "question"` does the same search in Terminal.
+
 ## Making it yours
 
 `playbook/` is what the agents read before doing anything. Edit it whenever they do something you don't like. It matters more than anything else in here.
 
 ## Credits
 
-The expert shelf is downloaded from its makers, never bundled here. Thank you to RoDesigner, SyphoDev on YouTube, EL4CTEO, Oddblock Studios, LihFolk (LihFolk Vault V2, CC BY 4.0), m4bwav, AshExplained, Likecheese67, cramjah-coder, mvvthw and SalvatoreCampagnese. Each pack's license is in its folder.
+The expert shelf is downloaded from its makers, never bundled here. Thank you to RoDesigner, SyphoDev on YouTube, EL4CTEO, Oddblock Studios, LihFolk (LihFolk Vault V2, CC BY 4.0), m4bwav, AshExplained, Likecheese67, cramjah-coder, mvvthw, SalvatoreCampagnese, jestermaxdelta, Frxctured (VFXmith), zriptic, MarkRuiz00, TemporaryLooker22, TabooHarmony, Flowerpotqq, rondorkerin, gamedev-skills, 0CE4NS, rodrigo-guerraa, andrian-syh, Filhao2019, zawarudoovaheaven (gamedev-vault, CC BY 4.0), MintCodes, Matt-Hulme, luisMDev and laSenu. Each pack's license is in its folder. jestermaxdelta's and luisMDev's packs are public on GitHub without a license file.

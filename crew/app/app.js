@@ -3,7 +3,7 @@
 
 // Seven places. The ones with more inside show tabs at the top.
 const MENU = [["home", "Home"], ["chat", "Chat"], ["work", "Work", ["jobs", "Jobs"], ["review", "Review"], ["peek", "Peek"]], ["make", "Make", ["ideas", "Ideas"], ["create", "Create"], ["improve", "Level up"], ["library", "Library"]],
-  ["play", "Games", ["games", "My games"], ["reports", "Reports"]], ["numbers", "Numbers", ["market", "Market"], ["live", "Live numbers"], ["money", "Money"]], ["crew", "Crew"], null, ["settings", "Settings"], ["help", "Help"]];
+  ["play", "Games", ["games", "My games"], ["reports", "Reports"]], ["numbers", "Numbers", ["market", "Market"], ["live", "Live numbers"], ["money", "Money"]], ["people", "Crew", ["crew", "Team"], ["brain", "Brain"]], null, ["settings", "Settings"], ["help", "Help"]];
 const inside = (id) => MENU.find((m) => m && (m[0] === id || m.slice(2).some(([sub]) => sub === id)));
 const lastIn = {}, due = {};
 /** Slides the highlight under whatever is picked. */

@@ -202,6 +202,15 @@ def run_tool(body):
         args = ["trends.py", "run"]
     elif tool == "skills":
         args = ["install_skills.py", "--yes"]
+    elif tool == "vault":
+        vault = desk.tool("brain")
+        vault.set_up()
+        vault.hubs()
+        if os.name == "nt":
+            os.startfile(vault.BRAIN)
+        else:
+            subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(vault.BRAIN)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return {"output": "Opened the folder. In Obsidian pick Open folder as vault and choose it."}
     elif tool in ("install", "login"):
         name = str(body.get("engine"))
         said = engines.terminal(name, tool, name in crew.refused)
@@ -339,6 +348,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, peek.runs())
             if url.path == "/api/peek":
                 return self.reply(200, peek.read(query.get("id", ""), int(query.get("after", "0"))))
+            if url.path == "/api/brain":
+                return self.reply(200, desk.brain(query.get("q", "").strip()))
+            if url.path == "/api/note":
+                path = (ROOT / query.get("path", "")).resolve()
+                if not any(path.is_relative_to((ROOT / d).resolve()) for d in ("data/brain", "data/shelf", "playbook", "games", "reports")) or path.suffix != ".md" or not path.is_file():
+                    raise UserError("Can't open that note.")
+                return self.reply(200, {"text": path.read_text(encoding="utf-8", errors="replace")[:200_000]})
             if url.path == "/api/market":
                 return self.reply(200, desk.market())
             if url.path == "/api/free":
@@ -414,6 +430,8 @@ class Handler(BaseHTTPRequestHandler):
             elif self.path == "/api/review":
                 decide_review(body)
                 crew.changed()
+            elif self.path == "/api/brain":
+                desk.teach(body)
             elif self.path == "/api/idea":
                 decide_idea(body)
                 crew.changed()

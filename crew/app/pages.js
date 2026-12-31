@@ -105,7 +105,7 @@ function toSetUp() {
   if (!ready().length) need.push(["lead", "Connect an AI", "The crew runs on your own Claude, ChatGPT or Gemini plan. One is enough.", button("Connect one", () => show("settings"), "main")]);
   if (!s.blender) need.push(["modeler", "Install Blender", "It makes the 3D models. It's free at blender.org. Get version 5.2 or newer."]);
   if (state.studio === false) need.push(["builder", "Connect Roblox Studio", "Open a game in Studio, go to Assistant Settings, then MCP Servers, and turn on Studio as an MCP server. Only needed to work on a game.", button("Check now", (ev) => busy(ev.target, "Checking", async () => { checked = await api("/api/check", {}); toast(checked.studio.text); await refresh(); }))]);
-  if (!s.skills) need.push(["trend-scout", "Get the expert shelf", "120 skills and 1,300 Roblox notes from people who do this for a living, plus breakdowns of hit games. Free, about 180 MB from GitHub, each one checked and locked to that version. Without it the crew only has the basics.",
+  if (!s.skills) need.push(["trend-scout", "Get the expert shelf", "298 skills and 3,700 notes from people who do this for a living, plus breakdowns of hit games. Free, about 200 MB from GitHub, each one read first and locked to that version. Without it the crew only has the basics.",
     button("Download", (ev) => busy(ev.target, "Downloading", async () => { toast((await api("/api/run", { tool: "skills" })).output.split("\n").pop()); await refresh(); }), "main")]);
   return need;
 }
@@ -569,8 +569,122 @@ PAGES.crew = async (page) => {
   if (now) box.append(markdown((await api("/api/doc?path=" + encodeURIComponent(now))).text));
 };
 
+// Brain: everything they can look up, and what they wrote down themselves.
+const glow = new Map();
+let mapDraw = null;
+/** Lights up a part of the map when somebody reads it. */
+function lit(text, t) {
+  const m = text.match(/data[\\/]shelf[\\/]([\w-]+)/) || text.match(/(playbook|brain|games|reports)[\\/.]/);
+  const all = !m && /skill\.py ask|brain\.py recall/.test(text);
+  if (!m && !all || Date.now() / 1000 - t > 20) return;
+  glow.set(m ? m[1] : "*", Date.now());
+  mapDraw?.();
+}
+async function openNote(path, name, part = "") {
+  let text;
+  try { ({ text } = await api("/api/note?path=" + encodeURIComponent(path))); } catch (err) { return toast(err.message); }
+  const mine = path.startsWith("data/brain/");
+  const plain = text.replace(/^---[\s\S]*?\n---\n/, "").replace(/!\[\[[^\]]*\]\]/g, "").replace(/\[\[(?:[^\]|]*\|)?([^\]]+)\]\]/g, "$1");
+  const box = dialog("big note", el("div", { class: "row spread" }, el("small", {}, path.replace(/^data\/(shelf|brain)\//, "").replace(/\/[^/]*$/, "").split("/").join(" / ")), button("Close", () => box.close())), /^\s*# /.test(plain) ? null : el("h2", {}, name), markdown(plain.slice(0, 60000)),
+    mine ? el("div", { class: "row" }, button("Wrong? Delete it", () => api("/api/brain", { remove: path }).then(() => { toast("Gone. They won't use it again."); box.close(); }).catch((err) => toast(err.message)), "danger")) : null);
+  const spot = part && [...box.querySelectorAll(".md :is(h1, h2, h3)")].find((h) => h.textContent.trim() === part.replace(/[*`]/g, "").trim());
+  if (spot) spot.scrollIntoView({ block: "start" }); else box.scrollTop = 0;
+}
+/** Every note as a dot, grouped by where it came from. Sits still until something happens. */
+function knowMap(data) {
+  const canvas = el("canvas", { "aria-label": "Everything they know, as a map" }), tip = el("span", { class: "tip", hidden: true });
+  const box = el("div", { class: "know-map" }, canvas, tip);
+  const spread = Math.PI * (3 - Math.sqrt(5)), spots = [];
+  let wide = 0, high = 0;
+  const place = () => {
+    wide = box.clientWidth; high = box.clientHeight;
+    if (!wide) return false;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = wide * dpr; canvas.height = high * dpr;
+    canvas.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+    const total = data.packs.reduce((n, p) => n + p.notes, 0), gap = Math.sqrt(wide * high / (total + 60) * .2);
+    spots.length = 0;
+    spots.push({ id: "brain", name: "What the crew learned", notes: data.count, x: wide / 2, y: high / 2, r: 26, hue: "#fff" });
+    data.packs.forEach((p, i) => {
+      const r = Math.max(9, Math.sqrt(p.notes) * gap);
+      let x = wide / 2, y = high / 2;  // walk outward along a spiral until there's room
+      for (let k = 1; k < 900; k++) {
+        const a = k * .22 + i, far = 2.1 * k ** .78;
+        x = wide / 2 + Math.cos(a) * far * Math.min(wide / high, 2.6); y = high / 2 + Math.sin(a) * far;
+        if (x - r > 8 && x + r < wide - 8 && y - r > 8 && y + r < high - 8 && spots.every((s) => Math.hypot(s.x - x, s.y - y) > s.r + r + 7)) break;
+      }
+      spots.push({ ...p, x, y, r, hue: `hsl(${(205 + i * 47) % 360} 62% 68%)` });
+    });
+    return true;
+  };
+  const paint = () => {
+    const c = canvas.getContext("2d"), now = Date.now();
+    let live = false;
+    c.clearRect(0, 0, wide, high);
+    for (const s of spots) {
+      const age = (now - Math.max(glow.get(s.id) || 0, glow.get("*") || 0)) / 2600, on = age < 1 ? 1 - age : 0;
+      live ||= on > 0;
+      if (s.id !== "brain") { c.strokeStyle = s.hue; c.globalAlpha = .05 + on * .5; c.beginPath(); c.moveTo(wide / 2, high / 2); c.lineTo(s.x, s.y); c.stroke(); }
+      c.fillStyle = s.hue;
+      const n = Math.min(s.notes, 1400), step = s.r / Math.sqrt(n || 1), dot = Math.max(.8, Math.min(1.9, step * .42));
+      for (let i = 0; i < n; i++) {
+        const far = step * Math.sqrt(i + .5), a = i * spread;
+        c.globalAlpha = Math.min(1, (s === over ? .95 : .5) + on * .5 - (i % 5) * .06);
+        c.beginPath(); c.arc(s.x + Math.cos(a) * far, s.y + Math.sin(a) * far, dot + on * .7, 0, 7); c.fill();
+      }
+    }
+    c.globalAlpha = 1;
+    if (live && box.isConnected) setTimeout(() => requestAnimationFrame(paint), 40);
+  };
+  let over = null;
+  const at = (ev) => { const b = canvas.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top; return spots.find((s) => Math.hypot(s.x - x, s.y - y) < s.r + 5); };
+  canvas.addEventListener("pointermove", (ev) => {
+    const s = at(ev);
+    if (s === over) return;
+    over = s; tip.hidden = !s; canvas.style.cursor = s ? "help" : "";
+    if (s) { tip.textContent = `${s.name}, ${count(s.notes, "note")}`; tip.style.left = Math.min(Math.max(s.x, 90), wide - 90) + "px"; tip.style.top = Math.max(s.y - s.r - 34, 4) + "px"; }
+    paint();
+  });
+  canvas.addEventListener("pointerleave", () => { over = null; tip.hidden = true; paint(); });
+  mapDraw = () => { if (box.isConnected) paint(); };
+  new ResizeObserver(() => { if (Math.abs(box.clientWidth - wide) > 1 && place()) paint(); }).observe(box);
+  return box;
+}
+let known = null;
+PAGES.brain = async (page) => {
+  const get = () => { glow.set("*", Date.now()); drafts.know = box.value; tab.know = box.value.trim(); draw(); };
+  const box = draft("know", el("input", { type: "search", maxLength: 200, placeholder: "Why does my spawn feel empty?", "aria-label": "Search everything they know" }));
+  box.addEventListener("keydown", (ev) => { if (ev.key === "Enter") get(); });
+  box.addEventListener("input", () => { if (!box.value && tab.know) { tab.know = ""; draw(); } });
+  page.append(head("Brain", "Everything the crew can look up while they work. They search this before they guess.",
+    button("Open in Obsidian", (ev) => busy(ev.target, "Opening", async () => { toast((await api("/api/run", { tool: "vault" })).output); }))));
+  page.append(el("div", { class: "know-ask" }, icon("search"), box, button("Search", get, "main")));
+  known = await api("/api/brain");
+  const total = known.packs.reduce((n, p) => n + p.notes, 0) + known.count;
+  if (tab.know) {
+    const { hits } = await api("/api/brain?q=" + encodeURIComponent(tab.know)), from = Object.fromEntries(known.packs.map((p) => [p.id, p.name]));
+    page.append(el("p", { class: "soft" }, hits.length ? `The best of ${total.toLocaleString()} notes. The crew sees the same ones.` : "Nothing on that yet. Try other words."));
+    return page.append(el("div", { class: "know-hits" }, ...hits.map((h) => el("button", { type: "button", class: "know-hit", onclick: () => openNote(h.path, h.title, h.head) },
+      el("small", {}, h.source === "brain" ? "The crew wrote this" : from[h.source] || h.source), el("strong", {}, h.title + (h.head && h.head !== h.title ? ": " + h.head : "")), el("p", {}, h.text.replace(/[#*`|>]|\[\[|\]\]/g, " ").replace(/\s+/g, " ").slice(0, 260))))));
+  }
+  page.append(el("section", { class: "panel know" }, knowMap(known), el("div", { class: "row spread" }, el("p", {}, el("b", {}, total.toLocaleString()), " notes from ", el("b", {}, String(known.packs.length)), " places"), el("p", { class: "soft" }, state.setup.skills ? "A group lights up when somebody reads it." : "Get the expert shelf on Home and this fills up."))));
+  const tell = draft("tell", el("input", { type: "text", maxLength: 1500, placeholder: "Never use neon on big walls, I hate it", "aria-label": "Something everyone should remember" }));
+  const teach = button("Teach them", () => busy(teach, "Saving", async () => { await api("/api/brain", { text: tell.value }); forget("tell"); tell.value = ""; toast("Everyone reads that from now on."); await refresh(); }));
+  tell.addEventListener("keydown", (ev) => { if (ev.key === "Enter") teach.click(); });
+  page.append(el("section", {}, el("h2", {}, "What they learned"), el("div", { class: "row teach" }, tell, teach)));
+  if (!known.notes.length) return page.append(el("p", { class: "soft" }, "Nothing yet. After each job they write down what worked, what didn't and why, and everyone reads it before the next one."));
+  const kinds = [...new Set(known.notes.map((n) => n.kind))];
+  if (tab.kind && !kinds.includes(tab.kind)) tab.kind = "";
+  if (kinds.length > 1) page.append(pills([["", "All"], ...kinds.map((k) => [k, { lesson: "Lessons", decision: "Decisions", bug: "Bugs", research: "Research", recipe: "Recipes" }[k] || k])], tab.kind || "", turn("kind")));
+  page.append(el("div", { class: "know-notes" }, ...known.notes.filter((n) => !tab.kind || n.kind === tab.kind).slice(0, 60).map((n) => el("button", { type: "button", class: "know-hit", onclick: () => openNote(n.file, n.title) },
+    el("small", {}, el("i", { "data-kind": n.kind }), [n.kind.replace(/^./, (c) => c.toUpperCase()), n.who === "owner" ? "from you" : n.who && name(n.who), n.game, n.date].filter(Boolean).join(", ")), el("strong", {}, n.title), el("p", {}, n.text.replace(/\s+/g, " ").slice(0, 220))))));
+};
+
 /** One press each. [command, name, what you get, what to type (or nothing), who, does it change the open game] */
 const JOBS = { game: ["My open game", [
+  ["bare", "It looks bare", "Measures what's empty and plain, finishes one corner to a high bar, then does the rest.", "What bothers you", "builder", 1],
+  ["menus", "Better menus", "Every screen rebuilt with thick outlines, chunky buttons and real icons. Works on phones.", "The look you want", "ui-artist", 1],
+  ["match", "Match a picture", "Send the picture in Chat first, then press this. They measure it and build ours just as good.", "What to match", "ui-artist", 1],
   ["lighting", "Better lighting", "Same map, better light. Before and after from the same spots.", "A mood, like sunny or spooky", "builder", 1],
   ["lag", "Run on old phones", "Finds what's slow and fixes it. Nothing looks different.", "Where it lags", "scripter", 1],
   ["breakit", "Try to break it", "Six fake players: a hacker, a speedrunner, a kid mashing buttons. Then it gets fixed.", "What to focus on", "playtester", 1],
@@ -587,6 +701,7 @@ make: ["Make something great", [
   ["pack", "A pack to sell", "15 to 30 models with a showcase picture and a listing.", "Pirate harbor", "modeler"]]],
 plan: ["Get smarter", [
   ["hit", "Break down a hit", "Why it works, second by second, then three games that aren't copies.", "Steal an Anime Pack", "designer"],
+  ["teardown", "Take a game apart", "How the map, menus, effects and money really work, with sizes and colors. The crew remembers it.", "Any game name or link", "trend-scout"],
   ["scan", "Compare pages", "Paste links. You get one table and the one thing to do first.", "Links, and what you care about", "trend-scout"],
   ["notes", "Remember my game", "Notes everyone reads first, so you never explain it twice. Opens in Obsidian or Orrery.", "The game's name", "designer"],
   ["learn", "Learn from mistakes", "Reads what went wrong lately and writes rules so it doesn't happen again.", "", "critic"]]] };
@@ -653,7 +768,7 @@ PAGES.help = (page) => {
     part("How do I let them work while I'm gone?", "Add jobs, then press Start working on **Jobs**. Keep the computer on and the app open. They stop when the time or the amount you picked runs out. Anything that needs your OK waits for you."),
     part("Can I see what they're thinking?", "Yes, on **Peek**. It shows the exact prompt each one got, their thinking, every command with what came back, and what they told each other. Thinking is a summary written by the AI's own company, because none of them hand out the raw version. Easy steps often have none.\n\nIt's saved in the `data/peek` folder on your computer. The last 60 are kept."),
     part("How do I use it from my phone?", "In this folder, run `claude remote-control`, then scan the code with the Claude app. Your computer does the work and you can say yes or no from your phone. It's a separate chat from this one, and it needs a paid Claude plan."),
-    part("What does the expert shelf do?", "It's 120 skills and 1,300 notes from people who build Roblox games for a living, plus breakdowns of 31 hits. Each crew member reads the one that fits before they start. Then a different one scores the work, and anything under 8.5 out of 10 goes back.\n\nReading is always free. Running a script that came with a skill asks you first, unless you picked Automatic or Dangerous."),
+    part("What does the expert shelf do?", "It's 298 skills and 3,700 notes from people who build Roblox games for a living, plus breakdowns of the hits. All of it is searchable under Crew, Brain. Each crew member reads the one that fits before they start. Then a different one scores the work, and anything under 8.5 out of 10 goes back.\n\nReading is always free. Running a script that came with a skill asks you first, unless you picked Automatic or Dangerous."),
     part("Which AI should I use?", "Any of them can run everything. Pick who's in charge in **Settings**, or pick one for a single job in New task. If you switch in the middle of a chat, the new one reads what was said and carries on.\n\nYou can also mix them. On **Crew**, the menu under each member picks the AI they run on, like the modeler on ChatGPT and the scripter on Claude. The lead hands them their part, waits for the report and checks it. That works inside one job.\n\nClaude can put several crew members on a job at once. ChatGPT and Gemini play the roles that aren't handed off one at a time, so big jobs take longer."),
     part("How do I get the key for live numbers?", "1. On the Creator Dashboard, make an API key for one game.\n2. Give it only `universe-analytics`, then `universe.analytics:read`.\n3. " + keyHow("ROBLOX_ANALYTICS_KEY") + "\n4. Close this app and open it again."),
     part("How do I let them upload models?", "Make an Open Cloud key with Assets read and write. Add `ROBLOX_ASSET_KEY` with the key and `ROBLOX_CREATOR` with `user:` and your user ID, or `group:` and the group's ID. Unless you picked Dangerous, they ask before each upload."),

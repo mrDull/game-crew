@@ -1,8 +1,10 @@
 # Which expert to read
 
-The shelf in `data/shelf/` holds 120 skills and the LihFolk note vault. Read the one that fits, not the whole row. If the folder is empty, the owner hasn't downloaded it yet: say so once and work from the playbook.
+The shelf in `data/shelf/` holds 298 skills and 3,700 notes. Read the one that fits, not the whole row. If the folder is empty, the owner hasn't downloaded it yet: say so once and work from the playbook.
 
-Not here? `python tools/skill.py find "words"`. A question about Roblox? `python tools/skill.py ask "question"`, then `python tools/skill.py note "Title" "section"` for the full part.
+Not here? `python tools/skill.py ask "question"` searches every note at once and gives the file and line. `python tools/skill.py find "words"` finds a skill. `python tools/skill.py note "<file>" "<heading>"` reads one part of a long note. A path ending in `/` is a folder: list it and open the one that fits.
+
+`playbook/look.md` comes first for anything players see.
 
 ## trend-scout
 
@@ -10,38 +12,61 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 |---|---|
 | What to make next | `data/shelf/syphodev/skills/roblox-game-ideas/SKILL.md` |
 | Is this genre rising or dead | `data/shelf/rodesigner/skills/roblox-market-research/SKILL.md` |
+| Taking one hit apart properly | `data/shelf/gates/skills/game-research/SKILL.md` |
+| What the charts looked like lately, genre by genre | `data/shelf/guide/references/market-scan-2026-12.md` |
 | What top games do at launch, in numbers | `data/shelf/rodesigner/skills/roblox-launch-benchmarks/SKILL.md` |
+| Learning from a video or trailer | `data/shelf/lessons/skills/game-video/SKILL.md` |
+| What makes one go viral | `data/shelf/topgames/02 Game Design/What Makes a Roblox Game Go Viral.md` |
+| Hits already taken apart | `data/shelf/topgames/01 Games/` |
+| Viral games, step by step | `data/shelf/lihfolk/LihFolk Vault V2/59 Viral and Trend Game Teardowns/` |
 
 ## designer
 
 | Job | Read |
 |---|---|
+| The genre you picked: maps, numbers, mistakes. Always read this one | `data/shelf/guide/references/genres/` |
 | Loop, first minutes, economy, policy | `data/shelf/rodesigner/skills/roblox-design-and-launch/SKILL.md` |
+| Is the loop any good | `data/shelf/guide/references/core-loop-tuning.md` |
 | Prices, sinks and pacing | `data/shelf/ash/skills/roblox-economy-balancing/SKILL.md` |
-| What deserves a big reveal, rarity tiers | `data/shelf/rodesigner/skills/roblox-fun-effects/SKILL.md` |
-| Tutorials that keep people | `data/shelf/lihfolk/skills/lihfolk-tutorial/SKILL.md` |
+| Simulator numbers that hold up | `data/shelf/craft/skills/other-engines/roblox-simulator-economy/SKILL.md` |
+| First minute and tutorial | `data/shelf/guide/references/tutorial-and-onboarding.md` |
 | Quests, passes, long goals | `data/shelf/ash/skills/roblox-quest-progression-systems/SKILL.md` |
 | Friends, trading, groups | `data/shelf/ash/skills/roblox-social-systems/SKILL.md` |
+| Common mechanics and how each really works | `data/shelf/mechanics/skills/game-mechanics/SKILL.md` |
+| Finding holes in your own plan | `data/shelf/grill/skills/grill-my-game/SKILL.md` |
+| Fights that are fun | `data/shelf/gamestack/plugins/gamestack/skills/combat-design/SKILL.md` |
+| What deserves a big reveal | `data/shelf/rodesigner/skills/roblox-fun-effects/SKILL.md` |
 
 ## critic
 
 | Job | Read |
 |---|---|
 | Scoring anything made | `data/shelf/lihfolk/skills/quality-score/SKILL.md` |
+| What gives a game away as generic, by department | `data/shelf/guide/references/art-direction-and-quality-bar.md` |
 | Scoring an idea | `data/shelf/syphodev/skills/game-feasibility/SKILL.md` |
+| Judging a model by measuring | `data/shelf/gates/skills/mesh-qa/SKILL.md` |
+| Judging an effect frame by frame | `data/shelf/gates/skills/vfx-review/SKILL.md` |
+| Judging menus | `data/shelf/rbxui/checklist.md` |
+| Judging a whole live game | `data/shelf/guide/references/audit-existing-game.md` |
 
 ## modeler
 
 | Job | Read |
 |---|---|
-| Blocky animals, pets, bosses, sets with matching rigs | `data/shelf/oddblock/skills/blockforge/SKILL.md` |
+| Chunky toy props, step by step. Start here | `data/shelf/guide/references/blender-modeling-craft.md` |
+| Props and buildings, with a quality check | `data/shelf/lihfolk/skills/roblox-blender-modeling/SKILL.md` |
+| Blocky animals, pets, bosses with matching rigs | `data/shelf/oddblock/skills/blockforge/SKILL.md` |
 | Pets that evolve three times | `data/shelf/oddblock/skills/beastforge/SKILL.md` |
 | Pixel-textured beasts | `data/shelf/oddblock/skills/runehide/SKILL.md` |
 | A big batch of matching animals | `data/shelf/oddblock/skills/roblox-animal-batch/SKILL.md` |
 | A weapon or prop from a picture | `data/shelf/oddblock/skills/roblox-weapon-from-reference/SKILL.md` |
 | Raised studs on a model | `data/shelf/oddblock/skills/roblox-studded-textures/SKILL.md` |
-| Props and buildings, with a quality check | `data/shelf/lihfolk/skills/roblox-blender-modeling/SKILL.md` |
+| Hard shapes: machines, cars, weapons | `data/shelf/blender5/skills/blender-hardsurface-modeling/SKILL.md` |
+| Rounded creatures and characters | `data/shelf/blender5/skills/blender-sculpting/SKILL.md` |
+| Building sets that snap together | `data/shelf/blender5/skills/blender-environment-kits/SKILL.md` |
 | Voxel creatures and items | `data/shelf/voxel/skills/voxel-creatures/SKILL.md` |
+| Brainrot and voxel styles in hits | `data/shelf/topgames/03 3D Assets and Models/Voxel and Brainrot Model Style.md` |
+| Holes, floaters, bad faces | `data/shelf/blender5/skills/blender-asset-qa/SKILL.md` |
 | Scale, pivot, export, budgets | `data/shelf/rodesigner/skills/roblox-blender-export/SKILL.md` |
 | Making characters readable | `data/shelf/rodesigner/skills/roblox-character-design/SKILL.md` |
 
@@ -49,17 +74,27 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 
 | Job | Read |
 |---|---|
+| Any map, start here | `data/shelf/guide/references/level-design-worldbuilding.md` |
+| Studded builds like the hits, brick by brick | `data/shelf/roclicks/studify/SKILL.md` |
 | Maps that read as designed | `data/shelf/lihfolk/skills/lihfolk-worldbuilding/SKILL.md` |
+| Building with parts: trim, kits, budgets | `data/shelf/robrain/skills/gameplay/roblox-building/SKILL.md` |
 | Checking a layout can be walked | `data/shelf/syphodev/skills/roblox-map/SKILL.md` |
+| What hit maps look like | `data/shelf/topgames/03 3D Assets and Models/Environment and Map Design.md` |
 | Lighting | `data/shelf/roblox-lighting/skills/roblox-lighting/SKILL.md` |
+| Lighting moods with values | `data/shelf/guide/references/lighting-and-atmosphere.md` |
 
 ## animator
 
 | Job | Read |
 |---|---|
 | Attacks, emotes, idles, carrying | `data/shelf/rodesigner/skills/roblox-character-motion/SKILL.md` |
+| Poses and timing, frame by frame | `data/shelf/flowrpot/skills/flowrpotdevs-animation/SKILL.md` |
+| Hit game combat timing | `data/shelf/moves/05 Reference/Breakdowns/Roblox M1 Combo Animation Study.md` |
 | Animation made in Blender | `data/shelf/syphodev/skills/roblox-animation/SKILL.md` |
+| Rigging a character | `data/shelf/blender5/skills/blender-character-rigging/SKILL.md` |
+| Four-legged walking in code | `data/shelf/moves/03 Notes/Procedural Quadruped Gait Recipe.md` |
 | Cutscenes and intros | `data/shelf/oddblock/skills/roblox-cinematic-director/SKILL.md` |
+| Boss and move cutscenes, camera work | `data/shelf/flowrpot/skills/flowrpotdevs-cinematics/SKILL.md` |
 | Anime fights and transformations | `data/shelf/syphodev/skills/roblox-cutscene/SKILL.md` |
 
 ## vfx-artist
@@ -67,9 +102,15 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 | Job | Read |
 |---|---|
 | Any effect, start here | `data/shelf/oddblock/skills/vfx/SKILL.md` |
+| Recipes for 22 effects, layer by layer | `data/shelf/guide/references/vfx-recipes.md` |
+| What good taste looks like, from studied effects | `data/shelf/vfxcraft/archive/knowledge/archive/taste.md` |
+| Common ways effects break | `data/shelf/vfxcraft/archive/knowledge/archive/gotchas.md` |
+| 1,178 studied effects by type, for sizes, timing and layers | `data/shelf/vfxmith/library/cards/` |
+| Slashes, hits and auras taken apart | `data/shelf/moves/05 Reference/VFX/VFX Guide.md` |
 | Anime moves, auras, ultimates | `data/shelf/syphodev/skills/roblox-vfx/SKILL.md` |
 | Hand-drawn style flipbooks | `data/shelf/oddblock/skills/roblox-vfx-flipbook/SKILL.md` |
 | Effects that grow out of a pet | `data/shelf/oddblock/skills/roblox-pet-vfx/SKILL.md` |
+| Reward and rarity reveals | `data/shelf/topgames/07 VFX/Reward and Rarity VFX.md` |
 | How big an effect should be | `data/shelf/rodesigner/skills/roblox-fun-effects/SKILL.md` |
 
 ## sound-designer
@@ -77,14 +118,23 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 | Job | Read |
 |---|---|
 | Mix, ducking, the audio system | `data/shelf/rodesigner/skills/roblox-audio/SKILL.md` |
+| What sounds hits use and when | `data/shelf/topgames/06 SFX and Audio/SFX of Top Games.md` |
+| Why a sound feels good | `data/shelf/topgames/06 SFX and Audio/What Makes a Sound Satisfying.md` |
 | Finding and checking free sounds | `data/shelf/syphodev/skills/roblox-sfx/SKILL.md` |
 | Layered hits and buttons | `data/shelf/lihfolk/skills/lihfolk-sfx/SKILL.md` |
+| Music and ambience by place | `data/shelf/guide/references/audio-sfx-music.md` |
 
 ## ui-artist
 
 | Job | Read |
 |---|---|
-| Studded simulator look, like Steal a Brainrot | `data/shelf/rodesigner/skills/roblox-ui-genre-studs/SKILL.md` |
+| The simulator look with a ready kit and 1,022 icons. Start here | `data/shelf/studui/SKILL.md` |
+| Exact sizes and layouts for every screen | `data/shelf/guide/references/ui-screen-recipes.md` |
+| How 17 hit games lay theirs out | `data/shelf/rbxui/juegos/` |
+| The styles, with rules for each | `data/shelf/rbxui/estilos/` |
+| A study of the top 30 games' menus | `data/shelf/topgames/04 UI and GUI/Roblox Top 30 UI Study 2026-11-19.md` |
+| Rebuilding a menu from a picture | `data/shelf/roclicks/roblox-ui-maker/SKILL.md` |
+| Motion and feedback | `data/shelf/guide/references/ui-motion-and-feedback.md` |
 | Where things go on a phone | `data/shelf/rodesigner/skills/roblox-ui-layout/SKILL.md` |
 | Panel motion, counters, coin fly | `data/shelf/rodesigner/skills/roblox-ui-mobile/SKILL.md` |
 | Fonts | `data/shelf/rodesigner/skills/roblox-ui-typography/SKILL.md` |
@@ -97,13 +147,21 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 | Job | Read |
 |---|---|
 | Tested modules: saves, shop, eggs with odds, codes, daily, rebirth, quests, trading data | `data/shelf/lihfolk/skills/lihfolk-systems/SKILL.md` |
-| Recipes for common systems | `data/shelf/el4cteo/skills/roblox-game-systems/SKILL.md` |
+| How to build almost any system | `data/shelf/guide/references/gameplay-systems-cookbook.md` |
+| Full worked builds with code | `data/shelf/lihfolk/LihFolk Vault V2/24 Worked Builds/` |
+| What changed in the engine lately | `data/shelf/guide/references/roblox-changes-2027.md` |
+| How to lay out the code | `data/shelf/robrain/skills/core/roblox-architecture/SKILL.md` |
 | Remotes | `data/shelf/el4cteo/skills/roblox-networking/SKILL.md` |
 | Saves | `data/shelf/el4cteo/skills/roblox-data-stores/SKILL.md` |
 | Purchases and paid random items | `data/shelf/el4cteo/skills/roblox-monetization/SKILL.md` |
+| Inventory | `data/shelf/course/skills/roblox-inventory-system/SKILL.md` |
+| Trading | `data/shelf/course/skills/roblox-trading-system/SKILL.md` |
+| Quests | `data/shelf/course/skills/roblox-quest-system/SKILL.md` |
 | Combat | `data/shelf/rodesigner/skills/roblox-combat-tools/SKILL.md` |
 | Enemies and guards | `data/shelf/rodesigner/skills/roblox-bots-npcs/SKILL.md` |
-| Something fails for no clear reason | `data/shelf/rodesigner/skills/roblox-pitfalls/SKILL.md` |
+| Camera | `data/shelf/robrain/skills/gameplay/roblox-camera/SKILL.md` |
+| Vehicles and physics | `data/shelf/guide/references/physics-and-vehicles.md` |
+| Something fails for no clear reason | `data/shelf/lihfolk/LihFolk Vault V2/SYMPTOMS.md` |
 | Speed | `data/shelf/el4cteo/skills/roblox-performance/SKILL.md` |
 
 ## playtester
@@ -111,7 +169,9 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 | Job | Read |
 |---|---|
 | What feels flat | `data/shelf/juice/skills/juice-scan/SKILL.md` |
-| Testing through Studio | `data/shelf/rodesigner/skills/roblox-pitfalls/SKILL.md` |
+| How to run a playtest | `data/shelf/guide/references/process-and-playtesting.md` |
+| Testing through Studio | `data/shelf/agentcode/skills/roblox-agent-studio/SKILL.md` |
+| Phones, consoles and more players | `data/shelf/topgames/10 Reference Workflows/Device and Multiplayer Test Plan.md` |
 | Finding a bug's real cause | `data/shelf/lihfolk/skills/roblox-debugging/SKILL.md` |
 
 ## reviewer
@@ -122,12 +182,15 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 | Thinking like an exploiter | `data/shelf/lihfolk/skills/roblox-anti-exploit-review/SKILL.md` |
 | Saves | `data/shelf/lihfolk/skills/roblox-datastore-safety/SKILL.md` |
 | Paid random items and policy | `data/shelf/lihfolk/skills/roblox-monetization-compliance/SKILL.md` |
+| Everything before going live | `data/shelf/robrain/skills/tools/roblox-publish-checklist/SKILL.md` |
 | Lag | `data/shelf/lihfolk/skills/roblox-performance-audit/SKILL.md` |
 
 ## thumbnail-artist
 
 | Job | Read |
 |---|---|
+| Icon and thumbnail recipes, and what gives away a bad one | `data/shelf/guide/references/icons-thumbnails-and-store-page.md` |
+| What gets clicks | `data/shelf/lihfolk/LihFolk Vault V2/61 Thumbnails and CTR/` |
 | Testing a thumbnail on a fake Home page | `data/shelf/oddblock/skills/roblox-thumbnail-lab/SKILL.md` |
 | Icon, thumbnails, logo, loading screen | `data/shelf/rodesigner/skills/roblox-store-art-pack/SKILL.md` |
 | Posing and lighting the shot | `data/shelf/oddblock/skills/roblox-thumbnail-gfx/SKILL.md` |
@@ -136,8 +199,12 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 
 | Job | Read |
 |---|---|
-| Getting recommended | `data/shelf/ash/skills/roblox-publishing-discovery/SKILL.md` |
+| Getting recommended | `data/shelf/guide/references/analytics-and-discovery.md` |
+| Launch and growth, step by step | `data/shelf/guide/references/growth-and-marketing.md` |
+| A trailer that sells | `data/shelf/roclicks/roblox-trailer/SKILL.md` |
+| Story shorts | `data/shelf/town/SKILL.md` |
 | Clips, creators, community | `data/shelf/ash/skills/roblox-growth-marketing/SKILL.md` |
+| Titles, icons and the first line | `data/shelf/topgames/02 Game Design/Thumbnails Icons and Titles.md` |
 
 ## live-ops
 
@@ -145,6 +212,10 @@ Not here? `python tools/skill.py find "words"`. A question about Roblox? `python
 |---|---|
 | Funnels and tracking | `data/shelf/syphodev/skills/roblox-liveops/SKILL.md` |
 | Is the live game healthy | `data/shelf/syphodev/skills/roblox-game-health/SKILL.md` |
+| Reading the numbers | `data/shelf/course/skills/roblox-analytics-retention/SKILL.md` |
+| What to add each week | `data/shelf/guide/references/liveops-quests-retention.md` |
+| How hits time their updates | `data/shelf/topgames/02 Game Design/Live Ops and Update Cadence.md` |
+| Saving a game that's dropping | `data/shelf/guide/references/audit-existing-game.md` |
 | Real players say it lags | `data/shelf/oddblock/skills/roblox-smooth-release/SKILL.md` |
 
 Each pack's makers and license are in its own folder and in `README.md`.
