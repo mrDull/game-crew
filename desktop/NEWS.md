@@ -1,0 +1,4 @@
+- Pick how much they can do without asking: Ask every time, Normal, Automatic or Dangerous. It's in Settings.
+- The app gets the newest version by itself when you open it.
+- Each crew member can run on their own AI. Pick it on the Crew page.
+- Peek shows their prompts and thinking.

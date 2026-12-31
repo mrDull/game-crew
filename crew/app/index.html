@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Crew</title>
+<link rel="icon" href="/crew/lead.png">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<aside id="side" aria-label="Main menu">
+  <p class="brand"><img src="/crew/lead.png" alt="">Game Crew</p>
+  <button id="jump" type="button"></button>
+  <nav id="nav" aria-label="Pages"></nav>
+  <div id="plan" hidden></div>
+</aside>
+<div id="shade" hidden></div>
+<div id="body">
+  <header id="top">
+    <button id="menu" type="button" aria-label="Open the menu" aria-expanded="false"></button>
+    <label id="which"><span>Working on</span></label>
+    <button id="now" type="button" title="See it on Home"></button>
+    <button id="pause" type="button" hidden>Pause all</button>
+    <button id="loose" type="button" class="danger" hidden>Never asks</button>
+    <button id="task" type="button" class="main">New task</button>
+  </header>
+  <p id="offline" role="alert" hidden>The app stopped. Close this window and open Game Crew again.</p>
+  <main>
+    <section id="chat" hidden>
+      <div id="log" aria-live="polite"></div>
+      <div id="composer"></div>
+    </section>
+    <section id="page"></section>
+  </main>
+</div>
+<div id="toast" role="alert" hidden></div>
+<script src="/base.js"></script>
+<script src="/chat.js"></script>
+<script src="/pages.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

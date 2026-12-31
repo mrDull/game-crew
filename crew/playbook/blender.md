@@ -1,0 +1,55 @@
+# Blender
+
+Blender is the first choice for props, items, buildings and set pieces. It's free, repeatable and matches one style. Use Studio's `generate_mesh` for shapes that are hard to describe with code, and Meshy only when the owner approves the cost.
+
+## Make a set
+
+1. Write one palette in `games/<slug>/style.md`: 8 to 14 named hex colors. Every model in the game uses it.
+2. Copy `blender/example_pizza.py` to `games/<slug>/models/<set>.py` and point its import at the `blender/` folder.
+3. Build related props in the same script so they get compared side by side.
+4. Run `python tools/blender.py games/<slug>/models/<set>.py games/<slug>/models/out`.
+5. Open the check sheet image and look at all four sides. Fix it and run again. Expect a few rounds.
+
+Keep the script. It's the real source, so any prop can be changed later by editing a number.
+
+## What `blender/rbx.py` gives you
+
+| Call | Use for |
+|---|---|
+| `box`, `cylinder`, `ball` | Most things. `taper` and `top` stop them looking like plain blocks |
+| `prism` | Any flat outline: signs, wedges, flames, gears |
+| `lathe` | Anything round and turned: domes, bottles, bowls, lamps |
+| `tube` | Handles, cables, rails, frames |
+| `finish(budget=...)` | Closes the model and stops on open edges or over 20,000 triangles |
+| `check_sheet` | Four views in one image. Save it as `<Model>_check.png` so the app shows it |
+| `render` | Lineups and thumbnail art |
+| `flipbook` | Animated particle textures: smoke, fire, hits, magic |
+| `export` | One FBX per model with its texture inside |
+
+1 Blender unit is 1 stud. A Roblox character is about 5 studs tall. The front of a model faces -Y.
+
+## What makes it look good
+
+- Exaggerate. Chunky trim, thick handles, oversized buttons. Real proportions look thin and weak on a phone.
+- Three sizes. One big shape, a few medium ones, a handful of small details.
+- Overhangs. A lip, base or roof edge that sticks out gives the model a shadow line.
+- Two or three colors per prop, plus one small bright accent where the player should look.
+- Bevel nearly everything. Hard edges are the fastest way to look cheap.
+- Nothing scattered at random. Details follow the surface and sit in groups.
+- Nothing floating or covering a readable part. Check the sheet for both.
+
+## Getting it into Studio
+
+- By hand: File > Import, pick the FBX, keep Scale Unit on Stud.
+- Automatic: `python tools/upload_model.py <file> --name "<name>"` shows the plan. After the owner says yes, run it with `--yes`, then use `insert_asset` with the ID it prints. Uploads are permanent and go through moderation.
+
+After inserting, check the size in studs matches what Blender printed, check which way it faces, set `CollisionFidelity` to Box or Hull, anchor it, and screenshot it in the real lighting. The first import in a new game is a test, so do one model before doing twenty.
+
+## Effects and thumbnails
+
+- Flipbooks: save a square sheet with `flipbook`, upload it as an image, then set it on a `ParticleEmitter` with the matching `FlipbookLayout`. Keep the first frames bright and quick, and end on an empty frame.
+- Thumbnails: pose the hero props, use `render` at 1920x1080 with a low camera, one focal point, and empty space for a title. Check it at 300 pixels wide. If it doesn't read there, simplify it.
+
+## Characters and animation
+
+The kit's helper is for solid objects. For rigged characters use the `blender-character-rigging` and `blender-animation` skills, export one animation per file, and test on one character first. Studio's `generate_animation` is quicker for simple R15 moves.

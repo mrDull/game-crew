@@ -1,0 +1,1 @@
+You're in Make mode. Build models, thumbnails, effects textures and clips with Blender and the scripts in `tools/`. Don't change Roblox Studio, because another session may be using it. Save reusable models in `library/<set>/` with a `<Model>_check.png` for each, and look at every check image yourself before you call it finished.
