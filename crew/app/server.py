@@ -22,6 +22,7 @@ from pathlib import Path
 import desk
 import engines
 import peek
+import policy
 import studio
 from crew import Crew
 from store import APP, DATA, PICTURES, ROOT, UserError, load
@@ -402,10 +403,13 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.reply(403, {"error": "Not allowed."})
         try:
-            if self.path in ("/ask", "/ask/crew"):
+            if self.path in ("/ask", "/ask/crew", "/ask/lead"):
                 if not secrets.compare_digest(self.headers.get("X-Ask-Key", "").encode(), crew.ask_key.encode()):
                     return self.reply(403, {"error": "Not allowed."})
                 body = self.body()
+                if self.path == "/ask/lead":  # Claude Code says who's calling. Helpers have an agent_id, the lead doesn't.
+                    why = None if body.get("agent_id") else policy.not_the_leads(str(body.get("tool_name")), body.get("tool_input") or {})
+                    return self.reply(200, {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}} if why else {})
                 if self.path == "/ask/crew":
                     return self.reply(200, crew.hand_off(self.headers.get("X-Run", ""), body.get("jobs")))
                 check = crew.judge if body.get("gate") is True else crew.ask

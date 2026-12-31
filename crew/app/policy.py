@@ -79,3 +79,30 @@ def fine(tool, args, allow, ask):
         paths = args.get("paths") or [args.get("file_path")]
         return bool(paths) and all(p and any(within(p, r[5:-1]) for r in allow if r.startswith("Edit(")) for p in paths)
     return tool in allow
+
+
+# The lead plans and checks. Making things is the crew's job, and each one reads their own guide first.
+MAKERS = {"execute_luau": "builder for the map and light, ui-artist for menus, scripter for code, or playtester to check and measure", "multi_edit": "scripter, or ui-artist for menus",
+          "generate_animation": "animator", "generate_animation_from_video": "animator", "generate_scene": "builder", "generate_material": "builder", "generate_texture": "modeler", "generate_mesh": "modeler",
+          "generate_procedural_model": "modeler", "generate_avatar": "modeler", "segment_mesh": "modeler", "auto_setup_avatar": "animator", "insert_asset": "builder", "store_image": "ui-artist", "subagent": "the right crew member"}
+LEAD_TOOLS = "Bash|PowerShell|Edit|Write|MultiEdit|Agent|Task|mcp__.*__(" + "|".join(MAKERS) + ")"
+
+
+def not_the_leads(tool, args):
+    """Why the lead shouldn't do this itself, or None if it's fine."""
+    crew = sorted(f.stem for f in (ROOT / ".claude" / "agents").glob("*.md"))
+    who = None
+    if tool in ("Agent", "Task"):
+        kind = args.get("subagent_type") or "general-purpose"
+        return None if kind in crew or kind in ("Explore", "Plan") else f"{kind} isn't in the crew and hasn't read any of the guides. Pick from: {', '.join(crew)}."
+    if tool.startswith("mcp__"):
+        who = MAKERS.get(tool.split("__")[-1])
+    elif tool in ("Bash", "PowerShell"):
+        who = "modeler, or vfx-artist for effects" if re.search(r"tools[\\/]blender\.py", str(args.get("command"))) else None
+    elif tool in ("Edit", "Write", "MultiEdit"):
+        path = str(args.get("file_path") or "").replace("\\", "/")
+        if path.endswith((".luau", ".lua")):
+            who = "scripter"
+        elif path.endswith(".py"):
+            who = "modeler, or vfx-artist for effects"
+    return who and f"You're the lead, so you don't make this yourself. Give it to {who} with the Agent tool. Put everything they need in the job: which place, what's there now, sizes, the style page, the picture to match and what done looks like. Then check what they made."

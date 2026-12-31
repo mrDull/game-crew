@@ -289,7 +289,9 @@ class Crew:
         wants = desk.settings()
         allow, ask = self.rules(run)
         save(settings, {"showThinkingSummaries": True, "permissions": {"defaultMode": "default", "allow": [*allow, "mcp__owner__hand_off"], "ask": ask,
-                                                                                    "deny": [f"{t}({a})" for a in ([] if run.parent else self.elsewhere("claude")) for t in ("Agent", "Task")]}})
+                                                                                    "deny": [f"{t}({a})" for a in ([] if run.parent else self.elsewhere("claude")) for t in ("Agent", "Task")]},
+                        **({} if run.parent else {"hooks": {"PreToolUse": [{"matcher": policy.LEAD_TOOLS, "hooks": [
+                            {"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 10}]}]}})})
         studio_server = studio.server()
         save(config, {"mcpServers": {**({STUDIO: studio_server} if studio_server else {}), "owner": {
             "type": "stdio", "command": sys.executable, "args": [str(APP / "approve.py")],

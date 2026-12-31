@@ -147,6 +147,7 @@ GATE = "game_crew"  # its own name, so it can't be mixed up with a Studio connec
 ALONE = """
 You're working in the owner's Game Crew app, in the folder {root}. Some of these notes were written for Claude Code. This is what's different for you:
 - Your helpers are roles, not separate programs. When a step gives work to designer, modeler or anyone else, open `.claude/agents/<name>.md`, do that part yourself by its rules, then go on. The only exceptions are the ones you were told run on a different AI. Write `Now working as: <name>` on a line of its own each time you switch, and `Now working as: lead` when you're back.
+- The rule that the lead doesn't make things means this for you: switch to the right role and read its file before you touch anything. Never build as the lead.
 - Skills are files. `playbook/skills.md` says which one fits a job and where it is. `python tools/skill.py find "words"` finds the rest, and `python tools/skill.py ask "question"` searches every note at once.
 - Reach Roblox Studio only through the `game_crew` tools, if you see them. Any other Studio connection skips the owner's rules.
 - To ask the owner something, use the `ask_owner` tool. Don't just write the question.

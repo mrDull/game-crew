@@ -1,3 +1,4 @@
+- **The lead can't build anymore.** It plans, hands the work to the right crew member and checks it. If it tries to do it itself, the app stops it and says who to give it to.
 - **Realistic can really be realistic now.** They make their own brick, wood, concrete, tile, rust, grass and 12 more, with bumps, shine and wear. There's a painted version for fantasy games.
 - **A full guide for all 9 looks.** Shapes, colors, light settings, menus, effects and sounds for each, and what makes it look cheap.
 - **Every crew member got their own craft guide.** Real sizes, timings, volumes, recipes and quick fixes, from building and scripting to retention and marketing.
