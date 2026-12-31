@@ -53,8 +53,8 @@ ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
                  "Bash(python tools/trends.py *)", "Bash(python tools/liveops.py *)",
-                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
-ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)"]
+                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
+ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)", "Bash(python tools/add_pack.py *)"]
 ALLOW["build"] = ALLOW["make"] + [f"mcp__{STUDIO}__{t}" for t in EDIT_STUDIO]
 for mode in MODES:
     ALLOW[mode] = ALLOW[mode] + [f"mcp__{STUDIO}__{t}" for t in READ_STUDIO]
@@ -94,7 +94,8 @@ class Run:
         self.had, self.looked, self.showed = made(), 0.0, []
         self.ideas = json.dumps(pitches())
         self.touched = self.judged = 0.0  # when somebody last changed the place, and when the critic last looked
-        self.nags = 0
+        self.nags = self.painted = 0
+        self.text = ""
 
 
 class Crew:
@@ -108,6 +109,7 @@ class Crew:
         if "used" in self.plans:
             self.plans = {"claude": self.plans}
         self.tired = {}  # plans that ran out, and when to try them again
+        self.dry = 0  # when ChatGPT can paint again
         self.refused = set()  # sign-ins that turned out not to work
         self.jobs = load(DATA / "jobs.json", [])
         self.ledger = load(DATA / "ledger.json", [])
@@ -211,10 +213,29 @@ class Crew:
                 return {"decision": "block", "reason": why}
             return {}
         if helper:
-            why = "Only the critic scores work." if policy.scoring(args) and body.get("agent_type") != "critic" else None
+            why = "Only the critic scores work." if policy.scoring(args) and body.get("agent_type") != "critic" else self.locked(run, body.get("agent_type"), tool, args)
         else:
             why = policy.not_the_leads(tool, args)
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}} if why else {}
+
+    def locked(self, run, who, tool, args):
+        """Pictures come first. Why this can't touch Studio yet, or None."""
+        run = run and (run.parent or run)
+        wants = desk.settings()
+        if not run or run.mode != "build" or who not in ("builder", "modeler", "ui-artist", "vfx-artist") or not wants["gate"] or wants["trust"] == "danger":
+            return None
+        if not tool.startswith("mcp__") or tool.split("__")[-1] not in policy.MAKERS:
+            return None
+        if tool.endswith("__execute_luau") and not policy.changes(args):
+            return None  # only looking around or measuring
+        waiting = desk.board_waiting()
+        how = "The lead asks with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`, and names the files."
+        if waiting:
+            return f"The owner hasn't said yes to these pictures yet: {', '.join(waiting[:6])}. Nothing goes into Studio before that. {how}"
+        big = re.match(r"/(build|menus|restyle|map)\b", run.text)
+        if big and not desk.board_yes():
+            return f"This is a big change, so it starts with pictures the owner says yes to. art-director writes `style.json`, builder makes the room with `blender/mockup.py`, ui-artist makes the screen with `blender/uikit.py screen`. They go in `games/<slug>/board/`. {how}"
+        return None
 
     def changed_place(self, run, who, tool):
         if who in ("builder", "ui-artist", "modeler", "vfx-artist", "animator") and tool.startswith("mcp__") and tool.split("__")[-1] in policy.MAKERS:
@@ -225,6 +246,12 @@ class Crew:
         run = self.runs.get(key)
         if run and run.agent and run.agent != "critic" and policy.scoring(args):
             return {"behavior": "deny", "message": "Only the critic scores work."}
+        if run and run.engine != "claude":
+            why = self.locked(run, run.agent, tool, args) if run.agent else policy.not_the_leads(tool, args)
+            for path in (args.get("paths") or []) if tool == "Edit" and not run.agent else []:
+                why = why or policy.not_the_leads(tool, {"file_path": path})
+            if why:
+                return {"behavior": "deny", "message": why.replace("with the Agent tool", "with the `hand_off` tool")}
         if run:
             self.changed_place(run, run.agent, tool)
         if run and policy.fine(tool, args, *self.rules(run)):
@@ -244,14 +271,17 @@ class Crew:
         if desk.settings()["trust"] == "danger":
             out.append(FREE_HAND)
         away = self.elsewhere(run.engine)
-        if away:
+        if away and run.engine != "claude":
+            out.append("Your crew are real, separate workers. Start them with the `hand_off` tool: " + ", ".join(sorted(away)) + ". Put everything they need in the job, because they can't see this chat. "
+                       "Up to four at once when their jobs don't depend on each other, and only one at a time in Studio. Read the report and look at what they made before you go on.\n")
+        elif away:
             out.append("These crew members run on a different AI today: " + ", ".join(sorted(away)) + ". Never do their part yourself and never start them any other way. "
                        "Give them work with the `hand_off` tool, with everything they need in the job, because they can't see this chat. Read their report and check what they made before you go on.\n")
         return "\n".join([*out, desk.taste()])
 
     def elsewhere(self, engine):
         """Crew members the owner put on a certain AI, as {name: (ai, model)}. Only counts AIs that are set up."""
-        out = {}
+        out = {} if engine == "claude" else {f.stem: (engine, "") for f in (ROOT / ".claude" / "agents").glob("*.md")}
         for agent, pick in desk.settings()["crew"].items():
             who, _, model = pick.partition(":")
             if (who != engine or model) and engines.find(who) and who not in self.refused:
@@ -279,6 +309,45 @@ class Crew:
             t.join()
         back = [b or {"text": "Something went wrong with that one.", "bad": True} for b in back]
         return {"text": "\n\n".join(f"## {j.get('agent')}{' (this one FAILED, their part is not done)' if b.get('bad') else ''}\n\n{b['text']}" for j, b in zip(jobs, back)), "bad": all(b.get("bad") for b in back)}
+
+    def draw(self, key, body):
+        """A picture by ChatGPT, for whoever on the crew asked."""
+        run, prompt = self.runs.get(key), str(body.get("prompt") or "").strip()[:6000]
+        if not run or run.stopping:
+            return {"text": "This run already ended.", "bad": True}
+        owner, save_as = run.parent or run, str(body.get("save") or "").replace("\\", "/")
+        target = (ROOT / save_as).resolve()
+        if not prompt or target.suffix.lower() != ".png" or not any(policy.within(target, f"{d}/**") for d in ("games", "library", "reports")):
+            return {"text": "Say what to paint, and save it as a .png inside games, library or reports.", "bad": True}
+        words = prompt + ("\n\nOne thing, centered, whole, nothing cut off, on a transparent background with no shadow, glow or floor. Only if you can't do transparent: one flat background color, exactly #FF00FF, and none of that color in the thing itself."
+                          if body.get("clear") else "") + "\n\nNo writing, logos or watermarks, unless asked for above. Nothing from another game, film or brand."
+        if not engines.find("chatgpt") or not engines.signed_in("chatgpt") or max(self.tired.get("chatgpt", 0), self.dry) > time.time():
+            note = target.with_suffix(".txt")
+            note.parent.mkdir(parents=True, exist_ok=True)
+            note.write_text(words, encoding="utf-8")
+            return {"text": f"ChatGPT isn't ready on this computer, so nothing was painted. The words are saved in {note.relative_to(ROOT).as_posix()}. The owner can paste them into ChatGPT and drop the picture in the chat. Go on without it, and use the mockup for now.", "bad": True}
+        if owner.painted >= 12:
+            return {"text": "That's 12 pictures in one go, which is plenty. Work with the ones you have.", "bad": True}
+        owner.painted += 1
+        looks = [p for p in ((ROOT / str(x)).resolve() for x in (body.get("pictures") or [])[:4]) if p.is_file() and policy.within(p, "**") and p.suffix.lower() in PICTURES]
+
+        class Desk:
+            stopping, proc = False, None
+        try:
+            painter = engines.Painter(Desk())
+            data = painter.paint(words, looks)
+        except (UserError, OSError, KeyError, TypeError) as err:
+            if LIMIT.search(str(err)):
+                self.dry = time.time() + 1800
+            return {"text": f"No picture: {err}", "bad": True}
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        said = f"Saved {save_as}. Open it and look before you use it."
+        if body.get("clear") and not painter.clear:
+            done = subprocess.run([sys.executable, str(ROOT / "tools" / "blender.py"), str(ROOT / "blender" / "uikit.py"), "cut", str(target)], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", **studio.HIDDEN)
+            said = f"Saved {save_as[:-4]}_cut.png with the background cut out. Open it and look at the edges before you use it." if done.returncode == 0 else said + " Cutting out the background failed, so it's still pink. Run blender/uikit.py cut on it."
+        self.look(owner)
+        return {"text": said}
 
     def helper(self, key, body):
         """Runs one crew member on their own AI and waits for the report."""
@@ -317,6 +386,7 @@ class Crew:
             self.emit("finish", parent.key, keep=True, agent=agent, id=call, failed=not good)
 
     def launch(self, run, text, label=""):
+        run.text = run.text or text
         how = engines.find(run.engine)
         if not how:
             raise UserError(f"{engines.NAMES[run.engine]} isn't set up on this computer yet. Open Settings to add it.")
@@ -332,7 +402,7 @@ class Crew:
         settings, config, brief = Path(f"{tag}-settings.json"), Path(f"{tag}-mcp.json"), Path(f"{tag}-brief.md")
         wants = desk.settings()
         allow, ask = self.rules(run)
-        save(settings, {"showThinkingSummaries": True, "permissions": {"defaultMode": "default", "allow": [*allow, "mcp__owner__hand_off"], "ask": ask,
+        save(settings, {"showThinkingSummaries": True, "permissions": {"defaultMode": "default", "allow": [*allow, "mcp__owner__hand_off", "mcp__owner__draw"], "ask": ask,
                                                                                     "deny": [f"{t}({a})" for a in ([] if run.parent else self.elsewhere("claude")) for t in ("Agent", "Task")]},
                         **({} if run.parent else {"hooks": {"PreToolUse": [{"matcher": policy.LEAD_TOOLS, "hooks": [
                             {"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 10}]}],
@@ -368,6 +438,13 @@ class Crew:
         try:
             work = engines.OTHERS[run.engine](self, run, text, self.words(run))
             work.go()
+            while run.nags < 3 and (why := self.finished(run)):  # not until the critic is happy
+                run.nags += 1
+                self.emit("step", run.key, agent="lead", text="Not done yet, the critic has to pass it")
+                self.kill(run)
+                run.proc.wait()
+                work = engines.OTHERS[run.engine](self, run, why, self.words(run))
+                work.go()
             run.finished = True
         except (UserError, OSError, KeyError, TypeError) as err:
             if not run.stopping:
@@ -553,6 +630,8 @@ class Crew:
 
     def send(self, text, mode, label="", shots=(), engine=""):
         said = text
+        if re.match(r"\W*(yes|yep|yeah|yea|ok|okay|perfect|looks (good|great)|love it|approved|build it|go ahead|do it)\b(?!.*\b(but|except|change|instead|not)\b)", text, re.I | re.S) and len(text) < 200 and desk.board_waiting():
+            desk.board_ok()  # said it in the chat instead of pressing the button
         with self.lock:
             if "chat" in self.runs:
                 raise UserError("The crew is still working. Stop them first, or wait.")
@@ -645,6 +724,8 @@ class Crew:
             updated = dict(entry["input"])
             if entry["tool"] == "AskUserQuestion":
                 updated["answers"] = answers or {}
+                if any(str(q.get("header") or "").strip().lower() == "pictures" and str((answers or {}).get(q.get("question"), "")).strip().lower().startswith("yes") for q in updated.get("questions") or []):
+                    desk.board_ok()
             entry["reply"] = {"behavior": "allow", "updatedInput": updated}
         else:
             entry["reply"] = {"behavior": "deny", "message": message or "The owner said no. Don't try another way around it."}

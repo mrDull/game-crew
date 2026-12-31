@@ -1,6 +1,8 @@
-- **They use finished models now.** 903 professional ones were in the app, and the crew was never told. They search those first and only make what's missing.
-- **A picture before they build.** They lay out the room, show you what it'll look like, and wait for your yes.
-- **The critic has to pass everything.** They can't call work done until it scores 8.5, and nobody can score their own work. After three tries it comes to you with the real number. You see the scores under Review.
-- **No more flickering or floating parts.** Models get measured and fixed before the critic sees them. Maps get checked too.
-- **The lead can't build anymore.** It plans, hands work to the right crew member and checks it.
-- **The checks know your style.** A low poly or old Roblox game doesn't get marked down for looking like one.
+- **Menus have real art now.** The app draws every button, window, slot and bar in your game's style, nine styles in all, and turns your own models into icons. No more flat gray boxes.
+- **Rooms snap together.** Walls, doors and windows from a kit, plus finished groups like a whole cooking wall. What you say yes to gets placed in Studio piece by piece from the same file.
+- **Nothing big gets built before your yes.** A new game, a new look or new menus start with pictures. Studio stays locked for the builders until you say yes in Chat or Review.
+- **There's an art director.** It writes down the colors, shapes and light for your game, and everyone has to match it.
+- **ChatGPT can paint for the whole crew.** If it's signed in, anyone can ask it for concept art, even when Claude is in charge.
+- **ChatGPT and Gemini run a real crew too.** They can't do everything themselves anymore, and they can't stop before the critic says it's good.
+- **75 more free models, and you can add your own packs.** Go to Library, Your packs, and pick a .zip.
+- **Stricter checks.** Too many triangles or missing colors now stops a model. They judge it in light closer to Roblox's, not pretty Blender light.

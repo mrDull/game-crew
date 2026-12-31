@@ -2,7 +2,7 @@
 // The crew, the chat and everything that shows up in it.
 
 const CREW = {
-  lead: ["Lead", "Runs the crew and talks to you"], "trend-scout": ["Scout", "Finds what's blowing up"], designer: ["Designer", "Comes up with games"],
+  lead: ["Lead", "Runs the crew and talks to you"], "trend-scout": ["Scout", "Finds what's blowing up"], designer: ["Designer", "Comes up with games"], "art-director": ["Art director", "Makes it all match"],
   critic: ["Critic", "Kills bad ideas early"], builder: ["Builder", "Builds the map"], modeler: ["Modeler", "Makes 3D models"],
   animator: ["Animator", "Makes things move"], "vfx-artist": ["Effects", "Explosions, sparks and magic"], scripter: ["Scripter", "Writes the code"],
   "ui-artist": ["Menus", "Makes buttons and screens"], "sound-designer": ["Sound", "Picks music and sounds"], playtester: ["Tester", "Plays it and finds bugs"],
@@ -30,7 +30,7 @@ function plain(tool, input = {}, fallback = "") {
 
 /** Turns a tool step into something you'd say out loud. */
 function doing(e) {
-  const known = [[/blender\.py/, "building in Blender"], [/trends\.py/, "checking the Roblox charts"], [/clip\.py/, "cutting a clip"], [/liveops\.py/, "reading your game's numbers"],
+  const known = [[/style\.py/, "deciding the look"], [/add_pack/, "adding a pack"], [/blender\.py/, "building in Blender"], [/^Draw/, "having ChatGPT paint"], [/trends\.py/, "checking the Roblox charts"], [/clip\.py/, "cutting a clip"], [/liveops\.py/, "reading your game's numbers"],
     [/check_model/, "checking a model"], [/job\.py/, "adding a job"], [/^(Search|Open) /, "looking things up"], [/^(Read|Look for|Find files|Skill)/, "reading"], [/^(Write|Edit) /, "writing"],
     [/^(Multi edit|Execute luau)/, "changing your game"], [/^(Script|Search game|Inspect|Get |List )/, "looking through your game"], [/^(Start stop play|Character|User )/, "playing your game"], [/^Screen capture/, "taking a look"], [/^Generate/, "making something in Studio"]];
   return `${name(e.agent)} is ${known.find(([find]) => find.test(e.text))?.[1] || "working"}`;

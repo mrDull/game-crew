@@ -8,7 +8,7 @@ import subprocess
 import sys
 import threading
 
-from approve import HAND_OFF, ask
+from approve import DRAW, HAND_OFF, ask
 
 NAME = os.environ.get("GATE_NAME", "Roblox_Studio")
 QUESTION = {
@@ -18,7 +18,7 @@ QUESTION = {
         "options": {"type": "array", "minItems": 2, "maxItems": 4, "items": {
             "type": "object", "required": ["label"], "properties": {"label": {"type": "string"}, "description": {"type": "string"}}}}}}}
 lock = threading.Lock()
-OURS = [QUESTION, *([HAND_OFF] if os.environ.get("GATE_CREW") else [])]
+OURS = [QUESTION, DRAW, *([HAND_OFF] if os.environ.get("GATE_CREW") else [])]
 
 
 def out(message):
@@ -67,8 +67,8 @@ class Studio:
 def call(studio, message):
     number, params = message["id"], message.get("params") or {}
     name, args = str(params.get("name")), params.get("arguments") or {}
-    if name == "hand_off":
-        reply = ask(args, "/crew")
+    if name in ("hand_off", "draw"):
+        reply = ask(args, "/crew" if name == "hand_off" else "/draw")
         return text(number, reply["text"], bool(reply.get("bad")))
     if name == "ask_owner":
         question = {"question": str(args.get("question")), "header": str(args.get("header") or "Question")[:20], "options": args.get("options") or []}

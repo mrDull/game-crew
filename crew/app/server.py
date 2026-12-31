@@ -83,7 +83,7 @@ def library():
             if f.suffix.lower() in MODELS:
                 near = [f.with_suffix(".png"), f.with_name(f"{f.stem}_check.png")]
                 shot = next((p for p in near if p.exists()), None)
-                if "library/free/" in rel(f):
+                if "library/free/" in rel(f) or "library/packs/" in rel(f) or re.search(r"games/[^/]+/models/", rel(f)):
                     continue  # those have their own shelf
                 out.append({"name": f.stem, "path": rel(f), "image": rel(shot) if shot else None,
                             "size": f.stat().st_size, "changed": f.stat().st_mtime})
@@ -189,6 +189,16 @@ def decide_idea(body):
              f"Rework {row['name']}: {note}", who="designer")
 
 
+def number(value, low, high, what):
+    try:
+        value = float(value)
+    except (TypeError, ValueError):
+        raise UserError(f"{what} has to be a number.")
+    if not low <= value <= high:
+        raise UserError(f"{what} has to be between {low:g} and {high:g}.")
+    return value
+
+
 def shelf():
     """True when the skills on this computer are the ones this version of the app was checked with."""
     want = re.search(r'^VERSION = "(\d+)', (ROOT / "tools" / "install_skills.py").read_text(encoding="utf-8"), re.M)
@@ -221,6 +231,16 @@ def run_tool(body):
         if not any(want in (p["id"], *(f"{p['id']}/{m['n']}" for m in p["models"])) for p in desk.FREE):
             raise UserError("That model isn't on the list.")
         args = ["free_models.py", want]
+    elif tool == "pack":
+        args = ["add_pack.py", str(DATA / "incoming.zip"), "--name=" + (re.sub(r"[^\w .-]+", " ", str(body.get("name") or "My pack")).strip(" .-")[:50] or "My pack")]
+        if body.get("tall"):
+            args.append(f"--tall={number(body['tall'], 0.5, 500, 'How tall')}")
+    elif tool == "unpack":
+        gone = next((p for p in desk.packs() if p["id"] == body.get("id")), None)
+        if not gone:
+            raise UserError("That pack is gone.")
+        shutil.rmtree(ROOT / "library" / "packs" / gone["id"])
+        return {"output": f"Removed {gone['name']}."}
     elif tool == "live":
         if not re.fullmatch(r"\d{1,20}", str(body.get("universe", ""))):
             raise UserError("Enter the universe ID. It's only numbers.")
@@ -246,10 +266,10 @@ def run_tool(body):
         raise UserError("Unknown tool.")
     try:
         done = subprocess.run([sys.executable, str(ROOT / "tools" / args[0]), *args[1:]], cwd=ROOT, capture_output=True,
-                              text=True, encoding="utf-8", errors="replace", timeout=600,
+                              text=True, encoding="utf-8", errors="replace", timeout=1800 if tool == "pack" else 600,
                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
     except subprocess.TimeoutExpired:
-        raise UserError("That took over 10 minutes, so it was stopped.")
+        raise UserError("That took too long, so it was stopped.")
     output = (done.stdout + "\n" + done.stderr).strip()
     if done.returncode:
         raise UserError(output.splitlines()[-1] if output else "That didn't work.")
@@ -358,7 +378,9 @@ class Handler(BaseHTTPRequestHandler):
             if url.path == "/api/market":
                 return self.reply(200, desk.market())
             if url.path == "/api/free":
-                return self.reply(200, [{**p, "models": [m["n"] for m in p["models"]]} for p in desk.FREE])
+                return self.reply(200, [{**p, "models": [m["n"] for m in p["models"]], "ext": [m.get("x", ".fbx") for m in p["models"]], "sizes": [[round(v * p["scale"], 1) for v in m["s"]] for m in p["models"]]} for p in desk.FREE])
+            if url.path == "/api/packs":
+                return self.reply(200, desk.packs())
             if url.path == "/api/file":
                 path = inside(query.get("path", ""))
                 if path.suffix.lower() not in VIEWABLE:
@@ -402,12 +424,14 @@ class Handler(BaseHTTPRequestHandler):
         if not self.local():
             return self.reply(403, {"error": "Not allowed."})
         try:
-            if self.path in ("/ask", "/ask/crew", "/ask/lead"):
+            if self.path in ("/ask", "/ask/crew", "/ask/lead", "/ask/draw"):
                 if not secrets.compare_digest(self.headers.get("X-Ask-Key", "").encode(), crew.ask_key.encode()):
                     return self.reply(403, {"error": "Not allowed."})
                 body = self.body()
                 if self.path == "/ask/lead":  # Claude Code says who's calling. Helpers have an agent_id, the lead doesn't.
                     return self.reply(200, crew.hook(self.headers.get("X-Run", ""), body))
+                if self.path == "/ask/draw":
+                    return self.reply(200, crew.draw(self.headers.get("X-Run", ""), body))
                 if self.path == "/ask/crew":
                     return self.reply(200, crew.hand_off(self.headers.get("X-Run", ""), body.get("jobs")))
                 check = crew.judge if body.get("gate") is True else crew.ask
@@ -420,6 +444,19 @@ class Handler(BaseHTTPRequestHandler):
                     self.close_connection = True
                     raise UserError("That picture is too big. Keep it under 15 MB.")
                 return self.reply(200, {"id": keep_shot(self.rfile.read(size))})
+            if self.path == "/api/pack":
+                size = int(self.headers.get("Content-Length") or 0)
+                if not 0 < size <= 1_500_000_000:
+                    self.close_connection = True
+                    raise UserError("Keep a pack under 1.5 GB. Send one folder of it.")
+                with open(DATA / "incoming.zip", "wb") as f:
+                    while size > 0:
+                        part = self.rfile.read(min(size, 1 << 20))
+                        if not part:
+                            raise UserError("The file stopped halfway. Try again.")
+                        f.write(part)
+                        size -= len(part)
+                return self.reply(200, {})
             body = self.body()
             if self.path == "/api/send":
                 shots = attached(body)
@@ -529,6 +566,7 @@ def main():
     else:
         sys.exit(f"Port {PORT} is busy. The app may already be open. To use another port, set STUDIO_PORT.")
     server.daemon_threads = True
+    desk.board_book()
     crew = Crew(f"http://127.0.0.1:{PORT}/ask")
     link = f"http://127.0.0.1:{PORT}/?key={TOKEN}"
     print(f"Studio is running. Keep this window open.\n\n  {link}\n\nCtrl+C to quit.", flush=True)

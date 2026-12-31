@@ -2,7 +2,7 @@
 
 Two choices make a world. The **style** is how it's made. The **theme** is what the place is. A studded pirate town and a realistic pirate town share nothing but the ship.
 
-Get both from the owner, the brief or the picture before you build. If nobody said, offer two that fit the game and let the owner pick. Write them at the top of `games/<slug>/style.md`. **Never fall back to the studded simulator look because it's familiar.** The rest of the playbook uses it as an example a lot. This file wins when the style is something else.
+Get both from the owner, the brief or the picture before you build. If nobody said, offer two that fit the game and let the owner pick. The art-director writes them with `python tools/style.py new <slug>`. **Never fall back to the studded simulator look because it's familiar.** The rest of the playbook uses it as an example a lot. This file wins when the style is something else.
 
 ## Styles
 

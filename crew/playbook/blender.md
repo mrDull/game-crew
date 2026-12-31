@@ -19,7 +19,7 @@ Everything in one view comes from one family. If you mix, change the colors and 
 
 ## Make a set
 
-1. Write one palette in `games/<slug>/style.md`: 8 to 14 named hex colors. Every model in the game uses it.
+1. Use the palette in `games/<slug>/style.json`: 8 to 14 named hex colors. Every model in the game uses it.
 2. Read `playbook/art.md`. Copy `blender/example_props.py` to `games/<slug>/models/<set>.py` and point its import at the `blender/` folder.
 3. Build related props in the same script so they get compared side by side.
 4. Run `python tools/blender.py games/<slug>/models/<set>.py games/<slug>/models/out`.
@@ -69,7 +69,21 @@ Keep the script. It's the real source, so any prop can be changed later by editi
 
 ## Show it before you build it
 
-`python tools/blender.py blender/mockup.py games/<slug>/board/<room>.json` puts finished models in a room and gives you three pictures: from the front, from above and from a player's eyes. It says what overlaps, what sticks through a wall and where the floor is empty. Fix it here, where moving a counter takes a second. When the owner says yes, run it again with `--export games/<slug>/models` and every piece comes out at the right size.
+`python tools/blender.py blender/mockup.py games/<slug>/board/<room>.json` puts finished models in a room and gives you three pictures: from the front, from above and from a player's eyes. It says what overlaps, what sticks through a wall and where the floor is empty. Fix it here, where moving a counter takes a second. When the owner says yes, run it again with `--export games/<slug>/models` and every piece comes out at the right size, plus `place.luau`, which puts the whole room in Studio exactly like the picture.
+
+A full room in a few lines. `python tools/assets.py sets` lists the groups:
+
+```json
+{"name": "Diner", "kit": "restaurant-bits", "room": [48, 36, 12], "light": "warm", "player": [24, 13],
+ "openings": [["left", 0, "door"], ["back", 3, "order"], ["right", 1, "window"]],
+ "items": [{"set": "kitchen_line", "at": [15.4, 32.4]}, {"set": "diner_bar", "at": [17, 20]}, {"set": "diner_table", "at": [38, 8]}]}
+```
+
+Then change what makes it this game: your own hero model in the best spot, signs, colors, clutter that tells a story. A room made only of sets looks like everyone else's.
+
+## Menus
+
+`blender/uikit.py` draws them. `kit games/<slug>/ui --game <slug>` for the parts, `icon` for icons from your models, `screen` for the picture the owner says yes to. ui-artist's guide has the rest.
 
 ## Getting it into Studio
 

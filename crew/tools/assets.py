@@ -2,9 +2,10 @@
 
   python tools/assets.py find "oven counter kitchen"          what we have, with size in studs, triangles and where its picture is
   python tools/assets.py kits                                 the packs, and what each is good for
+  python tools/assets.py sets                                 finished groups for blender/mockup.py, like a whole cooking wall
   python tools/assets.py get restaurant-bits/stove_multi restaurant-bits/wall_doorway      puts them in library/free
 
-Free packs are by Kay Lousberg (KayKit), public domain, made to fit together. Also looks through what the crew made.
+Free packs are by Kay Lousberg (KayKit) and Kenney, public domain. Also looks through what the crew made and packs the owner added with tools/add_pack.py.
 """
 import json
 import re
@@ -19,22 +20,33 @@ ABOUT = {"restaurant-bits": "Walls with order windows and doors, counters, stove
          "city-builder-bits": "Small city buildings, roads and cars. Good behind a map, too simple to stand next to",
          "medieval-hexagon-pack": "Small villages, castles, hills and trees. Good for boards, maps and backgrounds",
          "space-base-bits": "Space base domes, landers, solar panels, cargo",
+         "city-blocks": "Houses, roads, parks and a fountain on 16 stud tiles that snap together. Bright and rounded", "mini-arena": "Sandy arena: walls, gate, stairs, columns, statue, banner, trophy. Pieces snap at 6 studs",
+         "racing": "Cars, a motorbike, 30 stud track pieces, tents and trees", "platformer": "Obby platforms, coins, blocks, flag, clouds", "shooter": "Blasters, low walls, platforms, a flying enemy",
          "prototype-bits": "Plain test shapes, doors, boxes and targets for gray boxes",
          "character-pack-adventures": "Knight, mage, rogue, barbarian and their weapons", "character-pack-skeletons": "Skeleton enemies and their weapons"}
 SAME = {"oven": "stove", "cooker": "stove", "grill": "stove", "couch": "armchair couch", "sofa": "couch", "seat": "chair", "booth": "couch table", "desk": "table", "cupboard": "cabinet", "refrigerator": "fridge", "freezer": "fridge",
         "stool": "chair stool", "register": "kitchencounter", "counter": "kitchencounter counter", "burger": "burger", "tomb": "grave", "light": "lamp lantern candle torch", "bookshelf": "shelf book", "vehicle": "car", "house": "building house", "window": "window orderwindow", "crate": "crate box", "tree": "tree"}
 
 
+def own_packs():
+    """Packs the owner added with tools/add_pack.py."""
+    return [(json.loads(f.read_text(encoding="utf-8")), f.parent) for f in sorted((ROOT / "library" / "packs").glob("*/pack.json"))]
+
+
 def catalog():
     out = []
     for pack in json.loads((ROOT / "app" / "free.json").read_text(encoding="utf-8")):
         for i, m in enumerate(pack["models"]):
-            file = ROOT / "library" / "free" / pack["id"] / f"{m['n']}.fbx"
+            file = ROOT / "library" / "free" / pack["id"] / f"{m['n']}{m.get('x', '.fbx')}"
             out.append({"id": f"{pack['id']}/{m['n']}", "name": m["n"], "pack": pack["name"], "size": [round(v * pack["scale"], 1) for v in m["s"]], "tris": m["k"], "scale": pack["scale"],
                         "sheet": f"app/free/{pack['id']}.webp", "row": i // 10 + 1, "col": i % 10 + 1, "file": file if file.exists() else None, "free": True})
+    for pack, home in own_packs():
+        for i, m in enumerate(pack["models"]):
+            out.append({"id": (home / m["f"]).relative_to(ROOT).as_posix(), "name": m["n"], "pack": pack["name"], "size": [round(v * pack["scale"], 1) for v in m["s"]], "tris": m["k"], "scale": pack["scale"],
+                        "sheet": (home / "sheet.png").relative_to(ROOT).as_posix(), "row": i // 10 + 1, "col": i % 10 + 1, "file": home / m["f"], "free": False})
     for file in (ROOT / "library").rglob("*.fbx"):
         name = file.relative_to(ROOT).as_posix()
-        if not name.startswith("library/free/"):
+        if not name.startswith(("library/free/", "library/packs/")):
             picture = next((p for p in (file.with_name(f"{file.stem}_check.png"), file.with_suffix(".png")) if p.exists()), None)
             out.append({"id": name, "name": file.stem, "pack": "made by the crew", "size": None, "tris": None, "scale": 1, "sheet": picture and picture.relative_to(ROOT).as_posix(), "row": 0, "col": 0, "file": file, "free": False})
     return out
@@ -65,6 +77,12 @@ def main():
         for p in packs:
             print(f"{p['id']}: {len(p['models'])} models. {ABOUT.get(p['id'], '')}.\n  every piece in one picture: app/free/{p['id']}.webp")
             print("  " + ", ".join(m["n"] for m in p["models"]))
+        for p, home in own_packs():
+            print(f"{p['name']} (the owner added this one): {len(p['models'])} models, license: {p['license']}\n  every piece in one picture: {home.relative_to(ROOT).as_posix()}/sheet.png")
+            print("  " + ", ".join(m["n"] for m in p["models"]))
+    elif what == "sets":
+        for name, one in json.loads((ROOT / "app" / "sets.json").read_text(encoding="utf-8")).items():
+            print(f"{name}: {one['about']}\n  needs " + " ".join(sorted({i['m'] for i in one['items']})))
     elif what == "find" and args:
         found = find(" ".join(args))
         if not found:

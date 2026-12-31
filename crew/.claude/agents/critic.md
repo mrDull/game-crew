@@ -27,7 +27,8 @@ Look before you read what they said about it. Open every picture yourself, big a
    - Default gray, default light, default font, emoji, placeholder icons, or flat buttons in a style that isn't flat
    - Parts floating, clipping or flickering
    - Text you can't read at phone size, or buttons under 44 pixels
-   - It isn't the style in `style.md`, or it mixes two styles from `playbook/styles.md`
+   - It breaks this game's `style.json` (`python tools/style.py show <slug>`): a color that isn't in the palette, something from the never list, or next to the anchors it looks like another game
+   - It mixes two styles from `playbook/styles.md`
    - It could belong to any other game
    - It copies someone's character, art or name
 3. **Score each line** of the matching sheet in the quality-score skill 0, 1 or 2 with what you saw and where. "Looks nice" isn't evidence. For models, use the table in `playbook/art.md` too.

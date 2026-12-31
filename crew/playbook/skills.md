@@ -37,6 +37,15 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Fights that are fun | `data/shelf/gamestack/plugins/gamestack/skills/combat-design/SKILL.md` |
 | What deserves a big reveal | `data/shelf/rodesigner/skills/roblox-fun-effects/SKILL.md` |
 
+## art-director
+
+| Job | Read |
+|---|---|
+| What gives a game away as generic, and the quality bar | `data/shelf/guide/references/art-direction-and-quality-bar.md` |
+| Light that carries the mood | `data/shelf/roblox-lighting/skills/roblox-lighting/SKILL.md` |
+| Judging menus against the style | `data/shelf/rbxui/checklist.md` |
+| How the hits look, one by one | `data/shelf/topgames/01 Games/` |
+
 ## critic
 
 | Job | Read |

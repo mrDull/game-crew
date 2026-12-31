@@ -6,7 +6,7 @@
 
 Make models in Blender first. Read `playbook/blender.md` before making any. It replaces the order of routes in the modeler's own instructions.
 
-- One style sheet per game. Most AI-made games look cheap because every asset comes from a different style. `style.md` sets palette (5 to 8 colors per zone and up to 14 named ones for the whole game, with codes), shape language, detail level, texture style and scale.
+- One style sheet per game. Most AI-made games look cheap because every asset comes from a different style. The art-director writes it with `tools/style.py`: palette (5 to 14 named colors), accent, shapes, light, what's never allowed and the anchors. The tools read `style.json`, people read `style.md`. Nobody else changes it.
 - Pick 3 anchor models first. Every later model gets screenshotted next to them.
 - The silhouette should read from across the map on a phone.
 - Put the detail where the player looks. Background props stay simple.
@@ -53,7 +53,7 @@ Reuse the same mesh instead of making near copies. Use simple collision on anyth
 
 ## UI
 
-- `playbook/look.md` has the look and the sizes. Build it from the `studui` kit on the shelf. `base/src/client/Ui.luau` is only a starting frame, plain on purpose: never ship it as it is.
+- The style page in `playbook/styles/` says what menus look like in this game. Make the art with `blender/uikit.py kit <folder> --game <slug>`: it draws every button, window, slot and bar in that style and writes the `Theme.luau` that uses it. For bright studded games the `studui` kit on the shelf works too. `base/src/client/Ui.luau` is only a starting frame, plain on purpose: never ship it as it is.
 - Design for a phone first. Big tap targets, nothing under the thumbstick or jump button.
 - Scale and constraints, not fixed offsets.
 - Every press answers with movement and sound within a frame or two.

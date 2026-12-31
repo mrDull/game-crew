@@ -178,7 +178,38 @@ def sort_of(path):
 
 
 PASS = 8.5
-UNJUDGED = re.compile(r"/(before|board|reference|refs?|old|anchors?)/|(_top|_player|reference|before)\.\w+$|/style\.png$", re.I)
+UNJUDGED = re.compile(r"/(before|board|reference|refs?|old|anchors?)/|(_top|_player|reference|before)\.\w+$|/style\.png$|/ui/(ui|icons/.*)\.png$", re.I)
+
+
+def boards():
+    """The pictures of what's about to be built, newest version of each."""
+    return {f: at for f, at in made().items() if re.match(r"games/[^/]+/board/[^/]+\.(png|jpe?g|webp)$", f, re.I) and not re.search(r"(_top|_player|_art_raw)\.\w+$|/(before|reference|ref)[^/]*$", f)}
+
+
+def board_book():
+    book = load(DATA / "board.json", None)
+    if book is None:  # what was here before this rule doesn't hold anything up
+        book = {"yes": boards(), "when": 0}
+        save(DATA / "board.json", book)
+    return book
+
+
+def board_waiting():
+    """Pictures from the last few days that the owner hasn't said yes to."""
+    yes = board_book()["yes"]
+    return sorted(f for f, at in boards().items() if at > yes.get(f, 0) + .001 and at > time.time() - 3 * 86400)
+
+
+def board_yes():
+    """Did the owner say yes to pictures lately?"""
+    return time.time() - board_book()["when"] < 14 * 86400
+
+
+def board_ok(only=None):
+    book, now = board_book(), boards()
+    new = {f: at for f, at in now.items() if only is None or f in only}
+    if new:
+        save(DATA / "board.json", {"yes": {**book["yes"], **new}, "when": time.time()})
 
 
 def scores():
@@ -238,6 +269,8 @@ def judge(paths, status, note="", shot=""):
         raise UserError("Pick approve, changes or reject.")
     review()
     files, verdicts = made(), load(DATA / "review.json", {})
+    if status == "approved":
+        board_ok(paths)
     for f in paths:
         if f not in files:
             raise UserError("That file is gone.")
@@ -401,6 +434,12 @@ def live():
 
 # free models ------------------------------------------------------------------
 
+def packs():
+    """Packs the owner added."""
+    return [{"id": home.name, "name": pack["name"], "license": pack["license"], "guessed": pack["guessed"], "by": pack["by"],
+             "models": [{"n": m["n"], "path": (home / m["f"]).relative_to(ROOT).as_posix(), "s": [round(v * pack["scale"], 1) for v in m["s"]]} for m in pack["models"]]} for pack, home in tool("assets").own_packs()]
+
+
 def free_have():
     folder = ROOT / "library" / "free"
-    return [f"{f.parent.name}/{f.stem}" for f in folder.glob("*/*.fbx")] if folder.exists() else []
+    return [f"{f.parent.name}/{f.stem}" for f in folder.glob("*/*") if f.suffix in (".fbx", ".glb")] if folder.exists() else []

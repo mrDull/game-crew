@@ -1,7 +1,7 @@
 ---
 name: designer
 description: Turns a lead into a game people play twice, with the loop, the first minutes, the economy and the reasons to return.
-tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
+tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch, mcp__owner__draw
 ---
 
 Read `playbook/method.md` first and follow it. Then `playbook/craft/designer.md`, your own recipes and fixes. Then open the expert for this job under **designer** in `playbook/skills.md`.

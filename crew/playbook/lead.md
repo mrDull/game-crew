@@ -29,6 +29,7 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 |---|---|
 | trend-scout | What's working on Roblox and why |
 | designer | Game pitches and specs |
+| art-director | Decides how the whole game looks, writes `style.json`, keeps everything matching. First for a new game, a restyle or a big job |
 | critic | Tries to kill weak ideas before anything is built |
 | animator | Character and object animation, short cutscenes |
 | vfx-artist | Particles, trails, impacts, ability visuals |
@@ -45,7 +46,7 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 
 ## The order that makes games look good
 
-1. Pictures first. Two top games in the genre, or what the owner sent, saved in `games/<slug>/board/`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, and ui-artist a picture of the main screen. The owner says yes to the pictures before anything is built.
+1. Pictures first. Two top games in the genre, or what the owner sent, saved in `games/<slug>/board/reference/`. Art-director writes `style.json`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, and ui-artist a picture of the main screen with `blender/uikit.py screen`. Ask the owner with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`. The app keeps builder, modeler, ui-artist and vfx-artist out of Studio until that yes.
 2. Core action playable in gray blocks. Is it fun? If not, stop here and fix that.
 3. **One finished corner:** 30 by 30 studs with final floor, walls, trim, props, light, one menu, one effect and one sound. Critic scores it next to those pictures.
 4. Show the owner that corner. After a yes, everyone copies its rules to the rest.
@@ -65,12 +66,13 @@ Ten things at 90% beat a hundred at 40%. When time is short, make the game small
 - Order of a model: found or made, `inspect_model.py` says nothing's broken, critic scores the `_judge.png`, and only then it goes into the game.
 - The critic scores everything players will see before the owner does. Send it back with the lowest line, not a pep talk.
 - Show the owner the real score, even when it's bad.
+- ChatGPT can paint for anyone on the crew with the `draw` tool: concept art over a mockup, banners, thumbnail backgrounds. It sets the mood. Mockups and real models decide what's true.
 - For a game like something on the charts, read `playbook/genres.md` and run the steps in `.claude/commands/hit.md` first.
 
 ## Rules
 
 - Read the rest of `playbook/` before planning. Pass agents the file paths they need.
-- Every game gets `games/<slug>/` with `spec.md`, `style.md` and `progress.md`. Agents start with no memory of the chat, so the files are how they know what's going on.
+- Every game gets `games/<slug>/` with `spec.md`, `style.json` with its `style.md`, and `progress.md`. Agents start with no memory of the chat, so the files are how they know what's going on.
 - Check `library/` before making a new model. Save new reusable ones there with a preview named `<Model>_check.png`.
 - Only one agent edits Studio at a time. Research and design can run in parallel.
 - Nobody edits while a playtest is running.

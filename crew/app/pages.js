@@ -390,13 +390,13 @@ PAGES.create = (page) => {
 
 let freeList = null;
 let shownFree = 96;
-const inGame = (path, label) => button("Put in my game", () => { if (confirm(`Put ${label} in the game that's open in Roblox Studio?\n\nThey'll ask you before uploading it.`))
-  send(`Put \`${path}\` in the game that's open in Studio. Upload it with tools/upload_model.py if it isn't on Roblox yet, insert it near where the owner is looking, anchor it, check its size next to a character and take a screenshot.`, `Put ${label} in my game`, "build").catch(cheer); });
+const inGame = (path, label, size) => button("Put in my game", () => { if (confirm(`Put ${label} in the game that's open in Roblox Studio?\n\nThey'll ask you before uploading it.`))
+  send(`Put \`${path}\` in the game that's open in Studio. Upload it with tools/upload_model.py if it isn't on Roblox yet, insert it near where the owner is looking, anchor it, ${size ? `make it ${size[0]} by ${size[1]} studs and ${size[2]} tall` : "check its size next to a character"} and take a screenshot.`, `Put ${label} in my game`, "build").catch(cheer); });
 
 PAGES.library = async (page) => {
   freeList ??= await api("/api/free");
   const total = freeList.reduce((n, p) => n + p.models.length, 0), have = new Set(state.free);
-  page.append(head("Library", "Every model you can use."), pills([["free", `Free models`, total], ["mine", "Made by your crew", state.library.length], ["store", "Creator Store"]], tab.library, turn("library")));
+  page.append(head("Library", "Every model you can use."), pills([["free", `Free models`, total], ["mine", "Made by your crew", state.library.length], ["packs", "Your packs"], ["store", "Creator Store"]], tab.library, turn("library")));
   if (tab.library === "mine") {
     if (!state.library.length) return page.append(empty("modeler", "Models the crew makes show up here.", button("Make one", () => { tab.create = "model"; show("create"); }, "main")));
     return page.append(el("div", { class: "shelf" }, ...state.library.map((m) => {
@@ -407,6 +407,28 @@ PAGES.library = async (page) => {
       return el("figure", {}, m.image ? el("button", { type: "button", class: "see", "aria-label": `See ${spaced(m.name)} bigger`, onclick: () => openWork(m.image) }, el("img", { src: file(m.image, m.changed), alt: "", loading: "lazy" })) : el("div", { class: "none" }, "No picture"),
         el("figcaption", {}, el("strong", {}, spaced(m.name)), el("div", { class: "row" }, inGame(m.path, spaced(m.name)), state.keys.upload ? up : null)));
     })), el("p", { class: "soft" }, "The files are in the kit's library and games folders. You can also drag them in yourself: in Roblox Studio, use File, then Import."));
+  }
+  if (tab.library === "packs") {
+    const mine = await api("/api/packs");
+    const zip = el("input", { type: "file", accept: ".zip", "aria-label": "Pick a .zip" }), called = el("input", { type: "text", maxLength: 50, placeholder: "Kitchen pack" }), tall = el("input", { type: "number", min: .5, max: 500, step: .5, placeholder: "Leave empty to guess" });
+    zip.addEventListener("change", () => { if (zip.files[0] && !called.value) called.value = spaced(zip.files[0].name.replace(/\.zip$/i, "")); });
+    const go = button("Add this pack", () => busy(go, "Reading every model", async () => {
+      if (!zip.files[0]) throw new Error("Pick a .zip first.");
+      const sent = await fetch("/api/pack", { method: "POST", headers: { "X-Studio": "1", "Content-Type": "application/zip" }, body: zip.files[0] });
+      if (!sent.ok) throw new Error((await sent.json().catch(() => ({}))).error || "That didn't work.");
+      const said = (await api("/api/run", { tool: "pack", name: called.value, tall: tall.value })).output;
+      toast(said.split("\n").find((l) => l.startsWith("INDEXED"))?.replace("INDEXED", "Added") || "Added."); show("library");
+    }), "main");
+    page.append(el("section", { class: "panel" }, el("h2", {}, "Add a pack you downloaded"), el("p", { class: "soft" }, "Any .zip with models in it: fbx, glb, gltf or obj. Your crew can search it and build with it right after. It stays on this computer."),
+      el("div", { class: "cols" }, field("The .zip", zip), field("Call it", called), field("Tallest model, in studs", tall)), go));
+    if (!mine.length) return page.append(empty("builder", "Packs from places like kenney.nl, quaternius.com or one you bought show up here."));
+    return page.append(...mine.map((p) => { const rows = Math.ceil(p.models.length / 10);
+      const drop = button("Remove", () => { if (confirm(`Remove ${p.name}? Games that already use it keep their models.`)) busy(drop, "Removing", async () => { await api("/api/run", { tool: "unpack", id: p.id }); show("library"); }); }, "plainer");
+      return el("section", {}, el("div", { class: "row spread" }, el("h2", {}, p.name), el("div", { class: "row" }, el("span", { class: "soft" }, `${p.models.length} models. License: ${p.license}`), drop)),
+        el("div", { class: "tiles" }, ...p.models.slice(0, 60).map((m, i) => { const pic = el("span", { class: "sprite" });
+          Object.assign(pic.style, { backgroundImage: `url("${file(`library/packs/${p.id}/sheet.png`)}")`, backgroundSize: `1000% ${rows * 100}%`, backgroundPosition: `${i % 10 / 9 * 100}% ${rows > 1 ? Math.floor(i / 10) / (rows - 1) * 100 : 0}%` });
+          return el("div", { class: "tile" }, pic, el("strong", {}, spaced(m.n)), inGame(m.path, spaced(m.n), m.s)); })),
+        p.models.length > 60 ? el("p", { class: "soft" }, `And ${p.models.length - 60} more. Your crew sees all of them.`) : ""); }));
   }
   if (tab.library === "store") {
     return page.append(askBox("store", "Low poly palm trees that match each other", "Look", (text) => send(`Search the Creator Store for: ${text}. Use search_asset. Show the best five with a picture if you can, who made each, and anything risky like scripts inside. Don't insert anything until the owner picks one.`, "Look in the Creator Store for " + text, "build")),
@@ -421,8 +443,8 @@ PAGES.library = async (page) => {
       const key = `${p.id}/${m}`, label = spaced(m), rows = Math.ceil(p.models.length / 10), pic = el("span", { class: "sprite" });
       Object.assign(pic.style, { backgroundImage: `url("/free/${p.id}.webp")`, backgroundSize: `1000% ${rows * 100}%`, backgroundPosition: `${i % 10 / 9 * 100}% ${rows > 1 ? Math.floor(i / 10) / (rows - 1) * 100 : 0}%` });
       const tile = el("div", { class: "tile" }, pic, el("strong", {}, label));
-      const add = button("Add", () => busy(add, "Adding", async () => { await api("/api/run", { tool: "free", want: key }); have.add(key); state.free.push(key); add.replaceWith(inGame(`library/free/${p.id}/${m}.fbx`, label)); }));
-      tile.append(have.has(key) ? inGame(`library/free/${p.id}/${m}.fbx`, label) : add);
+      const add = button("Add", () => busy(add, "Adding", async () => { await api("/api/run", { tool: "free", want: key }); have.add(key); state.free.push(key); add.replaceWith(inGame(`library/free/${p.id}/${m}${p.ext[i]}`, label, p.sizes[i])); }));
+      tile.append(have.has(key) ? inGame(`library/free/${p.id}/${m}${p.ext[i]}`, label, p.sizes[i]) : add);
       return tile;
     }));
     under.replaceChildren(found.length > shownFree ? button(`Show more of the ${found.length}`, () => { shownFree += 240; drawFree(); }) : found.length ? "" : el("p", { class: "soft" }, "Nothing by that name. Try a simpler word, or have the crew make it."));
@@ -430,7 +452,7 @@ PAGES.library = async (page) => {
   const pack = freeList.find((p) => p.id === tab.pack), left = pack && pack.models.filter((m) => !have.has(`${pack.id}/${m}`)).length;
   const all = pack && left ? button(`Get all ${pack.models.length}`, () => busy(all, "Downloading", async () => { toast((await api("/api/run", { tool: "free", want: pack.id })).output.split("\n").pop()); await refresh(); })) : null;
   page.append(find, pills([["", "Everything"], ...freeList.map((p) => [p.id, p.name])], tab.pack, (id) => { shownFree = 96; turn("pack")(id); }, "small"), all ? el("div", { class: "row" }, all) : "", grid, under,
-    el("p", { class: "soft" }, "Made by Kay Lousberg (KayKit) and given away for any use, no credit needed. Add downloads one to library/free on your PC."));
+    el("p", { class: "soft" }, "Made by Kay Lousberg (KayKit) and Kenney, and given away for any use, no credit needed. Add downloads one to library/free on your PC."));
   drawFree();
 };
 
@@ -752,7 +774,7 @@ PAGES.settings = (page) => {
   const look = button("Check now", () => busy(look, "Checking", async () => { checked = await api("/api/check", {}); if (checked.studio.ok) toast(checked.studio.text); await refresh(); }));
   page.append(head("Settings"),
     el("section", { class: "panel" }, el("div", { class: "row spread" }, el("h2", {}, "Your AIs"), button("Check again", (ev) => busy(ev.target, "Checking", async () => { checked = await api("/api/check", {}); await refresh(); }))),
-      el("p", { class: "soft" }, "Each one signs in to your own plan through its own company's program. This app never sees your password."), el("div", { class: "ais" }, ...Object.keys(AI).map(aiCard)), flip("relay", "When one plan runs out, let another one take over"), flip("second", "Have a different AI judge the work, so nobody grades their own"), flip("gate", "The critic has to pass everything before it counts as done")),
+      el("p", { class: "soft" }, "Each one signs in to your own plan through its own company's program. This app never sees your password."), el("div", { class: "ais" }, ...Object.keys(AI).map(aiCard)), flip("relay", "When one plan runs out, let another one take over"), flip("second", "Have a different AI judge the work, so nobody grades their own"), flip("gate", "Nothing big gets built before I say yes to the pictures, and the critic has to pass everything")),
     el("section", { class: "panel" }, el("h2", {}, "How they work"), el("div", { class: "cols" }, choose("model", "Which Claude?", [["", "Whatever Claude Code uses"], ["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"]]), state.setup.engines.chatgpt ? choose("gpt", "Which ChatGPT?", [["", "Whatever Codex uses"], ...gptModels.map((m) => [m.id, m.name]), ...(s.gpt && !gptModels.some((m) => m.id === s.gpt) ? [[s.gpt, s.gpt]] : [])]) : null, choose("effort", "How hard should they think?", [["", "Normal"], ["low", "Quick"], ["medium", "Medium"], ["high", "Hard"], ["xhigh", "Harder"], ["max", "As hard as they can"]])),
       el("p", { class: "soft" }, "Harder thinking is slower and uses more of your plan. It starts with the next thing you ask. Gemini picks its own.")),
     el("section", { class: "panel" }, el("h2", {}, "What they can do without asking"), el("div", { class: "trust", role: "radiogroup", "aria-label": "What they can do without asking" }, ...TRUST.map(([id, label, about]) =>
@@ -773,8 +795,10 @@ PAGES.help = (page) => {
     part("How do I let them work while I'm gone?", "Add jobs, then press Start working on **Jobs**. Keep the computer on and the app open. They stop when the time or the amount you picked runs out. Anything that needs your OK waits for you."),
     part("Can I see what they're thinking?", "Yes, on **Peek**. It shows the exact prompt each one got, their thinking, every command with what came back, and what they told each other. Thinking is a summary written by the AI's own company, because none of them hand out the raw version. Easy steps often have none.\n\nIt's saved in the `data/peek` folder on your computer. The last 60 are kept."),
     part("How do I use it from my phone?", "In this folder, run `claude remote-control`, then scan the code with the Claude app. Your computer does the work and you can say yes or no from your phone. It's a separate chat from this one, and it needs a paid Claude plan."),
+    part("Why won't they build yet?", "For a new game, a new look or new menus, they show you pictures first: the room and the main screen. Say yes in Chat, or press Yes on the pictures in **Review**, and they start. Small fixes don't need pictures. You can turn this off in **Settings** under Your AIs."),
+    part("Can I use models I bought or downloaded?", "Yes. Go to **Library**, Your packs, and pick the .zip. They measure every model and make a picture of all of them, so the crew can search it. It stays on this computer. Check the pack's license before you use it in a public game."),
     part("What does the expert shelf do?", "It's 298 skills and 3,700 notes from people who build Roblox games for a living, plus breakdowns of the hits. All of it is searchable under Crew, Brain. Each crew member reads the one that fits before they start. Then a different one scores the work, and anything under 8.5 out of 10 goes back.\n\nReading is always free. Running a script that came with a skill asks you first, unless you picked Automatic or Dangerous."),
-    part("Which AI should I use?", "Any of them can run everything. Pick who's in charge in **Settings**, or pick one for a single job in New task. If you switch in the middle of a chat, the new one reads what was said and carries on.\n\nYou can also mix them. On **Crew**, the menu under each member picks the AI they run on, like the modeler on ChatGPT and the scripter on Claude. The lead hands them their part, waits for the report and checks it. That works inside one job.\n\nClaude can put several crew members on a job at once. ChatGPT and Gemini play the roles that aren't handed off one at a time, so big jobs take longer."),
+    part("Which AI should I use?", "Any of them can run everything. Pick who's in charge in **Settings**, or pick one for a single job in New task. If you switch in the middle of a chat, the new one reads what was said and carries on.\n\nYou can also mix them. On **Crew**, the menu under each member picks the AI they run on, like the modeler on ChatGPT and the scripter on Claude. The lead hands them their part, waits for the report and checks it. That works inside one job.\n\nWhoever leads, every crew member is a separate worker with their own guide, up to four at once. That uses more of your plan than one AI doing it all, and it comes out better.\n\nChatGPT can also paint. If it's signed in, anyone on the crew can ask it for concept art, even when Claude is in charge."),
     part("How do I get the key for live numbers?", "1. On the Creator Dashboard, make an API key for one game.\n2. Give it only `universe-analytics`, then `universe.analytics:read`.\n3. " + keyHow("ROBLOX_ANALYTICS_KEY") + "\n4. Close this app and open it again."),
     part("How do I let them upload models?", "Make an Open Cloud key with Assets read and write. Add `ROBLOX_ASSET_KEY` with the key and `ROBLOX_CREATOR` with `user:` and your user ID, or `group:` and the group's ID. Unless you picked Dangerous, they ask before each upload."),
     part("What will they never do?", "Publish a game, post anything, message anyone or spend money. What else they ask about is up to you, in **Settings** under What they can do without asking. On Dangerous nothing stops them, so there it's only their instructions."),

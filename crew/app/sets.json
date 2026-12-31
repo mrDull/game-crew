@@ -1,0 +1,656 @@
+{
+"diner_table": {
+"about": "A round table with food and four chairs. 14 by 14",
+"items": [
+{
+"m": "restaurant-bits/table_round_A_decorated",
+"at": [
+0,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_A",
+"at": [
+-5.6,
+0
+],
+"turn": 90,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_A",
+"at": [
+5.6,
+0
+],
+"turn": -90,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_A",
+"at": [
+0,
+-5.6
+],
+"turn": 180,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_A",
+"at": [
+0,
+5.6
+],
+"turn": 0,
+"z": 0
+}
+]
+},
+"diner_table_small": {
+"about": "A small table for two. 10 by 5",
+"items": [
+{
+"m": "restaurant-bits/table_round_A_small_decorated",
+"at": [
+0,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_B",
+"at": [
+-3.6,
+0
+],
+"turn": 90,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_B",
+"at": [
+3.6,
+0
+],
+"turn": -90,
+"z": 0
+}
+]
+},
+"diner_bar": {
+"about": "A serving counter with stools, menus and sauce. 24 wide, 11 deep",
+"items": [
+{
+"m": "restaurant-bits/kitchencounter_straight_B",
+"at": [
+-9,
+2
+],
+"turn": 180,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchencounter_straight_B",
+"at": [
+-3,
+2
+],
+"turn": 180,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchencounter_straight_B",
+"at": [
+3,
+2
+],
+"turn": 180,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchencounter_straight_B",
+"at": [
+9,
+2
+],
+"turn": 180,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_stool",
+"at": [
+-9,
+-3.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_stool",
+"at": [
+-3,
+-3.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_stool",
+"at": [
+3,
+-3.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/chair_stool",
+"at": [
+9,
+-3.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/menu",
+"at": [
+-6,
+1
+],
+"turn": 180,
+"z": 3.05
+},
+{
+"m": "restaurant-bits/ketchup",
+"at": [
+5.4,
+0.8
+],
+"turn": 0,
+"z": 3.05
+},
+{
+"m": "restaurant-bits/mustard",
+"at": [
+6.4,
+0.8
+],
+"turn": 0,
+"z": 3.05
+},
+{
+"m": "restaurant-bits/food_burger",
+"at": [
+9.4,
+1.2
+],
+"turn": 0,
+"z": 3.05
+},
+{
+"m": "restaurant-bits/plate",
+"at": [
+0,
+1
+],
+"turn": 0,
+"z": 3.05
+}
+]
+},
+"kitchen_line": {
+"about": "A full cooking wall: prep, stove with hood, stove, sink, cabinets. 30 wide, 7 deep",
+"items": [
+{
+"m": "restaurant-bits/kitchencounter_straight_A_decorated",
+"at": [
+-12,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/stove_multi_decorated",
+"at": [
+-6,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/extractorhood",
+"at": [
+-6,
+1.4
+],
+"turn": 0,
+"z": 7
+},
+{
+"m": "restaurant-bits/stove_single",
+"at": [
+0,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchencounter_sink_backsplash",
+"at": [
+6,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchencounter_straight_decorated",
+"at": [
+12,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchencabinet",
+"at": [
+6,
+1.9
+],
+"turn": 0,
+"z": 6.8
+},
+{
+"m": "restaurant-bits/kitchencabinet",
+"at": [
+12,
+1.9
+],
+"turn": 0,
+"z": 6.8
+}
+]
+},
+"kitchen_storage": {
+"about": "Fridge and food crates. 20 wide, 7 deep",
+"items": [
+{
+"m": "restaurant-bits/fridge_A_decorated",
+"at": [
+-5.4,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/crate_tomatoes",
+"at": [
+1.4,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/crate_buns",
+"at": [
+8.6,
+-0.4
+],
+"turn": 0,
+"z": 0
+}
+]
+},
+"kitchen_island": {
+"about": "A big prep table with a sink table next to it. 16 by 6",
+"items": [
+{
+"m": "restaurant-bits/kitchentable_A_large_decorated",
+"at": [
+-3.6,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "restaurant-bits/kitchentable_sink",
+"at": [
+4.4,
+0
+],
+"turn": 0,
+"z": 0
+}
+]
+},
+"dungeon_storage": {
+"about": "Barrels, crates and a chest in a corner. 16 by 13",
+"items": [
+{
+"m": "dungeon-remastered/barrel_large_decorated",
+"at": [
+-5,
+3
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "dungeon-remastered/crates_stacked",
+"at": [
+3.4,
+3
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "dungeon-remastered/chest",
+"at": [
+-1,
+-4
+],
+"turn": -14,
+"z": 0
+}
+]
+},
+"living_corner": {
+"about": "Couch, armchair, low table, rug, lamp and a shelf. 20 by 17",
+"items": [
+{
+"m": "furniture-bits/rug_rectangle_stripes_A",
+"at": [
+0,
+0
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/couch_pillows",
+"at": [
+0,
+5.4
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/armchair_pillows",
+"at": [
+-7,
+0
+],
+"turn": 90,
+"z": 0
+},
+{
+"m": "furniture-bits/table_low",
+"at": [
+0,
+0
+],
+"turn": 0,
+"z": 0.2
+},
+{
+"m": "furniture-bits/lamp_standing",
+"at": [
+7.6,
+6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/shelf_B_small_decorated",
+"at": [
+8,
+-0.5
+],
+"turn": -90,
+"z": 0
+}
+]
+},
+"bedroom": {
+"about": "A bed with nightstands, a rug, pictures and a dresser. 20 by 16",
+"items": [
+{
+"m": "furniture-bits/bed_double_A",
+"at": [
+0,
+3
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/cabinet_small_decorated",
+"at": [
+-7.4,
+6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/cabinet_small",
+"at": [
+7.4,
+6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/lamp_table",
+"at": [
+7.4,
+6
+],
+"turn": 0,
+"z": 3.1
+},
+{
+"m": "furniture-bits/rug_oval_A",
+"at": [
+0,
+-5.5
+],
+"turn": 0,
+"z": 0
+}
+]
+},
+"study": {
+"about": "A desk with a chair, books and plants under pictures. 14 by 10",
+"items": [
+{
+"m": "furniture-bits/table_medium_long",
+"at": [
+0,
+1
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "furniture-bits/chair_A_wood",
+"at": [
+0,
+-3
+],
+"turn": 180,
+"z": 0
+},
+{
+"m": "furniture-bits/book_set",
+"at": [
+-2.4,
+1.4
+],
+"turn": 0,
+"z": 3.05
+},
+{
+"m": "furniture-bits/lamp_table",
+"at": [
+3,
+1.4
+],
+"turn": 0,
+"z": 3.05
+},
+{
+"m": "furniture-bits/cactus_medium_A",
+"at": [
+6.4,
+2
+],
+"turn": 0,
+"z": 0
+}
+]
+},
+"tavern_table": {
+"about": "A long dungeon table with food, stools and a candle shelf. 14 by 13",
+"items": [
+{
+"m": "dungeon-remastered/table_long_decorated_A",
+"at": [
+0,
+0
+],
+"turn": 90,
+"z": 0
+},
+{
+"m": "dungeon-remastered/stool",
+"at": [
+-4,
+-4.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "dungeon-remastered/stool",
+"at": [
+0,
+-4.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "dungeon-remastered/stool",
+"at": [
+4,
+-4.6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "dungeon-remastered/chair",
+"at": [
+-3,
+4.8
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "dungeon-remastered/chair",
+"at": [
+3,
+4.8
+],
+"turn": 0,
+"z": 0
+}
+]
+},
+"graveyard_row": {
+"about": "Three graves with a fence behind, a dead tree and candles. 24 by 15",
+"items": [
+{
+"m": "halloween-bits/fence",
+"at": [
+-6,
+6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "halloween-bits/fence_broken",
+"at": [
+6,
+6
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "halloween-bits/grave_A",
+"at": [
+-7.5,
+-1
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "halloween-bits/grave_B",
+"at": [
+0,
+-1
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "halloween-bits/grave_A_destroyed",
+"at": [
+7.5,
+-1
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "halloween-bits/candle_triple",
+"at": [
+-3.6,
+-5
+],
+"turn": 0,
+"z": 0
+},
+{
+"m": "halloween-bits/pumpkin_orange_jackolantern",
+"at": [
+4,
+-5.6
+],
+"turn": 20,
+"z": 0
+}
+]
+}
+}

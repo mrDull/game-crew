@@ -47,7 +47,7 @@ Work on a copy of any game you care about until you trust it.
 | Review | Look at what they made. Say yes, or draw on the picture and send it back |
 | Ideas | Pick genres and rules, get pitches, compare them, pick a look, say yes |
 | Create | Models, effects, thumbnails, icons and clips from a sentence or a picture |
-| Library | 903 free models, plus everything your crew made, plus Creator Store search |
+| Library | 978 free models, your own packs, plus everything your crew made, plus Creator Store search |
 | Games | Each game's plan and what's next |
 | Market | Which games are growing, which are new, full charts, genres with room |
 | Live numbers | How your published games do next to others, and what to fix |
@@ -59,7 +59,8 @@ Work on a copy of any game you care about until you trust it.
 - They only change your open game if you check that box or start something that says so. Uploads, store models and credits always ask.
 - What you say in Review goes to whoever works next, so they stop repeating what you didn't like.
 - Growth on Market needs a check from about the same time yesterday. Press Check again once a day, or let autopilot do it.
-- The free models are by Kay Lousberg (KayKit), public domain. They download one at a time or by the pack.
+- The free models are by Kay Lousberg (KayKit) and Kenney, public domain. They download one at a time or by the pack.
+- The menu fonts in `blender/fonts` are Fredoka, Montserrat and Press Start 2P, under the SIL Open Font License. Their notice is in that folder.
 
 To have the crew study YouTube, type `/study` and a topic. It reads captions from the top 20 videos and updates `playbook/videos.md`. It needs `python -m pip install yt-dlp` once.
 

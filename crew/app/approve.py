@@ -30,6 +30,18 @@ HAND_OFF = {
 }
 
 
+DRAW = {
+    "name": "draw",
+    "description": "Have ChatGPT paint a picture and save it in the project. For concept art: what a room, a character, a prop or a whole screen should feel like before anybody builds it. "
+                   "Also for flat menu decoration with clear=true, which cuts out the background. Never for something that has to be exact, like text, numbers or a layout to scale. About a minute each.",
+    "inputSchema": {"type": "object", "required": ["prompt", "save"], "properties": {
+        "prompt": {"type": "string", "description": "What's in it, the style, camera, light, colors as codes, and what must not be in it"},
+        "save": {"type": "string", "description": "Where, like games/diner/board/kitchen_art.png"},
+        "pictures": {"type": "array", "maxItems": 4, "items": {"type": "string"}, "description": "Files in the project it should look at first, like the mockup it has to follow"},
+        "clear": {"type": "boolean", "description": "True for a single thing with no background, like a banner or an icon"}}},
+}
+
+
 def ask(args, path=""):
     try:
         req = urllib.request.Request(
@@ -44,6 +56,8 @@ def ask(args, path=""):
             return reply
     except Exception as err:
         print(err, file=sys.stderr)
+    if path == "/draw":
+        return {"text": "The picture didn't work. Go on without it.", "bad": True}
     if path:
         return {"text": "Couldn't reach them. Do the job yourself.", "bad": True}
     return {"behavior": "deny", "message": "The owner couldn't be reached. Stop and tell them."}
@@ -54,9 +68,9 @@ def handle(method, params):
         return {"protocolVersion": params.get("protocolVersion", "2024-11-05"),
                 "capabilities": {"tools": {}}, "serverInfo": {"name": "owner", "version": "1.0"}}
     if method == "tools/list":
-        return {"tools": [TOOL, HAND_OFF]}
-    if method == "tools/call" and params.get("name") == "hand_off":
-        reply = ask(params.get("arguments") or {}, "/crew")
+        return {"tools": [TOOL, HAND_OFF, DRAW]}
+    if method == "tools/call" and params.get("name") in ("hand_off", "draw"):
+        reply = ask(params.get("arguments") or {}, "/crew" if params["name"] == "hand_off" else "/draw")
         return {"content": [{"type": "text", "text": reply["text"]}], "isError": bool(reply.get("bad"))}
     if method == "tools/call":
         return {"content": [{"type": "text", "text": json.dumps(ask(params.get("arguments") or {}))}]}

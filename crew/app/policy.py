@@ -88,6 +88,11 @@ MAKERS = {"execute_luau": "builder for the map and light, ui-artist for menus, s
 LEAD_TOOLS = "Bash|PowerShell|Edit|Write|MultiEdit|Agent|Task|mcp__.*__(" + "|".join(MAKERS) + ")"
 
 
+def changes(args):
+    """Does this Luau change the place? Measuring and LookCheck don't."""
+    return bool(re.search(r"Instance\.new|:Clone\(|:Destroy\(|\.Parent\s*=[^=]|:PivotTo\(|:ClearAllChildren|LoadAsset|CreateMeshPart|\.Source\s*=[^=]|:Fill(Block|Region|Ball)|:ScaleTo\(|\.(Color|Size|CFrame|Position|Material|Transparency|Brightness|Ambient|Technology|ClockTime|Text|Image)\s*=[^=]", str(args.get("code") or args)))
+
+
 def scoring(args):
     return bool(re.search(r"tools[\\/]score\.py[\"']?\s+add", str(args.get("command"))))
 

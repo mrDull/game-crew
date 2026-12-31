@@ -146,8 +146,7 @@ def spell_out(text):
 GATE = "game_crew"  # its own name, so it can't be mixed up with a Studio connection the owner already has
 ALONE = """
 You're working in the owner's Game Crew app, in the folder {root}. Some of these notes were written for Claude Code. This is what's different for you:
-- Your helpers are roles, not separate programs. When a step gives work to designer, modeler or anyone else, open `.claude/agents/<name>.md`, do that part yourself by its rules, then go on. The only exceptions are the ones you were told run on a different AI. Write `Now working as: <name>` on a line of its own each time you switch, and `Now working as: lead` when you're back.
-- The rule that the lead doesn't make things means this for you: switch to the right role and read its file before you touch anything. Never build as the lead.
+- Where a note says to use the Agent or Task tool, use `hand_off`. It starts that crew member as a real separate worker who reads their own guide, and gives you their report.
 - Skills are files. `playbook/skills.md` says which one fits a job and where it is. `python tools/skill.py find "words"` finds the rest, and `python tools/skill.py ask "question"` searches every note at once.
 - Reach Roblox Studio only through the `game_crew` tools, if you see them. Any other Studio connection skips the owner's rules.
 - To ask the owner something, use the `ask_owner` tool. Don't just write the question.
@@ -274,6 +273,64 @@ class Other:
         return self.crew.judge(self.run.key, tool, args)["behavior"] == "allow"
 
 
+class Painter:
+    """One picture from ChatGPT, on its own, so any crew member on any AI can ask for it."""
+    def __init__(self, run):
+        self.run, self.data, self.why, self.over, self.clear = run, None, "", False, False
+
+    def paint(self, prompt, pictures=()):
+        self.talk = talk = Talk(self.run, [*find("chatgpt"), "app-server"], {**os.environ}, {})
+        try:
+            talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Game Crew", "version": "1"}}, self.hear)
+            talk.say({"method": "initialized"})
+            thread = talk.ask("thread/start", {"cwd": str(ROOT), "approvalPolicy": "untrusted", "sandbox": "read-only", "ephemeral": True,
+                                               "developerInstructions": "Make exactly one picture with your image generation tool, right away. Don't run commands, read files, ask questions or write anything else."}, self.hear)
+            talk.ask("turn/start", {"threadId": thread["thread"]["id"], "input": [{"type": "text", "text": prompt}, *({"type": "localImage", "path": str(p)} for p in pictures)]}, self.hear)
+            end = time.time() + 600
+            while not self.over:
+                try:
+                    message = talk.inbox.get(timeout=max(end - time.time(), .1))
+                except queue.Empty:
+                    raise UserError("The picture took too long.")
+                if message is None:
+                    raise UserError("".join(talk.errors).strip()[-400:] or "ChatGPT quit early.")
+                self.hear(message)
+        finally:
+            studio.kill(talk.proc)
+        if not self.data:
+            raise UserError(f"ChatGPT said: {self.why}" if self.why and not self.why.startswith("ChatGPT") else self.why or "ChatGPT didn't make a picture.")
+        return self.data
+
+    def hear(self, m):
+        method, params = m.get("method", ""), m.get("params") or {}
+        if "id" in m and method:  # it wants to run or change something, and it's only here to paint
+            return self.talk.say({"id": m["id"], "error": {"code": -32000, "message": "Only the picture, please."}})
+        item = params.get("item") or {}
+        if method == "item/completed" and item.get("type") == "imageGeneration":
+            self.data = drawn(item) or self.data
+            self.clear = item.get("transparentBackground") is True
+            if item.get("failure"):
+                self.why = "ChatGPT's picture limit is used up for now (usage limit)." if "imit" in json.dumps(item["failure"]) else "ChatGPT turned that picture down. Change the words."
+        elif method == "item/completed" and item.get("type") == "agentMessage":
+            self.why = self.why or str(item.get("text") or "")[:300]
+        elif method == "turn/completed":
+            self.over, turn = True, params.get("turn") or {}
+            if turn.get("status") == "failed" and not self.data:
+                self.why = str((turn.get("error") or {}).get("message") or "The picture failed.")[:300]
+
+
+def drawn(item):
+    """The picture in one of ChatGPT's results, as bytes. It comes inside the message or as a file Codex saved."""
+    try:
+        data = base64.b64decode(item.get("result") or "", validate=True)
+        if not data and item.get("savedPath"):
+            with open(str(item["savedPath"]), "rb") as f:
+                data = f.read(40_000_000)
+    except (ValueError, TypeError, OSError):
+        return None
+    return data if data[:8] == b"\x89PNG\r\n\x1a\n" or data[:3] == b"\xff\xd8\xff" or data[8:12] == b"WEBP" else None
+
+
 class ChatGPT(Other):
     def go(self):
         run, wants = self.run, desk.settings()
@@ -323,7 +380,7 @@ class ChatGPT(Other):
             elif kind == "fileChange":
                 for change in item.get("changes") or []:
                     self.step("Edit", {"file_path": change.get("path")})
-            elif kind == "mcpToolCall" and item.get("tool") not in ("ask_owner", "hand_off"):
+            elif kind == "mcpToolCall" and item.get("tool") not in ("ask_owner", "hand_off", "draw"):
                 self.step(f"mcp__{item.get('server')}__{item.get('tool')}", item.get("arguments") or {})
             elif kind == "webSearch":
                 self.step("WebSearch", {"query": item.get("query")})
@@ -332,6 +389,10 @@ class ChatGPT(Other):
         elif method == "item/completed":
             if item.get("type") == "agentMessage" and str(item.get("text") or "").strip():
                 self.lead(item["text"])
+            if item.get("type") == "imageGeneration" and drawn(item):  # one it painted by itself
+                keep = ROOT / "reports" / "drawn" / f"{time.strftime('%Y%m%d_%H%M%S')}.png"
+                keep.parent.mkdir(parents=True, exist_ok=True)
+                keep.write_bytes(drawn(item))
             self.crew.look(self.run)
         elif method == "turn/completed":
             self.result = params.get("turn") or {}

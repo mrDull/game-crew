@@ -473,8 +473,9 @@ class Model:
         if tris > ROBLOX_CAP:
             raise ValueError(f"{self.name} has {tris} triangles. Roblox stops at {ROBLOX_CAP} per mesh.")
         size = tuple(round(d, 2) for d in obj.dimensions)
-        flag = "" if tris <= budget else f"  OVER BUDGET ({budget})"
-        print(f"MODEL {self.name}: {tris} triangles, {size[0]} x {size[1]} x {size[2]} studs{flag}")
+        if tris > budget:
+            raise ValueError(f"{self.name} has {tris} triangles and its budget is {budget}. Use fewer sides on round shapes, drop details nobody sees from 20 studs, or pass finish(budget=...) with a reason if it's a hero piece.")
+        print(f"MODEL {self.name}: {tris} triangles, {size[0]} x {size[1]} x {size[2]} studs")
         return obj
 
 
@@ -564,8 +565,10 @@ def bounds(objects):
 
 
 def render(objects, path, view=(-0.7, -1.0, 0.55), res=(1280, 720), samples=48, zoom=1.0,
-           background="#B7D3E6", floor="#AFC9DA", transparent=False, dramatic=False):
-    """Three-point lit render framed on `objects`. view is the direction toward the camera."""
+           background="#B7D3E6", floor="#AFC9DA", transparent=False, dramatic=False, plain=False):
+    """Three-point lit render framed on `objects`. view is the direction toward the camera.
+
+    plain=True is about what Roblox does: one white sun, even light from the sky, and no light bouncing between things. Judge in that one."""
     scene = bpy.context.scene
     made = []
     lo, hi = bounds(objects)
@@ -584,6 +587,9 @@ def render(objects, path, view=(-0.7, -1.0, 0.55), res=(1280, 720), samples=48, 
     sky = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
     sky.inputs[0].default_value = (*(_rgb(background) ** 2.2), 1)
     sky.inputs[1].default_value = 1.1 if dramatic else 0.6
+    if plain:
+        sky.inputs[0].default_value, sky.inputs[1].default_value = (0.8, 0.84, 0.9, 1), 0.55
+    scene.cycles.max_bounces = 0 if plain else 12
 
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = 50
@@ -603,9 +609,10 @@ def render(objects, path, view=(-0.7, -1.0, 0.55), res=(1280, 720), samples=48, 
     right = Vector(view).cross(Vector((0, 0, 1))).normalized()
     front = Vector((view[0], view[1], 0)).normalized()
     made.append(_light("key", "SUN", mid + (front - right * 0.9) * reach * 3 + Vector((0, 0, reach * 4)),
-                       mid, 3.6 if dramatic else 2.3, (1, 0.9, 0.76) if dramatic else (1, 0.94, 0.85), 0.12))
-    made.append(_light("rim", "SUN", mid - front * reach * 3 + right * reach * 2 + Vector((0, 0, reach * 2)),
-                       mid, 3.2 if dramatic else 1.2, (0.55, 0.72, 1) if dramatic else (0.75, 0.87, 1), 0.2))
+                       mid, 3.6 if dramatic else 2.3, (1, 0.9, 0.76) if dramatic else (1, 1, 0.97) if plain else (1, 0.94, 0.85), 0.02 if plain else 0.12))
+    if not plain:
+        made.append(_light("rim", "SUN", mid - front * reach * 3 + right * reach * 2 + Vector((0, 0, reach * 2)),
+                           mid, 3.2 if dramatic else 1.2, (0.55, 0.72, 1) if dramatic else (0.75, 0.87, 1), 0.2))
     if floor and not transparent:
         mesh = bpy.data.meshes.new("floor")
         s = reach * 60

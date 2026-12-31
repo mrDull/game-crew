@@ -70,7 +70,7 @@ One color for one meaning everywhere: green buys and confirms, purple is Robux, 
 
 Top 58 pixels belong to Roblox. Bottom right belongs to the jump button and bottom left to the thumbstick on phones. Nothing you tap is under 44 pixels.
 
-The `studui` skill on the shelf is a finished kit with exactly this look and a tested icon list, free to use. Start from it, then change colors, header art and icons to fit this game. Every icon needs the same outline and light. `data/shelf/studui/references/icon-catalog.md` has 1,022 with their IDs. Never use emoji or a made-up ID.
+`blender/uikit.py kit <folder> --game <slug>` draws a full set of menu parts for this game and the module that uses them, in any of the nine styles. For studs, the `studui` skill on the shelf is another finished kit with exactly this look and a tested icon list, free to use. Start from it, then change colors, header art and icons to fit this game. Every icon needs the same outline and light. `data/shelf/studui/references/icon-catalog.md` has 1,022 with their IDs. Never use emoji or a made-up ID.
 
 ## Effects
 

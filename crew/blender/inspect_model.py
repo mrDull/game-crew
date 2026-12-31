@@ -7,6 +7,7 @@ Measures flickering faces, floating pieces, holes, flipped faces, triangles and 
 """
 import argparse
 import os
+import re
 import sys
 
 import bpy
@@ -44,9 +45,33 @@ def load(path):
         bpy.ops.object.join()
     obj = bpy.context.view_layer.objects.active
     obj.name = os.path.splitext(os.path.basename(path))[0]
-    for o in [o for o in new if o.name in bpy.data.objects and o is not obj and o.type != "MESH"]:
+    for o in [o for o in bpy.data.objects if o not in before and o is not obj and o.type != "MESH"]:
         bpy.data.objects.remove(o)
     return obj
+
+
+def dressed(obj):
+    """Does it still have its colors once it's in Roblox? That needs a picture that's really there, and a place on it for every face."""
+    out, mesh = [], obj.data
+    mats = [s.material for s in obj.material_slots if s.material]
+    if not mats:
+        return ["it has no material at all, so it comes in plain gray"]
+    pictures = [(m, n.image) for m in mats if m.node_tree for n in m.node_tree.nodes if n.type == "TEX_IMAGE"]
+    for m, image in pictures:
+        if image is None or not (image.packed_file or image.has_data or os.path.exists(bpy.path.abspath(image.filepath))):
+            out.append(f"the picture for {m.name} is missing ({image.filepath if image else 'none set'}), so that part comes in gray")
+    bare = [m.name for m in mats if not any(m == p[0] for p in pictures)]
+    if len(bare) > 1:
+        out.append(f"{len(bare)} parts use plain colors with no picture ({', '.join(bare[:4])}). Roblox gives a mesh one color, so put the colors in one small picture")
+    if pictures:
+        if not mesh.uv_layers:
+            out.append("there's no UV map, so the picture can't wrap around it")
+        else:
+            uv = np.empty(len(mesh.loops) * 2, np.float32)
+            mesh.uv_layers.active.data.foreach_get("uv", uv)
+            if len(uv) and np.ptp(uv.reshape(-1, 2), axis=0).max() < 1e-5:
+                out.append("every face uses the same dot of the picture, so it's one flat color")
+    return out
 
 
 def measure(obj, budget):
@@ -54,7 +79,14 @@ def measure(obj, budget):
     bm.from_mesh(obj.data)
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
     size = max(obj.dimensions) or 1
-    out = []
+    out = dressed(obj)
+    seen, twice = set(), 0
+    for f in bm.faces:
+        key = tuple(sorted(v.index for v in f.verts))
+        twice += key in seen
+        seen.add(key)
+    if twice:
+        out.append(f"{twice} faces are there twice in the same spot, which flickers")
     holes = sum(1 for e in bm.edges if len(e.link_faces) == 1)
     if holes:
         print(f"  NOTE: {holes} open edges. Fine on a hidden bottom or back, so look for holes in the picture")
@@ -81,7 +113,7 @@ def shot(objs, view, res, path, samples=24):
     hidden = [o for o in bpy.context.scene.objects if o not in objs and not o.hide_render]
     for o in hidden:
         o.hide_render = True
-    rbx.render(objs, path, view=view, res=res, samples=samples)
+    rbx.render(objs, path, view=view, res=res, samples=samples, plain=True, floor="#AFC9DA" if view[2] > 0 else None)
     for o in hidden:
         o.hide_render = False
     px = rbx._pixels(path)
@@ -100,6 +132,10 @@ def main():
     tris, bad = measure(obj, args.budget)
     size = tuple(round(d, 2) for d in obj.dimensions)
     print(f"INSPECT {obj.name}: {tris:,} triangles, {size[0]} x {size[1]} x {size[2]} studs")
+    if re.search(r"library[\\/](free|packs)[\\/]", args.model):  # a finished model by somebody who does this for a living
+        for line in [b for b in bad if "flicker" in b or "hangs in the air" in b]:
+            print(f"  NOTE: {line}. Look for it in the picture")
+            bad.remove(line)
     for line in bad:
         print(f"  BAD: {line}")
     base, res = os.path.splitext(args.model)[0], 420
