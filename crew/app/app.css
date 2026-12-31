@@ -461,3 +461,4 @@ button.stop, button.danger, [data-theme=day] :is(button.stop, button.danger) { b
 .head { padding-top: 10px; }
 .head .soft, #page > .soft { color: color-mix(in srgb, var(--text) 82%, transparent); }
 @media (max-width: 860px) { #top { flex-wrap: wrap; } #sub { order: 9; width: 100%; } #sub button { flex: 1; justify-content: center; padding-inline: 10px; } }
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 32%, transparent) transparent; }
