@@ -186,7 +186,7 @@ PAGES.jobs = (page) => {
 
 // review -----------------------------------------------------------------------
 
-const KINDS = { model: "Models", effect: "Effects", thumbnail: "Thumbnails", clip: "Clips", map: "Maps", menu: "Menus", writing: "Writing" };
+const KINDS = { model: "Models", surface: "Surfaces", effect: "Effects", thumbnail: "Thumbnails", clip: "Clips", map: "Maps", menu: "Menus", writing: "Writing" };
 const VERDICT = { new: "To review", changes: "Being changed", approved: "Approved", rejected: "Rejected" };
 
 const picture = (r) => r.kind === "clip" ? el("video", { src: file(r.path, r.changed), preload: "metadata", muted: true }) : el("img", { src: file(r.path, r.changed), alt: "", loading: "lazy" });
@@ -685,6 +685,8 @@ const JOBS = { game: ["My open game", [
   ["bare", "It looks bare", "Measures what's empty and plain, finishes one corner to a high bar, then does the rest.", "What bothers you", "builder", 1],
   ["menus", "Better menus", "Every screen rebuilt with thick outlines, chunky buttons and real icons. Works on phones.", "The look you want", "ui-artist", 1],
   ["match", "Match a picture", "Send the picture in Chat first, then press this. They measure it and build ours just as good.", "What to match", "ui-artist", 1],
+  ["restyle", "Change the whole look", "Realistic, cartoon, low poly, anime and more. One corner first, then the rest.", "Realistic", "builder", 1],
+  ["comeback", "Make them come back", "Finds where players quit, fixes the first bad spot, and gives them a reason to open it tomorrow.", "Where they leave, if you know", "live-ops", 1],
   ["lighting", "Better lighting", "Same map, better light. Before and after from the same spots.", "A mood, like sunny or spooky", "builder", 1],
   ["lag", "Run on old phones", "Finds what's slow and fixes it. Nothing looks different.", "Where it lags", "scripter", 1],
   ["breakit", "Try to break it", "Six fake players: a hacker, a speedrunner, a kid mashing buttons. Then it gets fixed.", "What to focus on", "playtester", 1],
@@ -697,11 +699,13 @@ make: ["Make something great", [
   ["creature", "A pet or boss", "With a rig, moves and rarer forms.", "A sleepy lava turtle", "modeler"],
   ["animals", "A set of animals", "All one style, no recolors.", "24 seaside animals", "modeler"],
   ["effect", "An effect", "Hits, auras and big reveals. You see it before it goes in.", "A heavy glass sword hit", "vfx-artist"],
+  ["surfaces", "Walls and floors", "Brick, wood, tile, rust, grass and more, real or painted, with bumps and shine.", "An old hospital", "modeler"],
   ["icons", "An icon set", "One draws, a different one judges, until it stops getting better.", "Coin, gem, egg, sword", "ui-artist"],
   ["pack", "A pack to sell", "15 to 30 models with a showcase picture and a listing.", "Pirate harbor", "modeler"]]],
 plan: ["Get smarter", [
   ["hit", "Break down a hit", "Why it works, second by second, then three games that aren't copies.", "Steal an Anime Pack", "designer"],
   ["teardown", "Take a game apart", "How the map, menus, effects and money really work, with sizes and colors. The crew remembers it.", "Any game name or link", "trend-scout"],
+  ["launch", "Plan my launch", "Name, store page, clips, posts and the first three updates, day by day. You post it.", "Your game, and when", "marketer"],
   ["scan", "Compare pages", "Paste links. You get one table and the one thing to do first.", "Links, and what you care about", "trend-scout"],
   ["notes", "Remember my game", "Notes everyone reads first, so you never explain it twice. Opens in Obsidian or Orrery.", "The game's name", "designer"],
   ["learn", "Learn from mistakes", "Reads what went wrong lately and writes rules so it doesn't happen again.", "", "critic"]]] };

@@ -20,19 +20,15 @@ Get both from the owner, the brief or the picture before you build. If nobody sa
 
 ### If it's realistic
 
-It's the hardest one here, so be honest with the owner about cost: more time for each piece, and it loses the most on cheap phones.
-
-- `EnvironmentDiffuseScale` and `EnvironmentSpecularScale` at 0 make metal look like plastic. Turn them up, around 0.5 to 1.
-- Make a small library of great repeating surfaces, about 10 to 15, plus one strip of trims, and use them everywhere. A few hero props get their own.
-- Break every big surface: dirt near the floor, stains under pipes, worn edges, a patch, leaves in corners. Clean is what makes it look fake.
-- Ground is never one texture. Blend three, with stones, grass clumps and puddles on top.
-- Use true sizes, then make doors and halls about a fifth bigger so the camera fits.
-- Every light has a source you can see. One main one with shadows, the rest small.
-- Test on low graphics. If it only looks good on a strong computer, simplify it.
+It's the hardest one, so be honest with the owner about time, and that it loses the most on cheap phones. `playbook/styles/realistic.md` has the whole method, and `blender/surface.py` makes the surfaces.
 
 ### What a script can't do
 
 Whether the light is Realistic or Soft, and what gets cut first on weak devices, can only be changed by hand. In Studio: Lighting, Properties, `LightingStyle` and `PrioritizeLightingQuality`. Tell the owner which to pick and why. Check it before judging the light.
+
+## The full recipe for each
+
+The table is the summary. **Read your style's page before you start:** `playbook/styles/studs.md`, `playbook/styles/cartoon.md`, `playbook/styles/low-poly.md`, `playbook/styles/realistic.md`, `playbook/styles/painted.md`, `playbook/styles/anime.md`, `playbook/styles/voxel.md`, `playbook/styles/cozy.md`, `playbook/styles/old-roblox.md`.
 
 ## Themes
 

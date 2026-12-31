@@ -162,6 +162,8 @@ def sort_of(path):
     low = path.lower()
     if low.startswith("clips/"):
         return "clip", "marketer"
+    if "/surfaces/" in low:
+        return "surface", "modeler"
     if "thumbnail" in low or "icon" in low:
         return "thumbnail", "thumbnail-artist"
     if "effect" in low or "vfx" in low or "flipbook" in low:

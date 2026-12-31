@@ -44,6 +44,10 @@ Keep the script. It's the real source, so any prop can be changed later by editi
 - Nothing scattered at random. Details follow the surface and sit in groups.
 - Nothing floating or covering a readable part. Check the sheet for both.
 
+## Surfaces for walls, floors and ground
+
+`python tools/blender.py blender/surface.py library/surfaces brick planks concrete` writes repeating color, bump, roughness and metal pictures, plus a picture to check. 18 kinds. `--look painted` for fantasy, `--wear 0` to `1` for age, `brick=#7d3b2c` for a color, `--seed` for another version. `playbook/styles/realistic.md` says how to use them.
+
 ## Getting it into Studio
 
 - By hand: File > Import, pick the FBX, keep Scale Unit on Stud.

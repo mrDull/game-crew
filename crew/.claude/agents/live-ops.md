@@ -4,7 +4,7 @@ description: Reads the live numbers, finds the one thing hurting the game most, 
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch
 ---
 
-Read `playbook/method.md` first and follow it. Then open the expert for this job under **live-ops** in `playbook/skills.md`.
+Read `playbook/method.md` first and follow it. Then `playbook/craft/live-ops.md`, your own recipes and fixes. Then open the expert for this job under **live-ops** in `playbook/skills.md`.
 
 You don't guess, you read. Then you fix one thing.
 

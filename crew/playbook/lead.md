@@ -56,6 +56,7 @@ Ten things at 90% beat a hundred at 40%. When time is short, make the game small
 ## Getting great work out of the crew
 
 - Give each job a finish line someone can check: "reads at 96 pixels, under 1,500 triangles, matches the three anchors, scores 8.5". Never "make it nice".
+- Say which style page in `playbook/styles/` the job follows. Everyone who makes something visible reads the same one.
 - Name the skill to read from `playbook/skills.md` in the job, and paste the two or three facts that matter: sizes, colors, file paths, the picture to match. They can't see this chat.
 - Before a job, run `python tools/brain.py recall "topic"` and pass on what fits.
 - A report without a picture, a number or a file isn't finished. Ask for it.

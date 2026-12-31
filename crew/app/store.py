@@ -41,7 +41,7 @@ def made():
     for base, kinds in (("library", PICTURES), ("games", PICTURES | {".md"}), ("reports", {".md"}), ("clips/out", {".mp4"})):
         for f in (ROOT / base).rglob("*") if (ROOT / base).exists() else []:
             name = f.relative_to(ROOT).as_posix()
-            if f.suffix.lower() in kinds and "palette" not in f.name and "texture" not in f.name and f.name != "trends.md" and not name.startswith("library/free/"):
+            if f.suffix.lower() in kinds and "palette" not in f.name and "texture" not in f.name and f.name != "trends.md" and not name.startswith("library/free/") and not f.stem.endswith(("_color", "_normal", "_rough", "_metal")):
                 try:
                     found[name] = f.stat().st_mtime
                 except OSError:

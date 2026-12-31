@@ -100,6 +100,10 @@ To let agents upload models without the Import window, make an Open Cloud key wi
 | `/menus <look>` | Rebuilds every menu in the style of today's hits |
 | `/match <picture>` | Matches the quality of a picture you like, with your own design |
 | `/teardown <game>` | Takes a game apart and remembers how it's made |
+| `/restyle <look>` | Gives the open game a whole new look, one corner first |
+| `/comeback` | Finds where players quit and gives them a reason to return |
+| `/surfaces <place>` | Makes brick, wood, tile, rust, grass and more, real or painted |
+| `/launch <game>` | A day by day launch plan with everything written |
 | `/polish <focus>` | Finds and fixes the biggest problems in a game you already have |
 | `/money <target>` | Picks what should earn next and fills the board |
 | `/pack <theme>` | Makes a model pack to sell, from research to listing |

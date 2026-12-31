@@ -1,8 +1,7 @@
-- **Every style and theme.** Realistic, cartoon, low poly, anime, painted fantasy, voxel, cozy and old Roblox, plus 22 places from cities to horror houses. Pick the look when you say yes to an idea.
-- **The crew's prompts were rewritten from scratch.** All 15, with exact sizes, colors and timings, and a list of reasons to throw their own work away. They finish one corner to a high bar before they touch the rest.
+- **Realistic can really be realistic now.** They make their own brick, wood, concrete, tile, rust, grass and 12 more, with bumps, shine and wear. There's a painted version for fantasy games.
+- **A full guide for all 9 looks.** Shapes, colors, light settings, menus, effects and sounds for each, and what makes it look cheap.
+- **Every crew member got their own craft guide.** Real sizes, timings, volumes, recipes and quick fixes, from building and scripting to retention and marketing.
+- **New under Level up:** Change the whole look, Make them come back, Walls and floors, and Plan my launch.
 - **No more bare games.** They now measure the map and menus: empty floor, big plain walls, default light, flat buttons. Those get fixed before you see it.
-- **Much better menus.** They build from a finished kit in the style of today's hits, with 1,022 real icons.
 - **Three times the experts.** 298 skills and 3,700 notes, with menus from 17 hits, 24 genre guides and over 1,000 studied effects. Press Download on Home to get them.
 - **Brain**, a new page under Crew. Search everything they know, watch it light up when they read, and teach them something in one line. It opens in Obsidian too.
-- **They remember.** After each job they write down what worked and why, and everyone reads it before the next one.
-- **New under Level up:** It looks bare, Better menus, Match a picture, and Take a game apart.
