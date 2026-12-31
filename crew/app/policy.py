@@ -88,6 +88,10 @@ MAKERS = {"execute_luau": "builder for the map and light, ui-artist for menus, s
 LEAD_TOOLS = "Bash|PowerShell|Edit|Write|MultiEdit|Agent|Task|mcp__.*__(" + "|".join(MAKERS) + ")"
 
 
+def scoring(args):
+    return bool(re.search(r"tools[\\/]score\.py[\"']?\s+add", str(args.get("command"))))
+
+
 def not_the_leads(tool, args):
     """Why the lead shouldn't do this itself, or None if it's fine."""
     crew = sorted(f.stem for f in (ROOT / ".claude" / "agents").glob("*.md"))
@@ -98,7 +102,9 @@ def not_the_leads(tool, args):
     if tool.startswith("mcp__"):
         who = MAKERS.get(tool.split("__")[-1])
     elif tool in ("Bash", "PowerShell"):
-        who = "modeler, or vfx-artist for effects" if re.search(r"tools[\\/]blender\.py", str(args.get("command"))) else None
+        if scoring(args):
+            return "Only the critic scores work. Send it to critic with the pictures and the style page, and don't say what you think of it."
+        who = "modeler, builder for a mockup, or vfx-artist for effects" if re.search(r"tools[\\/]blender\.py", str(args.get("command"))) else None
     elif tool in ("Edit", "Write", "MultiEdit"):
         path = str(args.get("file_path") or "").replace("\\", "/")
         if path.endswith((".luau", ".lua")):

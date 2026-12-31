@@ -8,7 +8,7 @@ Every crew member follows this. It's what separates finished work from a first d
 2. **Look it up.** `python tools/skill.py ask "the question in plain words"` searches 3,700 notes and shows the best parts with the file and line. Do it for every number, API, price, rule and "how do the hits do this". What you remember about Roblox is often a year old. Bad answers? Ask again with the words a builder would use.
 3. **Read one expert properly.** `playbook/skills.md` names it. Open the `SKILL.md`, then only the reference files it points to for this job. One or two experts, never all.
 4. **Ask Studio too.** When it's connected, `get_best_practices` and `list_roblox_skills` are Roblox's own current advice. Newer than any note.
-5. **Find the bar.** Two or three real top games that do this well now. Write down five exact things theirs has that a beginner's doesn't: sizes, colors, timings, amounts. If the owner sent a picture, that's the bar.
+5. **Find the bar.** If `games/<slug>/board/` has pictures, that's the bar, so don't start your own search. If not, two or three real top games that do this well now. Write down five exact things theirs has that a beginner's doesn't: sizes, colors, timings, amounts. If the owner sent a picture, that's the bar.
 6. **Say what done looks like** in three to five lines a stranger could check.
 
 ## During
@@ -21,7 +21,7 @@ Every crew member follows this. It's what separates finished work from a first d
 ## After
 
 11. **Attack it.** Write the three things a player would make fun of. Fix them before anyone else sees it. Do it again.
-12. **Someone else grades it.** The maker never grades their own work. Under 8.5 out of 10 is a draft. Fix the lowest line first, three rounds at most, then show the owner the honest number.
+12. **Someone else grades it.** The maker never grades their own work, and the app won't let the lead finish until the critic has passed it. Under 8.5 out of 10 is a draft. Fix the lowest line first, three rounds at most, then show the owner the honest number.
 13. **Leave proof.** A short table: what was wrong, what you did, before, after. Say what you couldn't check.
 14. **Teach the crew.** If you learned something that would change how someone works next time, save it:
     `python tools/brain.py add lesson "Short title" "Do this next time, because this happened" --who <you> --game "<name>" --about "topics"`

@@ -53,7 +53,7 @@ ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
                  "Bash(python tools/trends.py *)", "Bash(python tools/liveops.py *)",
-                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
+                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
 ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)"]
 ALLOW["build"] = ALLOW["make"] + [f"mcp__{STUDIO}__{t}" for t in EDIT_STUDIO]
 for mode in MODES:
@@ -93,6 +93,8 @@ class Run:
         self.last, self.error, self.cost, self.finished = "", "", 0.0, False
         self.had, self.looked, self.showed = made(), 0.0, []
         self.ideas = json.dumps(pitches())
+        self.touched = self.judged = 0.0  # when somebody last changed the place, and when the critic last looked
+        self.nags = 0
 
 
 class Crew:
@@ -183,9 +185,48 @@ class Crew:
     def studio_tools(self):
         return {t.split("__")[-1] for t in ALLOW["build"] + ALWAYS_ASK if t.startswith(f"mcp__{STUDIO}__")}
 
+    def finished(self, run):
+        """What's left before this counts as done, in words for the lead. None when there's nothing."""
+        if not desk.settings()["gate"] or run.parent or run.stopping or run.pausing:
+            return None
+        new, back = desk.unjudged(run.had)
+        out = []
+        if back:
+            out.append("The critic sent these back and they haven't been fixed: " + "; ".join(f"{p} got {r['score']} ({r['fix'][:160]})" for p, r in back[:6]) + ". Give each one back to whoever made it with that note, then have the critic score it again.")
+        if new:
+            out.append(f"Nobody has judged {len(new)} new pieces: {', '.join(new[:10])}{' and more' if len(new) > 10 else ''}. Send them to critic with the style page and what they have to match. Pictures only used while working belong in a `before`, `board` or `reference` folder.")
+        if run.touched > run.judged:
+            out.append("The place in Studio changed and the critic hasn't seen it. Have builder save pictures of what changed to `games/<slug>/look/`, then send them to critic.")
+        return "Not finished yet. " + " ".join(out) if out else None
+
+    def hook(self, key, body):
+        """Claude Code tells us before a tool runs and before it stops."""
+        run, helper = self.runs.get(key), body.get("agent_id")
+        tool, args = str(body.get("tool_name")), body.get("tool_input") or {}
+        if body.get("hook_event_name") == "Stop":
+            why = self.finished(run) if run and run.nags < 5 else None
+            if why:
+                run.nags += 1
+                self.emit("step", run.key, agent="lead", text="Not done yet, the critic has to pass it")
+                return {"decision": "block", "reason": why}
+            return {}
+        if helper:
+            why = "Only the critic scores work." if policy.scoring(args) and body.get("agent_type") != "critic" else None
+        else:
+            why = policy.not_the_leads(tool, args)
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}} if why else {}
+
+    def changed_place(self, run, who, tool):
+        if who in ("builder", "ui-artist", "modeler", "vfx-artist", "animator") and tool.startswith("mcp__") and tool.split("__")[-1] in policy.MAKERS:
+            (run.parent or run).touched = time.time()
+
     def judge(self, key, tool, args):
         """ChatGPT and Gemini check here first. Claude Code follows the same rules by itself."""
         run = self.runs.get(key)
+        if run and run.agent and run.agent != "critic" and policy.scoring(args):
+            return {"behavior": "deny", "message": "Only the critic scores work."}
+        if run:
+            self.changed_place(run, run.agent, tool)
         if run and policy.fine(tool, args, *self.rules(run)):
             return {"behavior": "allow", "updatedInput": args}
         return self.ask(key, tool, args)
@@ -237,7 +278,7 @@ class Crew:
         for t in crew:
             t.join()
         back = [b or {"text": "Something went wrong with that one.", "bad": True} for b in back]
-        return {"text": "\n\n".join(f"## {j.get('agent')}\n\n{b['text']}" for j, b in zip(jobs, back)), "bad": all(b.get("bad") for b in back)}
+        return {"text": "\n\n".join(f"## {j.get('agent')}{' (this one FAILED, their part is not done)' if b.get('bad') else ''}\n\n{b['text']}" for j, b in zip(jobs, back)), "bad": all(b.get("bad") for b in back)}
 
     def helper(self, key, body):
         """Runs one crew member on their own AI and waits for the report."""
@@ -248,7 +289,7 @@ class Crew:
         if agent not in away or not text:
             return {"text": f"Hand off only to {', '.join(sorted(away)) or 'nobody right now'}, and say what the job is.", "bad": True}
         engine, model = away[agent]
-        tried, call = set(), uuid.uuid4().hex[:8]
+        tried, call, good = set(), uuid.uuid4().hex[:8], False
         self.emit("start", parent.key, keep=True, agent=agent, job=str(body.get("title") or text)[:140], id=call, ai=engine)
         try:
             while True:
@@ -264,13 +305,16 @@ class Crew:
                 if parent.stopping:
                     return {"text": "Stopped.", "bad": True}
                 if not run.error:
+                    good = True
+                    if agent == "critic":
+                        parent.judged = time.time()
                     return {"text": run.last or "They finished but didn't write a report. Check the files."}
                 spare = next((e for e in (parent.engine, *engines.NAMES) if e not in tried and e not in self.refused and self.tired.get(e, 0) <= time.time() and engines.look(e)["ok"]), None)
                 if not (run.handed and spare and desk.settings()["relay"]):
                     return {"text": f"{agent} couldn't finish: {run.error}", "bad": True}
                 engine, model = spare, ""
         finally:
-            self.emit("finish", parent.key, keep=True, agent=agent, id=call, failed=False)
+            self.emit("finish", parent.key, keep=True, agent=agent, id=call, failed=not good)
 
     def launch(self, run, text, label=""):
         how = engines.find(run.engine)
@@ -291,7 +335,8 @@ class Crew:
         save(settings, {"showThinkingSummaries": True, "permissions": {"defaultMode": "default", "allow": [*allow, "mcp__owner__hand_off"], "ask": ask,
                                                                                     "deny": [f"{t}({a})" for a in ([] if run.parent else self.elsewhere("claude")) for t in ("Agent", "Task")]},
                         **({} if run.parent else {"hooks": {"PreToolUse": [{"matcher": policy.LEAD_TOOLS, "hooks": [
-                            {"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 10}]}]}})})
+                            {"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 10}]}],
+                            "Stop": [{"hooks": [{"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 20}]}]}})})
         studio_server = studio.server()
         save(config, {"mcpServers": {**({STUDIO: studio_server} if studio_server else {}), "owner": {
             "type": "stdio", "command": sys.executable, "args": [str(APP / "approve.py")],
@@ -307,7 +352,7 @@ class Crew:
             args += ["--resume", run.session]
         if run.job:
             # Resumed sessions count their earlier spending too, so the cap moves up with it.
-            args += ["--max-budget-usd", f"{self.auto['per_job'] / 4 if run.parent else run.job.get('cost', 0) + self.auto['per_job']:.2f}"]
+            args += ["--max-budget-usd", f"{self.auto['per_job'] / 2 if run.parent else run.job.get('cost', 0) + self.auto['per_job']:.2f}"]
         extra = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {"start_new_session": True}
         self.runs[run.key] = run
         run.proc = subprocess.Popen(args, cwd=ROOT, env={**os.environ, "MCP_TOOL_TIMEOUT": str(12 * 3600 * 1000)},
@@ -431,6 +476,7 @@ class Crew:
                     elif name != "AskUserQuestion":
                         self.emit("step", run.key, agent=who, text=describe(name, args))
                         run.peek.did(block["id"], who, describe(name, args), args)
+                        self.changed_place(run, who, name)
         elif kind == "user":
             content = m["message"].get("content")
             for block in content if isinstance(content, list) else []:
@@ -492,6 +538,8 @@ class Crew:
 
     def done(self, run, call, failed=False):
         agent = run.working.pop(call, None)
+        if agent == "critic" and not failed:
+            run.judged = time.time()
         if agent:
             self.emit("finish", run.key, keep=True, agent=agent, id=call, failed=bool(failed))
 
@@ -696,7 +744,10 @@ class Crew:
                 job.update(status="failed", result=run.error)
                 self.auto["fails"] += 1
             else:
+                left = self.finished(run)
                 job["status"] = "needs you" if job["asks"] else "done"
+                if left:  # it ran out of tries, or it's an AI that can't be held back
+                    job["result"] = "The critic hasn't passed all of this. " + str(job.get("result") or "")
                 self.auto["fails"] = 0
                 if job.get("every"):
                     fresh = {**job, "now": False, "id": uuid.uuid4().hex[:8], "status": "next", "cost": 0.0, "result": "", "asks": [],

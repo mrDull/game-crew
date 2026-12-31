@@ -47,6 +47,6 @@ Light at the end, a path in a lighter color, a gap between two tall things, some
 | Messy | Take out a third of the small props, keep the groups |
 | Flat | Raise, sink, overlap, light from the side |
 | Fake | No base trim, things floating, no dirt where floor meets wall |
-| Flickering faces | Move one 0.05 studs |
+| Flickering faces | LookCheck names the pairs. Make one part 0.05 bigger on that side, or delete the hidden one |
 | Everything the same | One thing twice as big, one area darker, one color removed |
 | Laggy | Same mesh many times instead of many meshes, no shadows on small things, streaming |

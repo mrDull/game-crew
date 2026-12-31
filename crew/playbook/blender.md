@@ -1,6 +1,21 @@
 # Blender
 
-Blender is the first choice for props, items, buildings and set pieces. It's free, repeatable and matches one style. Use Studio's `generate_mesh` for shapes that are hard to describe with code, and Meshy only when the owner approves the cost.
+## Find it before you make it
+
+Code is good at walls and trim. It's bad at charm. So most of a room should come from finished models, and only what makes this game special gets made.
+
+| What | Where it comes from, in this order |
+|---|---|
+| Walls, doors, counters, furniture, food, crates, barrels, fences | `python tools/assets.py find "..."`. 903 finished models that fit together, free for any game |
+| Surfaces for floors, walls and ground | `blender/surface.py` |
+| Trim, railings, tiles, signs, simple machines | `rbx.py` |
+| Creatures, food and round shapes the library doesn't have | Studio's `generate_mesh` from a picture or good words, then clean it up. Uses credits, so the owner says yes |
+| The one or two things players will remember | `rbx.py` or `generate_mesh`, with the most time spent on them |
+| Still missing | Studio's `search_asset` in the Creator Store. Inserting asks the owner. Read every script inside, and drop anything that doesn't match |
+
+The free kits are cartoon with flat colors. They fit cartoon, studs, low poly and cozy games. They don't fit realistic, painted or voxel, so there you make your own.
+
+Everything in one view comes from one family. If you mix, change the colors and the edges so nobody can tell.
 
 ## Make a set
 
@@ -32,6 +47,10 @@ Keep the script. It's the real source, so any prop can be changed later by editi
 
 1 Blender unit is 1 stud. A Roblox character is about 5 studs tall. The front of a model faces -Y.
 
+## Checking it
+
+`finish()` moves flickering faces apart by itself, and stops on holes and on pieces that hang in the air. For any other file: `python tools/blender.py blender/inspect_model.py <file> --next-to <two or three it has to match>`. That also makes `<Model>_judge.png`, the picture the critic scores.
+
 ## What makes it look good
 
 `playbook/art.md` is the standard. The short version:
@@ -47,6 +66,10 @@ Keep the script. It's the real source, so any prop can be changed later by editi
 ## Surfaces for walls, floors and ground
 
 `python tools/blender.py blender/surface.py library/surfaces brick planks concrete` writes repeating color, bump, roughness and metal pictures, plus a picture to check. 18 kinds. `--look painted` for fantasy, `--wear 0` to `1` for age, `brick=#7d3b2c` for a color, `--seed` for another version. `playbook/styles/realistic.md` says how to use them.
+
+## Show it before you build it
+
+`python tools/blender.py blender/mockup.py games/<slug>/board/<room>.json` puts finished models in a room and gives you three pictures: from the front, from above and from a player's eyes. It says what overlaps, what sticks through a wall and where the floor is empty. Fix it here, where moving a counter takes a second. When the owner says yes, run it again with `--export games/<slug>/models` and every piece comes out at the right size.
 
 ## Getting it into Studio
 

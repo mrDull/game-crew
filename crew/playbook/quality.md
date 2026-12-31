@@ -6,7 +6,7 @@
 
 Make models in Blender first. Read `playbook/blender.md` before making any. It replaces the order of routes in the modeler's own instructions.
 
-- One style sheet per game. Most AI-made games look cheap because every asset comes from a different style. `style.md` sets palette (5 to 7 colors with hex codes), shape language, detail level, texture style and scale.
+- One style sheet per game. Most AI-made games look cheap because every asset comes from a different style. `style.md` sets palette (5 to 8 colors per zone and up to 14 named ones for the whole game, with codes), shape language, detail level, texture style and scale.
 - Pick 3 anchor models first. Every later model gets screenshotted next to them.
 - The silhouette should read from across the map on a phone.
 - Put the detail where the player looks. Background props stay simple.

@@ -1,8 +1,6 @@
-- **The lead can't build anymore.** It plans, hands the work to the right crew member and checks it. If it tries to do it itself, the app stops it and says who to give it to.
-- **Realistic can really be realistic now.** They make their own brick, wood, concrete, tile, rust, grass and 12 more, with bumps, shine and wear. There's a painted version for fantasy games.
-- **A full guide for all 9 looks.** Shapes, colors, light settings, menus, effects and sounds for each, and what makes it look cheap.
-- **Every crew member got their own craft guide.** Real sizes, timings, volumes, recipes and quick fixes, from building and scripting to retention and marketing.
-- **New under Level up:** Change the whole look, Make them come back, Walls and floors, and Plan my launch.
-- **No more bare games.** They now measure the map and menus: empty floor, big plain walls, default light, flat buttons. Those get fixed before you see it.
-- **Three times the experts.** 298 skills and 3,700 notes, with menus from 17 hits, 24 genre guides and over 1,000 studied effects. Press Download on Home to get them.
-- **Brain**, a new page under Crew. Search everything they know, watch it light up when they read, and teach them something in one line. It opens in Obsidian too.
+- **They use finished models now.** 903 professional ones were in the app, and the crew was never told. They search those first and only make what's missing.
+- **A picture before they build.** They lay out the room, show you what it'll look like, and wait for your yes.
+- **The critic has to pass everything.** They can't call work done until it scores 8.5, and nobody can score their own work. After three tries it comes to you with the real number. You see the scores under Review.
+- **No more flickering or floating parts.** Models get measured and fixed before the critic sees them. Maps get checked too.
+- **The lead can't build anymore.** It plans, hands work to the right crew member and checks it.
+- **The checks know your style.** A low poly or old Roblox game doesn't get marked down for looking like one.

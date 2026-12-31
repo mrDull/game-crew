@@ -1,6 +1,14 @@
 --!strict
 -- Measures why a place looks bare. Run it with execute_luau in edit mode, or on the client in a playtest for the menus.
 -- It only reads. Nothing in the game changes.
+-- Set STYLE to the game's style first. A low poly game isn't wrong for having flat buttons.
+-- studs, cartoon, low-poly, realistic, painted, anime, voxel, cozy, old-roblox
+local STYLE = "studs"
+
+local plainIsFine = STYLE == "low-poly" or STYLE == "anime" or STYLE == "old-roblox" -- calm big faces are part of the look
+local flatMenus = plainIsFine or STYLE == "realistic" or STYLE == "cozy" or STYLE == "voxel"
+local noOutline = flatMenus
+local BIG = if plainIsFine then 24 else 12
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -25,7 +33,14 @@ for _, thing in workspace:GetDescendants() do
 end
 
 local function dressed(part: BasePart): boolean
-	return part:IsA("MeshPart") or part:IsA("UnionOperation") or part:FindFirstChildWhichIsA("Texture") ~= nil or part:FindFirstChildWhichIsA("Decal") ~= nil
+	-- A mesh only counts when something is on it. A big gray cube from Blender is still a big gray cube.
+	if part:IsA("MeshPart") and (part.TextureID ~= "" or part:FindFirstChildWhichIsA("SurfaceAppearance") ~= nil) then
+		return true
+	end
+	if part.MaterialVariant ~= "" then
+		return true
+	end
+	return part:IsA("UnionOperation") or part:FindFirstChildWhichIsA("Texture") ~= nil or part:FindFirstChildWhichIsA("Decal") ~= nil
 		or part:FindFirstChildWhichIsA("SurfaceAppearance") ~= nil or part:FindFirstChildWhichIsA("SurfaceGui") ~= nil
 end
 
@@ -37,7 +52,7 @@ for _, part in parts do
 	local size, at = part.Size, part.Position
 	local sides = { size.X, size.Y, size.Z }
 	table.sort(sides)
-	if sides[2] > 12 and sides[3] > 12 and not dressed(part) then
+	if sides[2] > BIG and sides[3] > BIG and not dressed(part) then
 		table.insert(bare, { part = part, area = sides[2] * sides[3] })
 	end
 	local c = part.Color
@@ -68,7 +83,7 @@ for i = 1, math.min(8, #bare) do
 	print(`LOOK plain: {part:GetFullName()} is {short(part.Size.X)} x {short(part.Size.Y)} x {short(part.Size.Z)} at {short(part.Position.X)}, {short(part.Position.Y)}, {short(part.Position.Z)}`)
 end
 if #bare > 0 then
-	bad(`{#bare} faces bigger than 12 by 12 studs have nothing on them. Break them up with trim, panels, studs or props.`)
+	bad(`{#bare} faces bigger than {BIG} by {BIG} studs have nothing on them. Break them up the way {STYLE} does it.`)
 end
 if #parts > 20 and kinds < 5 then
 	bad(`Only {kinds} colors in the whole map.`)
@@ -90,7 +105,7 @@ if #parts > 0 and highX > lowX and highZ > lowZ then
 	for _, part in parts do
 		top = math.max(top, part.Position.Y + part.Size.Y / 2)
 	end
-	local worst, most: Vector3?, number = nil, 0
+	local holes: { Vector3 } = {}
 	for x = lowX + step / 2, highX, step do
 		for z = lowZ + step / 2, highZ, step do
 			local from, hit = Vector3.new(x, math.min(top, 400) + 5, z), nil :: RaycastResult?
@@ -122,20 +137,83 @@ if #parts > 0 and highX > lowX and highZ > lowZ then
 				local on = hit.Instance.Size
 				if close == 0 and math.max(on.X, on.Z) > 12 then -- standing on a prop isn't empty
 					empty += 1
-					local away = hit.Position.Magnitude
-					if worst == nil or away < most then
-						worst, most = hit.Position, away
-					end
+					table.insert(holes, hit.Position)
 				end
 			end
 		end
 	end
 	if floor > 0 then
 		local share = math.round(empty / floor * 100)
+		-- The worst hole is the one with the most other empty spots around it.
+		local worst, most: Vector3?, number = nil, -1
+		for _, spot in holes do
+			local around = 0
+			for _, other in holes do
+				if (other - spot).Magnitude < step * 3.2 then
+					around += 1
+				end
+			end
+			if around > most then
+				worst, most = spot, around
+			end
+		end
 		print(`LOOK floor: {share}% of it has nothing within 10 studs. The map is {short(highX - lowX)} by {short(highZ - lowZ)} studs`)
 		if share > 35 and worst then
 			bad(`{share}% of the floor is empty, like around {short(worst.X)}, {short(worst.Y)}, {short(worst.Z)}. Make the space smaller first, then dress what's left.`)
 		end
+	end
+end
+
+-- Flicker: two plain blocks with a face in the same spot, looking the same way.
+do
+	local blocks: { BasePart } = {}
+	for _, part in parts do
+		if part:IsA("Part") and part.Shape == Enum.PartType.Block and part.Transparency < 0.5 then
+			table.insert(blocks, part)
+		end
+	end
+	local seen, clash, where = {} :: { [BasePart]: boolean }, 0, {} :: { string }
+	for i = 1, math.min(#blocks, 4000) do
+		local a = blocks[i]
+		seen[a] = true
+		for _, b in workspace:GetPartBoundsInBox(a.CFrame, a.Size + Vector3.new(0.05, 0.05, 0.05)) do
+			if seen[b :: BasePart] or not b:IsA("Part") or b.Shape ~= Enum.PartType.Block or b.Transparency >= 0.5 then
+				continue
+			end
+			local turn = a.CFrame:ToObjectSpace(b.CFrame)
+			local x, y, z = turn.RightVector, turn.UpVector, turn.LookVector
+			local lined = math.max(math.abs(x.X), math.abs(x.Y), math.abs(x.Z)) > 0.9999 and math.max(math.abs(y.X), math.abs(y.Y), math.abs(y.Z)) > 0.9999
+			if not lined then
+				continue
+			end
+			local size, at = b.Size, turn.Position
+			local half = Vector3.new(
+				math.abs(x.X) * size.X + math.abs(y.X) * size.Y + math.abs(z.X) * size.Z,
+				math.abs(x.Y) * size.X + math.abs(y.Y) * size.Y + math.abs(z.Y) * size.Z,
+				math.abs(x.Z) * size.X + math.abs(y.Z) * size.Y + math.abs(z.Z) * size.Z
+			) / 2
+			local mine = { a.Size.X / 2, a.Size.Y / 2, a.Size.Z / 2 }
+			local theirs, spot = { half.X, half.Y, half.Z }, { at.X, at.Y, at.Z }
+			local over = {}
+			for k = 1, 3 do
+				over[k] = math.min(mine[k], spot[k] + theirs[k]) - math.max(-mine[k], spot[k] - theirs[k])
+			end
+			for k = 1, 3 do
+				local m, n = k % 3 + 1, (k + 1) % 3 + 1
+				local same = math.abs(mine[k] - (spot[k] + theirs[k])) < 0.004 or math.abs(-mine[k] - (spot[k] - theirs[k])) < 0.004
+				if same and over[m] > 0.05 and over[n] > 0.05 and over[m] * over[n] > 0.3 and (a.Color ~= b.Color or a.Material ~= b.Material) then
+					clash += 1
+					if #where < 6 then
+						table.insert(where, `{a:GetFullName()} and {b:GetFullName()}`)
+					end
+					break
+				end
+			end
+		end
+	end
+	print(`LOOK flicker: {clash} pairs of parts share a face`)
+	if clash > 0 then
+		bad(`{clash} pairs of parts will flicker (z-fighting): {table.concat(where, "; ")}. Make one 0.05 bigger or smaller on that side.`)
 	end
 end
 
@@ -145,10 +223,10 @@ for _, thing in Lighting:GetChildren() do
 	has[thing.ClassName] = true
 end
 print(`LOOK light: {short(Lighting.ClockTime)} o'clock, brightness {short(Lighting.Brightness)}, sky {has.Sky == true}, haze {has.Atmosphere == true}, color grade {has.ColorCorrectionEffect == true}`)
-if not has.Atmosphere then
+if not has.Atmosphere and STYLE ~= "old-roblox" then
 	bad("No Atmosphere, so far things look cut out.")
 end
-if not has.ColorCorrectionEffect then
+if not has.ColorCorrectionEffect and STYLE ~= "old-roblox" then
 	bad("No color grade. The light is Roblox's default.")
 end
 if Lighting.Ambient == Color3.fromRGB(70, 70, 70) and Lighting.OutdoorAmbient == Color3.fromRGB(70, 70, 70) then
@@ -165,13 +243,15 @@ if me then
 	end
 end
 local fonts: { [string]: boolean } = {}
-local fontKinds, texts, thin, plainButtons, buttons, tiny, leftover = 0, 0, 0, 0, 0, 0, 0
+local fontKinds, texts, thin, plainButtons, buttons, tiny, leftover, unsized = 0, 0, 0, 0, 0, 0, 0, 0
 local names: { string } = {}
-local scaled = false
-for _, thing in home:GetDescendants() do
-	if thing:IsA("UIScale") or thing:IsA("UIAspectRatioConstraint") then
-		scaled = true
+local unscaled: { string } = {}
+for _, screen in home:GetChildren() do
+	if screen:IsA("ScreenGui") and screen:FindFirstChildWhichIsA("GuiButton", true) and not screen:FindFirstChildWhichIsA("UIScale", true) and not screen:FindFirstChildWhichIsA("UIAspectRatioConstraint", true) then
+		table.insert(unscaled, screen.Name)
 	end
+end
+for _, thing in home:GetDescendants() do
 	if thing:IsA("TextLabel") or thing:IsA("TextButton") or thing:IsA("TextBox") then
 		if thing.Text ~= "" and thing.TextTransparency < 1 then
 			texts += 1
@@ -181,7 +261,7 @@ for _, thing in home:GetDescendants() do
 				fontKinds += 1
 			end
 			local basic = string.find(family, "SourceSans") or string.find(family, "Arial") or string.find(family, "LegacyArial")
-			if basic or (thing:FindFirstChildWhichIsA("UIStroke") == nil and thing.TextStrokeTransparency > 0.6) then
+			if basic or not noOutline and (thing:FindFirstChildWhichIsA("UIStroke") == nil and thing.TextStrokeTransparency > 0.6) then
 				thin += 1
 			end
 			if thing.Text == "Label" or thing.Text == "Button" or thing.Text == "TextLabel" then
@@ -192,7 +272,7 @@ for _, thing in home:GetDescendants() do
 	if thing:IsA("GuiButton") then
 		buttons += 1
 		local made = thing:FindFirstChildWhichIsA("UIGradient", true) or thing:FindFirstChildWhichIsA("ImageLabel", true) or (thing:IsA("ImageButton") and thing.Image ~= "")
-		if not made then
+		if not made and not flatMenus then
 			plainButtons += 1
 			if #names < 5 then
 				table.insert(names, thing:GetFullName())
@@ -201,6 +281,8 @@ for _, thing in home:GetDescendants() do
 		local size = thing.AbsoluteSize
 		if size.X > 0 and math.min(size.X, size.Y) < 44 then
 			tiny += 1
+		elseif size.X <= 0 then
+			unsized += 1
 		end
 	end
 end
@@ -223,8 +305,11 @@ end
 if leftover > 0 then
 	bad(`{leftover} texts still say Label or Button.`)
 end
-if buttons > 0 and not scaled then
-	bad("Nothing scales the menus, so they'll be wrong on a phone.")
+if #unscaled > 0 then
+	bad(`Nothing scales these menus, so they'll be wrong on a phone: {table.concat(unscaled, ", ")}`)
+end
+if unsized > 0 then
+	print(`LOOK menus: {unsized} buttons couldn't be measured. Run this on the client in a playtest, with each menu open.`)
 end
 
 for i, text in problems do

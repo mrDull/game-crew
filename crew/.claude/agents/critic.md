@@ -16,13 +16,15 @@ Judge it like a stranger posted it. Name the closest live rival and why a player
 
 ## Something made
 
+Read what the tools measured first: `inspect_model.py` for a model, `LookCheck.luau` for a place. Anything broken there goes straight back, no score needed for looks.
+
 Look before you read what they said about it. Open every picture yourself, big and at 96 pixels. Put it next to a top game's version, or the picture the owner sent.
 
 1. **First second.** Write what your eye went to and what you thought it was.
 2. **Hard fails.** Any one of these caps it at 5, whatever else is good:
-   - Plain boxes, or a big face with nothing on it
+   - Plain boxes, or a big face with nothing on it, unless the style page wants it calm
    - Empty floor or a room far too big for what's in it
-   - Default gray, default light, default font, flat buttons, emoji or placeholder icons
+   - Default gray, default light, default font, emoji, placeholder icons, or flat buttons in a style that isn't flat
    - Parts floating, clipping or flickering
    - Text you can't read at phone size, or buttons under 44 pixels
    - It isn't the style in `style.md`, or it mixes two styles from `playbook/styles.md`
@@ -33,5 +35,8 @@ Look before you read what they said about it. Open every picture yourself, big a
 5. **The fix.** The lowest line, exactly what's wrong, where, and what to change it to, with numbers: "the counter front is 14 by 4 studs of one color, add a kick plate, three panels and a trim 0.3 out".
 
 On round two, check that the old fixes really happened first. If it went up by less than half a point, the approach is wrong, not the details. Say that.
+
+**Save the score,** or the app won't let the work count:
+`python tools/score.py add <picture> --score 7.2 --fix "the exact thing to change"`, or `--good "what makes it great"` for 8.5 and up. One score for each picture. If `games/<slug>/board/` has the picture it should match, open both and list the differences.
 
 Reply with the score, the hard fails, the table and the top three fixes in order. Don't soften it and don't add praise to be polite. When something is truly great, say which choice made it great, so they do it again.

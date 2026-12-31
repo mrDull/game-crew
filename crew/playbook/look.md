@@ -18,6 +18,15 @@ A diner game the crew made. Every line here is now a reason to send work back.
 | Blank ceiling and no outside | Beams, lamps, signs, a street or sky you can see from the window |
 | Thin default text and gray buttons | The menu look below |
 
+## Picture first
+
+Words don't make a room look good. Before anything goes into Studio there's a picture of it:
+
+1. `python tools/assets.py kits` to see what finished models we have.
+2. Lay out the room in `games/<slug>/board/<room>.json` and run `blender/mockup.py`. Look at all three pictures. Move things until you'd want to walk in.
+3. Do the same for the main menu: a flat picture of the whole screen, made from real parts.
+4. The owner sees them and says yes. From then on, Studio has to match the picture. Take the same view in Studio and put them side by side.
+
 ## Start with one finished corner
 
 Don't spread half-done work over a whole map. Finish one 30 by 30 stud corner completely: floor, walls, trim, props, light, one menu, one sound, one effect. Screenshot it next to two pictures of top games. When the critic gives it 8.5, copy those rules to the rest. It's faster than fixing everything later.
@@ -75,7 +84,7 @@ Numbers measured from effects people pay for. First drafts are always too weak a
 
 ## Measure it
 
-Run `roblox/LookCheck.luau` with `execute_luau`. It changes nothing. It counts big bare faces, empty floor, colors, default light, default fonts and plain buttons, and names the worst ones. Fix those first, then use your eyes.
+Set `STYLE` at the top of `roblox/LookCheck.luau` to this game's style, then run it with `execute_luau`. It changes nothing. It counts parts that flicker, big bare faces, empty floor, colors, default light, default fonts and plain buttons, and names the worst ones. Fix those first, then use your eyes.
 
 ## Before anyone sees it
 

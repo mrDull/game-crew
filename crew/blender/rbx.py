@@ -78,6 +78,106 @@ class Palette:
                 (row + pad + v * (1 - 2 * pad)) / self.grid)
 
 
+# measuring -------------------------------------------------------------------
+
+def pieces(bm):
+    """The separate closed shapes in a mesh, as lists of faces."""
+    seen, out = set(), []
+    for start in bm.faces:
+        if start in seen:
+            continue
+        seen.add(start)
+        group, todo = [], [start]
+        while todo:
+            face = todo.pop()
+            group.append(face)
+            for edge in face.edges:
+                for other in edge.link_faces:
+                    if other not in seen:
+                        seen.add(other)
+                        todo.append(other)
+        out.append(group)
+    return out
+
+
+def clashes(bm, gap=0.004):
+    """Places where two faces lie in the same spot and look the same way. Those flicker in Roblox (z-fighting).
+
+    Returns [(piece, other piece, where, which way it faces)]. The first one is the smaller of the two.
+    """
+    bm.faces.ensure_lookup_table()
+    bm.faces.index_update()
+    bm.normal_update()
+    tree = BVHTree.FromBMesh(bm)
+    owner, size = {}, []
+    for i, group in enumerate(pieces(bm)):
+        size.append(sum(f.calc_area() for f in group))
+        for face in group:
+            owner[face.index] = i
+    found = {}
+    for face in bm.faces:
+        if face.calc_area() < 0.004:
+            continue
+        middle = face.calc_center_median()
+        spots = [middle] + [middle.lerp(v.co, 0.75) for v in face.verts] + [middle.lerp((e.verts[0].co + e.verts[1].co) / 2, 0.8) for e in face.edges]
+        for spot in spots:
+            for where, normal, index, _ in tree.find_nearest_range(spot, gap):
+                a, b = owner[face.index], owner[index]
+                if a == b or normal.dot(face.normal) < 0.999 or abs((where - spot).dot(face.normal)) > gap or (where - spot).length > gap:
+                    continue
+                # Only what can be seen counts: nothing right in front of it.
+                if tree.ray_cast(spot + face.normal * gap * 2, face.normal, 0.03)[0] is not None:
+                    continue
+                pair = (a, b) if size[a] <= size[b] else (b, a)
+                found.setdefault(pair, (*pair, spot.copy(), face.normal.copy()))
+    return list(found.values())
+
+
+def loose(bm, gap=0.03):
+    """Pieces that touch nothing else: [(piece, where, how far away the nearest one is)]."""
+    groups = pieces(bm)
+    if len(groups) < 2:
+        return []
+    trees = []
+    for group in groups:
+        verts, index = [], {}
+        for face in group:
+            for v in face.verts:
+                if v not in index:
+                    index[v] = len(verts)
+                    verts.append(v.co.copy())
+        trees.append((verts, BVHTree.FromPolygons(verts, [[index[v] for v in f.verts] for f in group])))
+    joined = list(range(len(groups)))
+
+    def root(i):
+        while joined[i] != i:
+            i = joined[i]
+        return i
+    boxes = [([min(v[k] for v in vs) - gap for k in range(3)], [max(v[k] for v in vs) + gap for k in range(3)]) for vs, _ in trees]
+    inside = lambda i, j: all(boxes[i][0][k] <= boxes[j][1][k] and boxes[j][0][k] <= boxes[i][1][k] for k in range(3))
+    for i in range(len(trees)):
+        for j in range(i + 1, len(trees)):
+            if root(i) == root(j) or not inside(i, j):
+                continue
+            (va, ta), (vb, tb) = trees[i], trees[j]
+            touch = bool(ta.overlap(tb)) or any(tb.find_nearest(v, gap)[0] is not None for v in va) or any(ta.find_nearest(v, gap)[0] is not None for v in vb)
+            if not touch:  # one can sit fully inside the other
+                hit = tb.ray_cast(va[0], Vector((0.31, 0.27, 0.91)))
+                touch = hit[0] is not None and hit[1].dot(Vector((0.31, 0.27, 0.91))) > 0
+            if touch:
+                joined[root(i)] = root(j)
+    clumps = {}
+    for i in range(len(groups)):
+        clumps.setdefault(root(i), []).append(i)
+    main = max(clumps.values(), key=lambda c: sum(f.calc_area() for i in c for f in groups[i]))
+    out, floor = [], min(v.z for verts, _ in trees for v in verts)
+    for clump in clumps.values():
+        if clump is not main and min(v.z for i in clump for v in trees[i][0]) > floor + 0.15:  # stones on the ground are fine
+            spot = sum((v for v in trees[clump[0]][0]), Vector()) / len(trees[clump[0]][0])
+            out.append((clump[0], spot, min((near[3] for near in (trees[i][1].find_nearest(spot) for i in main) if near[0] is not None), default=0.0)))
+    return out
+
+
 class Model:
     """Add shapes, then call finish(). Every shape is a closed solid."""
 
@@ -237,6 +337,8 @@ class Model:
 
     def pebbles(self, count, ring, at=(0, 0, 0), color=None, size=0.3):
         """Little stones or tufts around a base, in uneven groups instead of an even ring."""
+        ground = min([at[2], *(v.co.z for v in self.bm.verts)])  # on the ground the model stands on, never above it
+        at = (at[0], at[1], ground)
         for _ in range(count):
             a, big = self.dice.choice((0.4, 2.3, 4.4)) + self.dice.uniform(-0.6, 0.6), size * self.dice.uniform(0.55, 1.15)
             self.ball(big, (at[0] + math.cos(a) * ring * self.dice.uniform(0.95, 1.12), at[1] + math.sin(a) * ring * self.dice.uniform(0.95, 1.12), at[2] + big * 0.35), color,
@@ -313,8 +415,34 @@ class Model:
         self.bm.loops.layers.float.remove(self.shade)
         self.bm.faces.layers.int.remove(self.which)
 
-    def finish(self, budget=1500, sharp=40, keep_origin=False, contact=0.95):
-        """Make the object. Origin goes to the bottom center unless keep_origin is set. contact is how dark the corners get."""
+    def _settle(self, floating):
+        """Moves flickering faces apart and stops on pieces that hang in the air."""
+        moved = 0
+        for _ in range(6):
+            bad = clashes(self.bm)
+            if not bad:
+                break
+            groups, done = pieces(self.bm), set()
+            for small, _, _, way in bad:
+                if small not in done:  # a hair above the bigger one, so it's clearly on top
+                    done.add(small)
+                    for v in {v for f in groups[small] for v in f.verts}:
+                        v.co += way * 0.02
+                    moved += 1
+        else:
+            spots = "; ".join(f"({w.x:.2f}, {w.y:.2f}, {w.z:.2f})" for _, _, w, _ in clashes(self.bm)[:6])
+            raise ValueError(f"{self.name} has faces in the same spot that will flicker, near {spots}. Move one of the shapes at least 0.03 in or out.")
+        if moved:
+            print(f"FIXED {self.name}: moved {moved} shapes 0.02 apart so they don't flicker")
+        air = [] if floating or self.name.endswith("_Glow") else loose(self.bm)  # glowing parts go with another model
+        if air:
+            spots = "; ".join(f"({w.x:.2f}, {w.y:.2f}, {w.z:.2f}), {far:.2f} away" for _, w, far in air[:6])
+            raise ValueError(f"{self.name} has {len(air)} pieces that touch nothing: {spots}. Push them into what they belong to. If they're meant to float, use finish(floating=True).")
+
+    def finish(self, budget=1500, sharp=40, keep_origin=False, contact=0.95, floating=False):
+        """Make the object. Origin goes to the bottom center unless keep_origin is set. contact is how dark the corners get.
+
+        Stops on holes, flickering faces and pieces in the air. floating=True is for things that are meant to hover."""
         if not keep_origin:
             vs = [v.co for v in self.bm.verts]
             mid = [(min(c[i] for c in vs) + max(c[i] for c in vs)) / 2 for i in range(2)]
@@ -322,6 +450,7 @@ class Model:
         holes = sum(1 for e in self.bm.edges if len(e.link_faces) != 2)
         if holes:
             raise ValueError(f"{self.name} has {holes} open edges. Roblox needs closed meshes.")
+        self._settle(floating)
         self._touch(contact)
         for f in self.bm.faces:
             f.smooth = not f.tag

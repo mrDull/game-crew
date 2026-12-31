@@ -45,7 +45,7 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 
 ## The order that makes games look good
 
-1. Pictures first. Two top games in the genre, or what the owner sent. The builder and ui-artist write down exact sizes and colors from them.
+1. Pictures first. Two top games in the genre, or what the owner sent, saved in `games/<slug>/board/`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, and ui-artist a picture of the main screen. The owner says yes to the pictures before anything is built.
 2. Core action playable in gray blocks. Is it fun? If not, stop here and fix that.
 3. **One finished corner:** 30 by 30 studs with final floor, walls, trim, props, light, one menu, one effect and one sound. Critic scores it next to those pictures.
 4. Show the owner that corner. After a yes, everyone copies its rules to the rest.
@@ -61,6 +61,8 @@ Ten things at 90% beat a hundred at 40%. When time is short, make the game small
 - Before a job, run `python tools/brain.py recall "topic"` and pass on what fits.
 - A report without a picture, a number or a file isn't finished. Ask for it.
 - Send work that doesn't depend on each other out at the same time.
+- Ask "do we already have this?" before every model job. `python tools/assets.py find` takes a second. The modeler makes only what's missing, and spends the time on what makes this game special.
+- Order of a model: found or made, `inspect_model.py` says nothing's broken, critic scores the `_judge.png`, and only then it goes into the game.
 - The critic scores everything players will see before the owner does. Send it back with the lowest line, not a pep talk.
 - Show the owner the real score, even when it's bad.
 - For a game like something on the charts, read `playbook/genres.md` and run the steps in `.claude/commands/hit.md` first.

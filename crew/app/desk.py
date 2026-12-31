@@ -14,7 +14,7 @@ SCORES = ("fun", "back", "money", "build")
 PITCH = {"name": 60, "hook": 160, "genre": 40, "play": 320, "minute": 320, "goal": 240, "different": 280, "earns": 280, "clip": 220,
          "icon": 220, "proof": 280, "building": 280, "risk": 220}
 STYLES = ("Chunky studs", "Cute and rounded", "Realistic", "Low poly", "Painted fantasy", "Anime", "Voxel", "Cozy pastel", "Old Roblox")
-DEFAULTS = {"engine": "claude", "relay": True, "crew": {}, "gpt": "", "name": "", "model": "", "effort": "", "trust": "normal", "updates": True, "second": True, "sounds": False, "theme": "sea", "text": "normal", "motion": "full", "game": ""}
+DEFAULTS = {"engine": "claude", "relay": True, "crew": {}, "gpt": "", "name": "", "model": "", "effort": "", "trust": "normal", "updates": True, "second": True, "gate": True, "sounds": False, "theme": "sea", "text": "normal", "motion": "full", "game": ""}
 CHOICES = {"trust": ("ask", "normal", "auto", "danger"), "engine": ("claude", "chatgpt", "gemini"), "model": ("", "opus", "sonnet", "haiku"), "effort": ("", "low", "medium", "high", "xhigh", "max"),
            "theme": ("sea", "night", "day"), "text": ("small", "normal", "big"), "motion": ("full", "calm")}
 FREE = load(ROOT / "app" / "free.json", [])
@@ -177,6 +177,41 @@ def sort_of(path):
     return "model", "modeler"
 
 
+PASS = 8.5
+UNJUDGED = re.compile(r"/(before|board|reference|refs?|old|anchors?)/|(_top|_player|reference|before)\.\w+$|/style\.png$", re.I)
+
+
+def scores():
+    """The critic's newest score for each file, if the file hasn't changed since: {path: {score, fix, good, tries}}."""
+    out, files = {}, made()
+    for path, rows in load(DATA / "scores.json", {}).items():
+        if path in files and rows:
+            now = files[path] <= rows[-1]["at"] + .001
+            out[path] = {**rows[-1], "tries": len(rows), "now": now}
+    return out
+
+
+def unjudged(had):
+    """Pictures of new work that haven't passed the critic: (never looked at, sent back and not fixed yet)."""
+    seen, groups = scores(), {}
+    for path, at in made().items():
+        if had.get(path) == at or path.endswith((".md", ".mp4")) or UNJUDGED.search("/" + path):
+            continue
+        if sort_of(path)[0] in ("model", "surface", "effect", "thumbnail", "menu", "map"):
+            groups.setdefault(re.sub(r"(_(judge|check|sheet|preview))?\.\w+$", "", path), []).append(path)
+    new, back = [], []
+    for paths in groups.values():  # one model can have a few pictures. One score covers it
+        rows = [(p, seen[p]) for p in paths if p in seen]
+        fresh = [r for r in rows if r[1]["now"]]
+        if any(r["score"] >= PASS for _, r in fresh) or max((r["tries"] for _, r in rows), default=0) >= 3:
+            continue  # passed, or three honest tries and now it's up to the owner
+        if fresh:
+            back.append(fresh[-1])
+        else:
+            new.append(next((p for p in paths if "_judge" in p), paths[0]))
+    return new, back
+
+
 @alone
 def review():
     """Everything the crew finished, newest first, with your verdict. A changed file needs a new look."""
@@ -185,12 +220,14 @@ def review():
     if verdicts is None:  # what shipped with the app doesn't need reviewing
         verdicts = {f: {"status": "approved", "at": at, "note": "", "old": []} for f, at in files.items()}
         save(DATA / "review.json", verdicts)
+    marks = scores()
     for f, at in files.items():
         if f.endswith(".md"):
             continue
-        v = verdicts.get(f, {})
+        v, mark = verdicts.get(f, {}), marks.get(f)
         kind, who = sort_of(f)
         out.append({"path": f, "kind": kind, "who": who, "changed": at, "note": v.get("note", ""), "old": v.get("old", []),
+                    "score": mark["score"] if mark and mark["now"] else None, "why": (mark["fix"] or mark["good"]) if mark and mark["now"] else "",
                     "status": v["status"] if v and at <= v["at"] + .001 else "new"})
     return sorted(out, key=lambda r: -r["changed"])
 

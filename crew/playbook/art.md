@@ -1,4 +1,6 @@
-# What makes a pack look worth paying for
+# What makes a model look worth paying for
+
+This is the **chunky cartoon** bar, for cartoon, studs and cozy games. Low poly has no bevels, realistic isn't chunky, anime stays calm. For those, the page in `playbook/styles/` wins, and only the parts here about shape, overlap and matching still count.
 
 From looking at the packs on ClearlyDev and itch.io on December 31, 2026, cheap ones next to the ones people pay for. Match the **quality**, with your own designs. Never remake someone's model, copy a pack, or use a name or character that isn't ours.
 
