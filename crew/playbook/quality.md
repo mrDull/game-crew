@@ -1,6 +1,6 @@
 # Quality bar
 
-`playbook/look.md` is the bar for how a game looks, with the numbers. The list of hard fails in it beats everything here.
+`playbook/look.md` is the bar for how a game looks, with the numbers. `playbook/styles.md` covers every style and theme. The list of hard fails in it beats everything here.
 
 ## Art
 

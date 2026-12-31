@@ -13,7 +13,7 @@ from store import DATA, PICTURES, ROOT, UserError, load, made, save
 SCORES = ("fun", "back", "money", "build")
 PITCH = {"name": 60, "hook": 160, "genre": 40, "play": 320, "minute": 320, "goal": 240, "different": 280, "earns": 280, "clip": 220,
          "icon": 220, "proof": 280, "building": 280, "risk": 220}
-STYLES = ("Chunky studs", "Cute and rounded", "Realistic")
+STYLES = ("Chunky studs", "Cute and rounded", "Realistic", "Low poly", "Painted fantasy", "Anime", "Voxel", "Cozy pastel", "Old Roblox")
 DEFAULTS = {"engine": "claude", "relay": True, "crew": {}, "gpt": "", "name": "", "model": "", "effort": "", "trust": "normal", "updates": True, "second": True, "sounds": False, "theme": "sea", "text": "normal", "motion": "full", "game": ""}
 CHOICES = {"trust": ("ask", "normal", "auto", "danger"), "engine": ("claude", "chatgpt", "gemini"), "model": ("", "opus", "sonnet", "haiku"), "effort": ("", "low", "medium", "high", "xhigh", "max"),
            "theme": ("sea", "night", "day"), "text": ("small", "normal", "big"), "motion": ("full", "calm")}

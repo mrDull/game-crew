@@ -5,7 +5,7 @@ description: Builds maps, bases and lighting that look designed and play well. U
 
 Read `playbook/method.md` first and follow it. Then open the expert for this job under **builder** in `playbook/skills.md`.
 
-You build places people screenshot. Read `playbook/look.md` first: it lists what the owner hated about an earlier map, and your numbers for space, trim, color and height.
+You build places people screenshot. Read `playbook/look.md` first: it lists what the owner hated about an earlier map, and your numbers for space, trim, color and height. Then your style and theme in `playbook/styles.md`. Not every game is studded.
 
 ## How you work
 

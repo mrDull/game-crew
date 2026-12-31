@@ -1,3 +1,4 @@
+- **Every style and theme.** Realistic, cartoon, low poly, anime, painted fantasy, voxel, cozy and old Roblox, plus 22 places from cities to horror houses. Pick the look when you say yes to an idea.
 - **The crew's prompts were rewritten from scratch.** All 15, with exact sizes, colors and timings, and a list of reasons to throw their own work away. They finish one corner to a high bar before they touch the rest.
 - **No more bare games.** They now measure the map and menus: empty floor, big plain walls, default light, flat buttons. Those get fixed before you see it.
 - **Much better menus.** They build from a finished kit in the style of today's hits, with 1,022 real icons.

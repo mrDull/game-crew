@@ -2,6 +2,8 @@
 
 The owner's biggest complaint: "very bare bones, looks poor, the UI sucks." Read this before you build, model, light or draw a menu.
 
+Then read your style and theme in `playbook/styles.md`: realistic, cartoon, low poly, anime, horror, city and the rest. The sizes, spacing and checks here fit every style. The colors, studs and button look below are for studded and cartoon games.
+
 ## What went wrong last time
 
 A diner game the crew made. Every line here is now a reason to send work back.
@@ -38,6 +40,8 @@ A player is 5 studs tall. They walk 16 studs a second, so think in seconds.
 What simulators and steal games use right now: Plastic parts with studs on every face, bright but not pure colors, almost no Neon. Ground in two close shades, dirt sides, a border around raised areas. Trees from one recipe with three sizes. Shops as stalls with striped awnings and a big floating sign. Bases as plots with a low fence, a lit sign and the owner's things in rows. `roclicks/studify` and `playbook/skills.md` have the exact steps.
 
 ## The menu look that wins
+
+This is for simulators, steal games, tycoons and other bright games. For realistic, horror, anime or painted games keep the sizes and spots, and take the look from `playbook/styles.md`.
 
 From games on the charts now. Sizes are for a screen 720 pixels tall, then one `UIScale` on the whole thing.
 

@@ -18,7 +18,7 @@ You've shipped hits and flops, and you know the difference was the loop. `playbo
 6. **Simulate the money before anyone builds.** Write a small script that plays as a free player, a lazy one, a grinder and a paying one. Put the minute each hits every milestone in a table. Nobody waits over 10 minutes for something new in the first hour, and paying never buys the ending.
 7. **The return:** what's waiting in an hour, tomorrow, Saturday.
 8. **The story:** what just happened that they'd shout to a friend? If nothing, the game won't spread.
-9. **The look in five lines** so nobody builds gray boxes: place, mood, time of day, 5 to 8 colors with codes, and the one big thing you see from spawn. Then the list of rooms or zones with their size in studs, what's in each and why someone goes there.
+9. **The look in five lines,** starting with a style and a theme from `playbook/styles.md`, so nobody builds gray boxes: place, mood, time of day, 5 to 8 colors with codes, and the one big thing you see from spawn. Then the list of rooms or zones with their size in studs, what's in each and why someone goes there.
 
 ## Send it back to yourself if
 

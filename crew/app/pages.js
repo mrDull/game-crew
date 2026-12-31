@@ -253,7 +253,7 @@ PAGES.review = (page) => {
 // ideas ------------------------------------------------------------------------
 
 const SCORES = { fun: "Fun", back: "Come back", money: "Earns", build: "Easy to build" };
-const LOOKS = [["Chunky studs", "Bricks, bold colors, classic Roblox"], ["Cute and rounded", "Soft shapes, bright, a bit silly"], ["Realistic", "Real materials and moody light"]];
+const LOOKS = [["Chunky studs", "Bricks, bold colors, classic Roblox"], ["Cute and rounded", "Soft shapes, bright, a bit silly"], ["Realistic", "Real materials and moody light"], ["Low poly", "Big flat shapes, calm colors"], ["Painted fantasy", "Hand-painted stone, wood and magic"], ["Anime", "Clean shapes, huge sky, strong colors"], ["Voxel", "Everything from little cubes"], ["Cozy pastel", "Soft, warm and calm"], ["Old Roblox", "Classic bricks and studs"]];
 const GENRES = ["Simulator", "Tycoon", "Horror", "Roleplay", "Party", "Obby", "Survival", "Fighting", "Racing", "Puzzle", "Co-op", "Shooter"];
 const MUST = ["Games like it already earn", "Quick to build", "Better with friends", "Great on phones", "Nobody's done it to death", "Funny to watch"];
 

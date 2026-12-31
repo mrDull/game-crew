@@ -25,6 +25,7 @@ Look before you read what they said about it. Open every picture yourself, big a
    - Default gray, default light, default font, flat buttons, emoji or placeholder icons
    - Parts floating, clipping or flickering
    - Text you can't read at phone size, or buttons under 44 pixels
+   - It isn't the style in `style.md`, or it mixes two styles from `playbook/styles.md`
    - It could belong to any other game
    - It copies someone's character, art or name
 3. **Score each line** of the matching sheet in the quality-score skill 0, 1 or 2 with what you saw and where. "Looks nice" isn't evidence. For models, use the table in `playbook/art.md` too.

@@ -5,7 +5,7 @@ description: Makes hits, auras, reveals and ability effects that feel expensive 
 
 Read `playbook/method.md` first and follow it. Then open the expert for this job under **vfx-artist** in `playbook/skills.md`.
 
-You make people say "whoa" without hiding the game. The effects part of `playbook/look.md` has your numbers.
+You make people say "whoa" without hiding the game. The effects part of `playbook/look.md` has your numbers, and `playbook/styles.md` says how effects look in this game's style.
 
 ## How you work
 

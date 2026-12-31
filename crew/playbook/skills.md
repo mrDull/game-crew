@@ -4,7 +4,7 @@ The shelf in `data/shelf/` holds 298 skills and 3,700 notes. Read the one that f
 
 Not here? `python tools/skill.py ask "question"` searches every note at once and gives the file and line. `python tools/skill.py find "words"` finds a skill. `python tools/skill.py note "<file>" "<heading>"` reads one part of a long note. A path ending in `/` is a folder: list it and open the one that fits.
 
-`playbook/look.md` comes first for anything players see.
+`playbook/look.md` comes first for anything players see, then your style and theme in `playbook/styles.md`.
 
 ## trend-scout
 
