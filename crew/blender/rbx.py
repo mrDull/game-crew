@@ -6,14 +6,17 @@ from the same palette always match and stay cheap in Roblox.
 """
 import math
 import os
+import random
 
 import bmesh
 import bpy
 import numpy as np
 from mathutils import Euler, Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 ROBLOX_CAP = 20000
 CELL = 64
+MIDDLE = 0.6  # where on a color's strip the plain color sits
 
 
 def reset():
@@ -28,7 +31,7 @@ def _rgb(hexcode):
 class Palette:
     """Named hex colors. Each one becomes a dark-to-light strip in a shared texture."""
 
-    def __init__(self, name, colors, depth=0.30):
+    def __init__(self, name, colors, depth=0.42):
         self.name, self.colors = name, dict(colors)
         self.grid = max(2, 2 ** math.ceil(math.log2(math.ceil(math.sqrt(len(colors))))))
         size = self.grid * CELL
@@ -39,9 +42,10 @@ class Palette:
             row, col = divmod(i, self.grid)
             base = _rgb(code)
             # Shadows lean cool and highlights lean warm, which reads less flat than plain darkening.
-            low = np.clip(base * (1 - depth) + np.array([-0.02, 0.0, 0.04]) * depth, 0, 1)
-            high = np.clip(base + (1 - base) * depth * 0.35 + np.array([0.03, 0.01, -0.02]) * depth, 0, 1)
-            strip = low * (1 - ramp) + high * ramp
+            # Bottom of the strip: where parts touch. Middle: the color itself. Top: edges catching light.
+            low = np.clip(base * (1 - depth * 1.35) + np.array([-0.02, 0.0, 0.07]) * depth, 0, 1)
+            high = np.clip(base + (1 - base) * depth * 0.95 + np.array([0.05, 0.02, -0.03]) * depth, 0, 1)
+            strip = np.where(ramp < MIDDLE, low + (base - low) * (ramp / MIDDLE) ** 0.85, base + (high - base) * ((ramp - MIDDLE) / (1 - MIDDLE)))
             y, x = row * CELL, col * CELL
             px[y:y + CELL, x:x + CELL, :3] = strip[:, None, :]
             self.cells[key] = (col, row)
@@ -77,37 +81,41 @@ class Palette:
 class Model:
     """Add shapes, then call finish(). Every shape is a closed solid."""
 
-    def __init__(self, name, palette):
-        self.name, self.palette = name, palette
+    def __init__(self, name, palette, seed=1, wonk=1.0):
+        """wonk is how handmade it looks: 0 is machine perfect, 1 is a little crooked, 2 is very."""
+        self.name, self.palette, self.wonk = name, palette, wonk
+        self.keys, self.dice = list(palette.colors), random.Random(seed)
         self.bm = bmesh.new()
         self.layer = self.bm.loops.layers.uv.new("UVMap")
+        self.shade = self.bm.loops.layers.float.new("shade")
+        self.which = self.bm.faces.layers.int.new("which")
 
     # shapes -----------------------------------------------------------------
 
-    def box(self, size, at=(0, 0, 0), color=None, rot=(0, 0, 0), bevel=0.06, taper=1.0, segments=1):
+    def box(self, size, at=(0, 0, 0), color=None, rot=(0, 0, 0), bevel=0.06, taper=1.0, segments=1, tone=0.0):
         """Block centered on `at`. taper scales the top face: 0.8 narrows it, 1.2 flares it."""
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1)
         for v in bm.verts:
             k = taper if v.co.z > 0 else 1
             v.co = Vector((v.co.x * size[0] * k, v.co.y * size[1] * k, v.co.z * size[2]))
-        return self._add(bm, at, rot, color, min(bevel, min(size) * 0.45), segments)
+        return self._add(bm, at, rot, color, min(bevel, min(size) * 0.45), segments, tone=tone)
 
-    def cylinder(self, radius, height, at=(0, 0, 0), color=None, rot=(0, 0, 0), sides=16, top=None, bevel=0.05):
+    def cylinder(self, radius, height, at=(0, 0, 0), color=None, rot=(0, 0, 0), sides=16, top=None, bevel=0.05, tone=0.0):
         """Cylinder or cone centered on `at`. top is the top radius."""
         bm = bmesh.new()
         top = radius if top is None else top
         bmesh.ops.create_cone(bm, cap_ends=True, segments=sides, radius1=radius, radius2=max(top, 0.001), depth=height)
-        return self._add(bm, at, rot, color, min(bevel, height * 0.4, max(min(radius, top), 0) * 0.4), 1, 60)
+        return self._add(bm, at, rot, color, min(bevel, height * 0.4, max(min(radius, top), 0) * 0.4), 1, 60, tone=tone)
 
-    def ball(self, radius, at=(0, 0, 0), color=None, scale=(1, 1, 1), rot=(0, 0, 0), detail=2):
+    def ball(self, radius, at=(0, 0, 0), color=None, scale=(1, 1, 1), rot=(0, 0, 0), detail=2, tone=0.0):
         bm = bmesh.new()
         bmesh.ops.create_icosphere(bm, subdivisions=detail, radius=radius)
         for v in bm.verts:
             v.co = Vector((v.co.x * scale[0], v.co.y * scale[1], v.co.z * scale[2]))
-        return self._add(bm, at, rot, color, 0)
+        return self._add(bm, at, rot, color, 0, tone=tone)
 
-    def prism(self, points, depth, at=(0, 0, 0), color=None, rot=(0, 0, 0), bevel=0.05):
+    def prism(self, points, depth, at=(0, 0, 0), color=None, rot=(0, 0, 0), bevel=0.05, tone=0.0):
         """Extrude a flat outline. points are (x, z) pairs seen from the front, depth runs along Y."""
         bm = bmesh.new()
         front = [bm.verts.new((x, -depth / 2, z)) for x, z in points]
@@ -118,9 +126,9 @@ class Model:
         for i in range(n):
             j = (i + 1) % n
             bm.faces.new((front[j], front[i], back[i], back[j]))
-        return self._add(bm, at, rot, color, min(bevel, depth * 0.4), 1, 35)
+        return self._add(bm, at, rot, color, min(bevel, depth * 0.4), 1, 35, tone=tone)
 
-    def lathe(self, profile, at=(0, 0, 0), color=None, rot=(0, 0, 0), sides=20):
+    def lathe(self, profile, at=(0, 0, 0), color=None, rot=(0, 0, 0), sides=20, tone=0.0, flat=False):
         """Spin (radius, z) pairs, bottom to top. Good for bottles, domes, bowls and lamps."""
         bm = bmesh.new()
         rings = []
@@ -143,7 +151,7 @@ class Model:
             bm.faces.new(rings[0][::-1])
         if len(rings[-1]) > 1:
             bm.faces.new(rings[-1])
-        return self._add(bm, at, rot, color, 0)
+        return self._add(bm, at, rot, color, 0, tone=tone, flat=flat)
 
     def tube(self, path, radius, color=None, sides=8):
         """Round pipe along a list of points. Good for handles, cables, rails and frames."""
@@ -167,18 +175,93 @@ class Model:
         bm.faces.new(rings[-1])
         return self._add(bm, (0, 0, 0), (0, 0, 0), color, 0)
 
+    # built things: what makes a model look made instead of stretched -----------------
+
+    def _off(self, much):
+        return self.dice.uniform(-much, much) * self.wonk
+
+    def planks(self, width, height, at=(0, 0, 0), color=None, count=5, thick=0.22, rot=(0, 0, 0), upright=True):
+        """A wall, door, lid or floor of separate boards. It faces -Y before `rot`."""
+        turn, step = Euler([math.radians(a) for a in rot]).to_matrix(), (width if upright else height) / count
+        for i in range(count):
+            slide = (i + 0.5) * step - (width if upright else height) / 2
+            long = (height if upright else width) * (1 + self._off(0.025))
+            size = (step * 0.94, thick * (1 + self._off(0.22)), long) if upright else (long, thick * (1 + self._off(0.22)), step * 0.94)
+            spot = Vector(at) + turn @ Vector((slide, self._off(thick * 0.12), 0) if upright else (0, self._off(thick * 0.12), slide))
+            self.box(size, spot, color, (rot[0], rot[1] + self._off(0.8), rot[2]), bevel=min(0.07, step * 0.16, thick * 0.35), tone=self._off(0.16))
+        return self
+
+    def shingles(self, width, length, at=(0, 0, 0), color=None, rows=5, across=6, slope=35, turn=0, thick=0.2):
+        """One roof slope of overlapping tiles. `at` is the middle of the lower edge, and it climbs toward +Y before `turn`."""
+        spin, up = Matrix.Rotation(math.radians(turn), 3, "Z"), math.radians(slope)
+        tall, wide = length / rows, width / across
+        for row in range(rows):
+            shift = wide / 2 if row % 2 else 0
+            for col in range(across + (1 if row % 2 else 0)):
+                x = (col + 0.5) * wide - width / 2 - shift
+                left, right = max(x - wide * 0.48, -width / 2), min(x + wide * 0.48, width / 2)
+                if right - left < wide * 0.2:
+                    continue
+                along = (row + 0.5) * tall
+                spot = Vector(((left + right) / 2, along * math.cos(up), along * math.sin(up))) + Vector((0, -math.sin(up), math.cos(up))) * (thick * 0.5 + self._off(thick * 0.12))
+                self.box((right - left, tall * 1.32, thick), Vector(at) + spin @ spot, color, (slope - 5 + self._off(1.5), self._off(1.5), turn + self._off(2)), bevel=min(0.07, thick * 0.35), tone=self._off(0.2))
+        return self
+
+    def stones(self, width, height, at=(0, 0, 0), color=None, rows=3, thick=0.35, rot=(0, 0, 0), curve=0.0):
+        """A wall of rounded blocks with offset joints. `curve` is a radius that wraps it into a round tower."""
+        turn = Euler([math.radians(a) for a in rot]).to_matrix()
+        tall = height / rows
+        for row in range(rows):
+            left, end = -width / 2, width / 2
+            first = True
+            while left < end - 0.02:
+                wide = tall * self.dice.uniform(1.15, 1.9) * (0.6 if first and row % 2 else 1)
+                wide = end - left if end - left - wide < tall * 0.7 else wide
+                x, z, first = left + wide / 2, (row + 0.5) * tall - height / 2, False
+                angle = x / curve if curve else 0
+                spot = Vector((math.sin(angle) * curve, -math.cos(angle) * curve, z)) if curve else Vector((x, self._off(thick * 0.12), z))
+                self.box((wide * 0.95, thick * (1 + self._off(0.15)), tall * 0.94), Vector(at) + turn @ spot, color,
+                         (rot[0] + self._off(1.2), rot[1] + self._off(1.2), rot[2] + math.degrees(angle)), bevel=min(tall * 0.2, thick * 0.35), segments=1, tone=self._off(0.2))
+                left += wide
+        return self
+
+    def rivets(self, points, radius=0.09, color=None, facing=(90, 0, 0)):
+        for at in points:
+            self.cylinder(radius, radius * 0.9, at, color, facing, sides=8, top=radius * 0.6, bevel=0, tone=0.12)
+        return self
+
+    def crystal(self, height, radius, at=(0, 0, 0), color=None, lean=(0, 0), sides=6):
+        """A gem shard standing on `at`, with a chipped tip."""
+        points = [(radius * 0.62, 0), (radius, height * 0.22), (radius * 0.86, height * 0.7), (0, height)]
+        return self.lathe(points, at, color, (lean[0], lean[1], self.dice.uniform(0, 360)), sides, flat=True)
+
+    def pebbles(self, count, ring, at=(0, 0, 0), color=None, size=0.3):
+        """Little stones or tufts around a base, in uneven groups instead of an even ring."""
+        for _ in range(count):
+            a, big = self.dice.choice((0.4, 2.3, 4.4)) + self.dice.uniform(-0.6, 0.6), size * self.dice.uniform(0.55, 1.15)
+            self.ball(big, (at[0] + math.cos(a) * ring * self.dice.uniform(0.95, 1.12), at[1] + math.sin(a) * ring * self.dice.uniform(0.95, 1.12), at[2] + big * 0.35), color,
+                      (1, self.dice.uniform(0.75, 1), 0.72), (0, 0, self.dice.uniform(0, 360)), detail=1, tone=self._off(0.18))
+        return self
+
     # -------------------------------------------------------------------------
 
-    def _add(self, bm, at, rot, color, bevel, segments=1, angle=30):
-        color = color or next(iter(self.palette.colors))
+    def _add(self, bm, at, rot, color, bevel, segments=1, angle=30, tone=0.0, flat=False):
+        color = color or self.keys[0]
+        self.palette.uv(color, 0, 0)  # stops here if that color isn't in the palette
+        rim = set()
         if bevel > 0.001:
             bm.normal_update()
             edges = [e for e in bm.edges if len(e.link_faces) == 2
                      and e.calc_face_angle(0) > math.radians(angle)]
-            bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=segments, profile=0.7,
-                            affect="EDGES", clamp_overlap=True)
+            done = bmesh.ops.bevel(bm, geom=edges, offset=bevel, segments=segments, profile=0.7,
+                                   affect="EDGES", clamp_overlap=True)
+            rim = set(done["faces"])
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
         bmesh.ops.dissolve_degenerate(bm, edges=bm.edges, dist=1e-4)
+        mark = bm.faces.layers.int.new("rim")
+        for f in rim:
+            if f.is_valid:
+                f[mark] = 1
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 4])
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         turn = Euler([math.radians(a) for a in rot]).to_matrix().to_4x4()
@@ -189,16 +272,49 @@ class Model:
         remap = {v: self.bm.verts.new(v.co) for v in bm.verts}
         for face in bm.faces:
             new = self.bm.faces.new([remap[v] for v in face.verts])
+            new[self.which] = self.keys.index(color)
+            new.tag = flat
+            facet = (face.normal.z * 0.5 + face.normal.x * -0.3 + face.normal.y * -0.35) * 0.3 if flat else 0
             for loop in new.loops:
                 p = [(loop.vert.co[i] - lo[i]) / span[i] for i in range(3)]
-                # Height picks the shade. A slight slant keeps every face's UVs from collapsing.
-                shade = min(max(p[2] * 0.86 + (p[0] + p[1]) * 0.07, 0), 1)
-                loop[self.layer].uv = self.palette.uv(color, (p[0] * 0.6 + p[1] * 0.4), shade)
+                # A bit darker low down, lighter on top, lighter again on the edges.
+                shade = MIDDLE - 0.12 + p[2] * 0.2 + tone + facet
+                if face[mark]:
+                    shade += 0.3 if face.normal.z > -0.35 else 0.04
+                loop[self.shade] = shade
+                loop[self.layer].uv = (p[0] * 0.6 + p[1] * 0.4, 0)
         bm.free()
         return self
 
-    def finish(self, budget=1500, sharp=40, keep_origin=False):
-        """Make the object. Origin goes to the bottom center unless keep_origin is set."""
+    def _touch(self, contact):
+        """Darkens where parts meet or tuck under each other, then writes every shade into the texture coordinates."""
+        self.bm.normal_update()
+        self.bm.verts.index_update()
+        tree = BVHTree.FromBMesh(self.bm)
+        far = max(max(v.co[i] for v in self.bm.verts) - min(v.co[i] for v in self.bm.verts) for i in range(3)) * 0.16
+        rays = []
+        for i in range(20):  # spread evenly over a half dome
+            z, a = 1 - (i + 0.5) / 20 * 0.92, i * 2.399963
+            w = math.sqrt(1 - z * z)
+            rays.append(Vector((w * math.cos(a), w * math.sin(a), z)))
+        for face in self.bm.faces:
+            turn, middle = face.normal.to_track_quat("Z", "Y"), face.calc_center_median()
+            for loop in face.loops:
+                near = 0.0
+                if contact:
+                    start = loop.vert.co.lerp(middle, 0.12) + face.normal * far * 0.02
+                    for ray in rays:
+                        hit = tree.ray_cast(start, turn @ ray, far)
+                        if hit[0] is not None:
+                            near += 1 - hit[3] / far
+                    near = max(near / len(rays) - 0.12, 0) * 1.15  # a light brush of a neighbor doesn't count
+                shade = min(max(loop[self.shade] - near * contact, 0), 1)
+                loop[self.layer].uv = self.palette.uv(self.keys[face[self.which]], loop[self.layer].uv.x, shade)
+        self.bm.loops.layers.float.remove(self.shade)
+        self.bm.faces.layers.int.remove(self.which)
+
+    def finish(self, budget=1500, sharp=40, keep_origin=False, contact=0.95):
+        """Make the object. Origin goes to the bottom center unless keep_origin is set. contact is how dark the corners get."""
         if not keep_origin:
             vs = [v.co for v in self.bm.verts]
             mid = [(min(c[i] for c in vs) + max(c[i] for c in vs)) / 2 for i in range(2)]
@@ -206,8 +322,9 @@ class Model:
         holes = sum(1 for e in self.bm.edges if len(e.link_faces) != 2)
         if holes:
             raise ValueError(f"{self.name} has {holes} open edges. Roblox needs closed meshes.")
+        self._touch(contact)
         for f in self.bm.faces:
-            f.smooth = True
+            f.smooth = not f.tag
         for e in self.bm.edges:
             e.smooth = not (len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(sharp))
         mesh = bpy.data.meshes.new(self.name)
@@ -280,6 +397,35 @@ def _light(name, kind, at, target, energy, color, size):
     return obj
 
 
+def glow(obj, color, strength=2.5):
+    """For lamps, runes, lava and crystals: a separate model you set to Neon in Studio. This only makes it glow in pictures."""
+    mat = obj.data.materials[0].copy()
+    bsdf = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    bsdf.inputs["Emission Color"].default_value = (*(_rgb(color) ** 2.2), 1)
+    bsdf.inputs["Emission Strength"].default_value = strength
+    obj.data.materials[0] = mat
+    return obj
+
+
+def studio(objects, path, view=(-0.55, -1.0, 0.42), res=(1600, 900), samples=64, zoom=1.0, backdrop="#2B2A4C"):
+    """The shot that sells it: a dark seamless backdrop, warm light in front, cool light behind."""
+    return render(objects, path, view, res, samples, zoom, background=backdrop, floor=backdrop, dramatic=True)
+
+
+def lineup(objects, gap=0.6, columns=None):
+    """Stands models side by side, biggest at the back, so nothing hides anything."""
+    rows = [objects] if not columns else [objects[i:i + columns] for i in range(0, len(objects), columns)]
+    back = 0.0
+    for row in rows:
+        wide = sum(o.dimensions.x for o in row) + gap * (len(row) - 1)
+        x, deep = -wide / 2, max(o.dimensions.y for o in row)
+        for o in row:
+            o.location = (x + o.dimensions.x / 2, -back - deep / 2, 0)
+            x += o.dimensions.x + gap
+        back += deep + gap
+    bpy.context.view_layer.update()
+
+
 def bounds(objects):
     bpy.context.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
@@ -289,7 +435,7 @@ def bounds(objects):
 
 
 def render(objects, path, view=(-0.7, -1.0, 0.55), res=(1280, 720), samples=48, zoom=1.0,
-           background="#B7D3E6", floor="#AFC9DA", transparent=False):
+           background="#B7D3E6", floor="#AFC9DA", transparent=False, dramatic=False):
     """Three-point lit render framed on `objects`. view is the direction toward the camera."""
     scene = bpy.context.scene
     made = []
@@ -308,7 +454,7 @@ def render(objects, path, view=(-0.7, -1.0, 0.55), res=(1280, 720), samples=48, 
         world.use_nodes = True
     sky = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
     sky.inputs[0].default_value = (*(_rgb(background) ** 2.2), 1)
-    sky.inputs[1].default_value = 0.6
+    sky.inputs[1].default_value = 1.1 if dramatic else 0.6
 
     cam_data = bpy.data.cameras.new("cam")
     cam_data.lens = 50
@@ -328,9 +474,9 @@ def render(objects, path, view=(-0.7, -1.0, 0.55), res=(1280, 720), samples=48, 
     right = Vector(view).cross(Vector((0, 0, 1))).normalized()
     front = Vector((view[0], view[1], 0)).normalized()
     made.append(_light("key", "SUN", mid + (front - right * 0.9) * reach * 3 + Vector((0, 0, reach * 4)),
-                       mid, 2.3, (1, 0.94, 0.85), 0.12))
+                       mid, 3.6 if dramatic else 2.3, (1, 0.9, 0.76) if dramatic else (1, 0.94, 0.85), 0.12))
     made.append(_light("rim", "SUN", mid - front * reach * 3 + right * reach * 2 + Vector((0, 0, reach * 2)),
-                       mid, 1.2, (0.75, 0.87, 1), 0.2))
+                       mid, 3.2 if dramatic else 1.2, (0.55, 0.72, 1) if dramatic else (0.75, 0.87, 1), 0.2))
     if floor and not transparent:
         mesh = bpy.data.meshes.new("floor")
         s = reach * 60

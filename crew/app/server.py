@@ -106,7 +106,7 @@ def setup():
     import blender
     exe = blender.find()
     return {"engines": {e: bool(engines.find(e)) for e in engines.NAMES}, "os": "mac" if engines.MAC else "windows" if engines.WINDOWS else "linux", "blender": bool(exe and os.path.exists(exe)),
-            "skills": (ROOT / ".claude" / "skills" / "blender-core").exists(), "ffmpeg": bool(shutil.which("ffmpeg"))}
+            "skills": shelf(), "ffmpeg": bool(shutil.which("ffmpeg"))}
 
 
 def state():
@@ -187,6 +187,12 @@ def decide_idea(body):
         work(body, f"Rework one game idea the owner likes parts of. Have designer do it and critic check it.\n\nThe idea: {json.dumps({k: row[k] for k in desk.PITCH if row.get(k)})}\n\n"
              f"What they want different: {note}\n\nSave the result as the only entry in `reports/pitches.json`, in the format from step 6 of `.claude/commands/ideas.md`. Change the hook too, so it's clear what's new.",
              f"Rework {row['name']}: {note}", who="designer")
+
+
+def shelf():
+    """True when the skills on this computer are the ones this version of the app was checked with."""
+    want = re.search(r'^VERSION = "(\d+)', (ROOT / "tools" / "install_skills.py").read_text(encoding="utf-8"), re.M)
+    return bool(want) and str(load(DATA / "shelf" / "have.json", {}).get("version", "")).startswith(want[1] + " ")
 
 
 def run_tool(body):

@@ -14,7 +14,7 @@ SCORES = ("fun", "back", "money", "build")
 PITCH = {"name": 60, "hook": 160, "genre": 40, "play": 320, "minute": 320, "goal": 240, "different": 280, "earns": 280, "clip": 220,
          "icon": 220, "proof": 280, "building": 280, "risk": 220}
 STYLES = ("Chunky studs", "Cute and rounded", "Realistic")
-DEFAULTS = {"engine": "claude", "relay": True, "crew": {}, "gpt": "", "name": "", "model": "", "effort": "", "trust": "normal", "updates": True, "sounds": False, "theme": "sea", "text": "normal", "game": ""}
+DEFAULTS = {"engine": "claude", "relay": True, "crew": {}, "gpt": "", "name": "", "model": "", "effort": "", "trust": "normal", "updates": True, "second": True, "sounds": False, "theme": "sea", "text": "normal", "game": ""}
 CHOICES = {"trust": ("ask", "normal", "auto", "danger"), "engine": ("claude", "chatgpt", "gemini"), "model": ("", "opus", "sonnet", "haiku"), "effort": ("", "low", "medium", "high", "xhigh", "max"),
            "theme": ("sea", "night", "day"), "text": ("small", "normal", "big")}
 FREE = load(ROOT / "app" / "free.json", [])
@@ -211,6 +211,19 @@ def judge(paths, status, note="", shot=""):
             shutil.copyfile(source, DATA / "old" / name)
             v["old"] = ([name] + [o for o in v["old"] if o != name])[:5]
     save(DATA / "review.json", verdicts)
+
+
+def learned():
+    """The crew's own lessons and the notes of the game that's picked, so nobody starts from zero."""
+    path, out = ROOT / "playbook" / "lessons.md", []
+    rules = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("- ")][-40:] if path.exists() else []
+    if rules:
+        out += ["Lessons from this owner's earlier work. Follow them.\n", *rules, ""]
+    game = settings()["game"]
+    home = ROOT / "games" / game / "notes" / "Home.md"
+    if re.fullmatch(r"[\w.\- ]{1,80}", game or "") and home.is_file():
+        out.append(f"Read `games/{game}/notes/Home.md` before you work on this game, and write down what you changed and why when you're done.\n")
+    return "\n".join(out)
 
 
 def taste():

@@ -41,6 +41,15 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 | marketer | Clips, titles, store page, creator outreach drafts |
 | live-ops | Reads live numbers, picks the one fix, plans updates |
 
+## Getting great work out of the crew
+
+- Give each job a finish line someone can check: "reads at 96 pixels, under 1,500 triangles, matches the three anchors, scores 8.5". Never "make it nice".
+- Name the skill to read from `playbook/skills.md` in the job.
+- Send work that doesn't depend on each other out at the same time.
+- The critic scores everything players will see before the owner does. Send it back with the lowest line, not a pep talk.
+- Show the owner the real score, even when it's bad.
+- For a game like something on the charts, read `playbook/genres.md` and run the steps in `.claude/commands/hit.md` first.
+
 ## Rules
 
 - Read the rest of `playbook/` before planning. Pass agents the file paths they need.

@@ -53,6 +53,8 @@ def safe_here(tool, args, mode, studio):
         words = plain(args.get("command"))
         if not words:
             return False
+        if runs(words, "python tools/skill_run.py *"):
+            return mode != "plan"
         if words[0] in ("mkdir", "cp", "mv", "touch"):
             paths = [w for w in words[1:] if not re.fullmatch(r"-[prnv]+", w)]
             return bool(paths) and all(inside(p) for p in paths)

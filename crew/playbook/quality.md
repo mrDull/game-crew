@@ -12,16 +12,18 @@ Make models in Blender first. Read `playbook/blender.md` before making any. It r
 
 ### Which tool for which art
 
-The installed skills that fit each job. Pick one style per game and stay in it.
+Pick one style per game and stay in it. `playbook/skills.md` says where each skill is.
 
 | Job | Skill |
 |---|---|
 | Studded cube creatures, bosses, weapons, chests | `voxel-creatures`, `voxel-items`, `voxel-objects` |
 | Props and machines that look boxy | `roblox-kitbash` |
 | Smooth, rounded, toy-like models | `playbook/blender.md` |
-| Outlined 2D icons for menus and passes | `roblox-icon-generator` |
+| Blocky pets and animals with moves | `blockforge` |
+| Pets that evolve | `beastforge` |
+| Outlined 2D icons for menus and passes | `roblox-stud-icons` |
 | A map that looks flat | `roblox-lighting` |
-| An action that feels weak | `roblox-game-feel` |
+| An action that feels weak | `juice-principles` |
 
 The voxel skills ask questions in Spanish by default. Tell them the language. Their particle picture ids belong to their author, so upload your own copies, with the owner's yes.
 

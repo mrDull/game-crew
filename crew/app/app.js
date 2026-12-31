@@ -1,7 +1,7 @@
 "use strict";
 // The frame around the pages: the menu, the top bar and staying up to date with the crew.
 
-const MENU = [["", ["home", "Home"], ["chat", "Chat"], ["jobs", "Jobs"], ["peek", "Peek"], ["review", "Review"]], ["Make", ["ideas", "Ideas"], ["create", "Create"], ["library", "Library"], ["games", "Games"], ["reports", "Reports"]],
+const MENU = [["", ["home", "Home"], ["chat", "Chat"], ["jobs", "Jobs"], ["peek", "Peek"], ["review", "Review"]], ["Make", ["ideas", "Ideas"], ["create", "Create"], ["library", "Library"], ["games", "Games"], ["improve", "Level up"], ["reports", "Reports"]],
   ["Numbers", ["market", "Market"], ["live", "Live numbers"], ["money", "Money"]], ["", ["crew", "Crew"], ["settings", "Settings"], ["help", "Help"]]];
 let view = "home";
 let chatPictures = null;

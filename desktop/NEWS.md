@@ -1,4 +1,5 @@
-- Pick how much they can do without asking: Ask every time, Normal, Automatic or Dangerous. It's in Settings.
-- The app gets the newest version by itself when you open it.
-- Each crew member can run on their own AI. Pick it on the Crew page.
-- Peek shows their prompts and thinking.
+- **The crew got a lot better.** All 15 were rewritten to work like people who've shipped hits. They look things up, measure, compare, and a different one grades the work. Under 8.5 out of 10 goes back.
+- **The expert shelf.** Press Download on Home. 120 skills and 1,300 Roblox notes, with breakdowns of 31 hit games.
+- **Level up** is a new page with one-press jobs: lighting, lag, button sounds, fake players, pets, effects, breaking down a hit and more.
+- **Better models.** The Blender kit now builds real shingles, planks, stones and glowing parts, with lit edges and shaded corners.
+- **They learn.** What went wrong and what you sent back turns into rules everyone reads.

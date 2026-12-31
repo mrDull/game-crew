@@ -85,7 +85,7 @@ Type `/build`, `/ideas` and the other commands there the same way.
 
 1. Install Blender 5.2 or newer from blender.org.
 2. Test it: `python tools/blender.py blender/example_pizza.py models/pizza`. You should get three FBX files, renders and a smoke flipbook.
-3. Install the community skills. Run `python tools/install_skills.py` to see the list, then add `--yes`. They're other people's work, so skim them first.
+3. On Home, press Download next to Get the expert shelf. It fills `data/shelf` with 120 skills and a note vault. `python tools/install_skills.py` lists every one.
 4. Optional, to watch it work in an open Blender window: add the official Blender connector from Claude's connector directory and its add-on from lab.blender.org/mcp-server.
 
 To let agents upload models without the Import window, make an Open Cloud key with Assets read and write, then set `ROBLOX_ASSET_KEY` and `ROBLOX_CREATOR` (`user:YOUR_ID` or `group:YOUR_ID`). It still needs `--yes` for each upload.
@@ -130,3 +130,7 @@ Make an API key on the Creator Dashboard for one game, with only `universe-analy
 ## Making it yours
 
 `playbook/` is what the agents read before doing anything. Edit it whenever they do something you don't like. It matters more than anything else in here.
+
+## Credits
+
+The expert shelf is downloaded from its makers, never bundled here. Thank you to RoDesigner, SyphoDev on YouTube, EL4CTEO, Oddblock Studios, LihFolk (LihFolk Vault V2, CC BY 4.0), m4bwav, AshExplained, Likecheese67, cramjah-coder, mvvthw and SalvatoreCampagnese. Each pack's license is in its folder.

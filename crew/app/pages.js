@@ -104,9 +104,9 @@ function drawSetup(box) {
   if (!ready().length) need.push(["Connect an AI", "The crew runs on your own Claude, ChatGPT or Gemini plan. One is enough.", button("Connect one", () => show("settings"), "main")]);
   if (!s.blender) need.push(["Install Blender", "It makes the 3D models. It's free at blender.org. Get version 5.2 or newer."]);
   if (state.studio === false) need.push(["Connect Roblox Studio", "Open a game in Studio, go to Assistant Settings, then MCP Servers, and turn on Studio as an MCP server. Only needed to work on a game.", button("Check now", (ev) => busy(ev.target, "Checking", async () => { checked = await api("/api/check", {}); toast(checked.studio.text); await refresh(); }))]);
-  if (s.engines.claude && !s.skills) need.push(["Teach the crew Blender", "Downloads free skill files other people made, from GitHub.",
-    button("Download", (ev) => busy(ev.target, "Downloading", async () => { toast((await api("/api/run", { tool: "skills" })).output.split("\n").pop()); await refresh(); }))]);
-  if (need.length) box.append(el("details", { class: "setup", open: !ready().length }, el("summary", {}, need.length === 1 ? `Set up first: ${need[0][0]}` : `${need.length} things to set up first`),
+  if (!s.skills) need.push(["Get the expert shelf", "120 skills and 1,300 Roblox notes from people who do this for a living, plus breakdowns of hit games. Free, about 180 MB from GitHub, each one checked and locked to that version. Without it the crew only has the basics.",
+    button("Download", (ev) => busy(ev.target, "Downloading", async () => { toast((await api("/api/run", { tool: "skills" })).output.split("\n").pop()); await refresh(); }), "main")]);
+  if (need.length) box.append(el("details", { class: "setup", open: !ready().length || !s.skills }, el("summary", {}, need.length === 1 ? `Set up first: ${need[0][0]}` : `${need.length} things to set up first`),
     ...need.map(([what, how, key]) => el("div", { class: "need" }, el("div", {}, el("strong", {}, what), el("p", {}, how)), key))));
 }
 
@@ -555,9 +555,47 @@ PAGES.crew = async (page) => {
   if (now) box.append(markdown((await api("/api/doc?path=" + encodeURIComponent(now))).text));
 };
 
+/** One press each. [command, name, what you get, what to type (or nothing), who, does it change the open game] */
+const JOBS = { game: ["My open game", [
+  ["lighting", "Better lighting", "Same map, better light. Before and after from the same spots.", "A mood, like sunny or spooky", "builder", 1],
+  ["lag", "Run on old phones", "Finds what's slow and fixes it. Nothing looks different.", "Where it lags", "scripter", 1],
+  ["breakit", "Try to break it", "Six fake players: a hacker, a speedrunner, a kid mashing buttons. Then it gets fixed.", "What to focus on", "playtester", 1],
+  ["uisounds", "Button sounds", "You know what every button did with your eyes closed.", "", "sound-designer", 1],
+  ["soundmix", "Balance the sounds", "Measures every sound and fixes the ones that stick out.", "What bothers you", "sound-designer", 1],
+  ["faraway", "Lighter server", "Far enemies update less. Players can't tell.", "", "scripter", 1],
+  ["intro", "Playable intro", "A short scene with your own avatar that hands you control.", "What happens in it", "animator", 1],
+  ["polish", "Find what to fix", "They play it and bring you the five changes that matter most.", "What to look at", "playtester", 1]]],
+make: ["Make something great", [
+  ["creature", "A pet or boss", "With a rig, moves and rarer forms.", "A sleepy lava turtle", "modeler"],
+  ["animals", "A set of animals", "All one style, no recolors.", "24 seaside animals", "modeler"],
+  ["effect", "An effect", "Hits, auras and big reveals. You see it before it goes in.", "A heavy glass sword hit", "vfx-artist"],
+  ["icons", "An icon set", "One draws, a different one judges, until it stops getting better.", "Coin, gem, egg, sword", "ui-artist"],
+  ["pack", "A pack to sell", "15 to 30 models with a showcase picture and a listing.", "Pirate harbor", "modeler"]]],
+plan: ["Get smarter", [
+  ["hit", "Break down a hit", "Why it works, second by second, then three games that aren't copies.", "Steal an Anime Pack", "designer"],
+  ["scan", "Compare pages", "Paste links. You get one table and the one thing to do first.", "Links, and what you care about", "trend-scout"],
+  ["notes", "Remember my game", "Notes everyone reads first, so you never explain it twice. Opens in Obsidian or Orrery.", "The game's name", "designer"],
+  ["learn", "Learn from mistakes", "Reads what went wrong lately and writes rules so it doesn't happen again.", "", "critic"]]] };
+PAGES.improve = (page) => {
+  tab.improve ||= "game";
+  page.append(head("Level up", "Pick one. They know how to do the rest."), pills(Object.entries(JOBS).map(([id, [label]]) => [id, label]), tab.improve, turn("improve")));
+  if (tab.improve === "game") page.append(el("p", { class: "soft" }, "Open your game in Roblox Studio first. They change it one thing at a time and never publish."));
+  page.append(el("div", { class: "jobs-grid" }, ...JOBS[tab.improve][1].map(([cmd, label, about, hint, who, live]) => {
+    const words = hint ? draft("job:" + cmd, el("input", { type: "text", maxLength: 300, placeholder: hint, "aria-label": `${label}: ${hint}` })) : null;
+    const go = button("Go", () => busy(go, "Starting", async () => {
+      const more = words?.value.trim() || "", text = `/${cmd} ${more}`.trim(), title = label + (more ? ": " + more : "");
+      if (live) return send(text, title, "build");
+      await startJob(text, title, who);
+      toast("They're on it. Follow along under Jobs.");
+    }), "main");
+    words?.addEventListener("keydown", (ev) => { if (ev.key === "Enter") go.click(); });
+    return el("article", { class: "panel job-card" }, face(who), el("div", {}, el("h3", {}, label), el("p", {}, about)), el("div", { class: "row" }, words, go));
+  })));
+};
+
 const TRUST = [["ask", "Ask every time", "They can look around and search. Every file, command and change to your game waits for your yes."],
   ["normal", "Normal", "They make models and build in Studio on their own. Uploads, store models, credits and new commands ask."],
-  ["auto", "Automatic", "Also store models, credits and files in the Game Crew folder. Uploads, new commands and files anywhere else still ask."],
+  ["auto", "Automatic", "Also store models, credits, files in the Game Crew folder and the scripts that come with the expert shelf. Uploads, new commands and files anywhere else still ask."],
   ["danger", "Dangerous", "Never asks. They can run any command, change or delete any file on this computer, upload and spend credits."]];
 function setTrust(id) {
   const go = () => act("/api/settings", { trust: id });
@@ -580,7 +618,7 @@ PAGES.settings = (page) => {
   const look = button("Check now", () => busy(look, "Checking", async () => { checked = await api("/api/check", {}); if (checked.studio.ok) toast(checked.studio.text); await refresh(); }));
   page.append(head("Settings"),
     el("section", { class: "panel" }, el("div", { class: "row spread" }, el("h2", {}, "Your AIs"), button("Check again", (ev) => busy(ev.target, "Checking", async () => { checked = await api("/api/check", {}); await refresh(); }))),
-      el("p", { class: "soft" }, "Each one signs in to your own plan through its own company's program. This app never sees your password."), el("div", { class: "ais" }, ...Object.keys(AI).map(aiCard)), flip("relay", "When one plan runs out, let another one take over")),
+      el("p", { class: "soft" }, "Each one signs in to your own plan through its own company's program. This app never sees your password."), el("div", { class: "ais" }, ...Object.keys(AI).map(aiCard)), flip("relay", "When one plan runs out, let another one take over"), flip("second", "Have a different AI judge the work, so nobody grades their own")),
     el("section", { class: "panel" }, el("h2", {}, "How they work"), el("div", { class: "cols" }, choose("model", "Which Claude?", [["", "Whatever Claude Code uses"], ["opus", "Opus"], ["sonnet", "Sonnet"], ["haiku", "Haiku"]]), state.setup.engines.chatgpt ? choose("gpt", "Which ChatGPT?", [["", "Whatever Codex uses"], ...gptModels.map((m) => [m.id, m.name]), ...(s.gpt && !gptModels.some((m) => m.id === s.gpt) ? [[s.gpt, s.gpt]] : [])]) : null, choose("effort", "How hard should they think?", [["", "Normal"], ["low", "Quick"], ["medium", "Medium"], ["high", "Hard"], ["xhigh", "Harder"], ["max", "As hard as they can"]])),
       el("p", { class: "soft" }, "Harder thinking is slower and uses more of your plan. It starts with the next thing you ask. Gemini picks its own.")),
     el("section", { class: "panel" }, el("h2", {}, "What they can do without asking"), el("div", { class: "trust", role: "radiogroup", "aria-label": "What they can do without asking" }, ...TRUST.map(([id, label, about]) =>
@@ -589,7 +627,7 @@ PAGES.settings = (page) => {
     el("section", { class: "panel" }, el("h2", {}, "Updates"), el("p", {}, state.news.build ? `You have version ${state.news.build}.` : "This copy doesn't know its version."), state.news.text ? el("details", {}, el("summary", {}, "What's new"), markdown(state.news.text)) : null,
       flip("updates", "Get the newest version when I open the app")),
     el("section", { class: "panel" }, el("h2", {}, "How it looks"), el("div", { class: "cols" }, field("Your name", who), choose("theme", "Colors", [["sea", "Deep sea"], ["night", "Night"], ["day", "Day"]]), choose("text", "Text size", [["small", "Small"], ["normal", "Normal"], ["big", "Big"]])), flip("sounds", "Play a sound when they finish or need me"), ping),
-    el("section", { class: "panel" }, el("div", { class: "row spread" }, el("h2", {}, "What's connected"), look), has(state.setup.blender, "Blender", "Get it from blender.org"), has(checked?.studio.ok ?? state.studio, "Roblox Studio", checked?.studio.text || "Press Check now"), has(state.setup.skills, "Extra skills", "Download them from Home"), has(state.setup.ffmpeg, "ffmpeg, for clips", state.setup.os === "mac" ? "Run: brew install ffmpeg" : "Run: winget install Gyan.FFmpeg"),
+    el("section", { class: "panel" }, el("div", { class: "row spread" }, el("h2", {}, "What's connected"), look), has(state.setup.blender, "Blender", "Get it from blender.org"), has(checked?.studio.ok ?? state.studio, "Roblox Studio", checked?.studio.text || "Press Check now"), has(state.setup.skills, "Expert shelf", "Download them from Home"), has(state.setup.ffmpeg, "ffmpeg, for clips", state.setup.os === "mac" ? "Run: brew install ffmpeg" : "Run: winget install Gyan.FFmpeg"),
       has(state.keys.live, "Key for live numbers", "Help shows how"), has(state.keys.upload, "Key for uploading models", "Help shows how"), el("p", { class: "soft" }, "Keys stay on your computer as environment variables. This app never shows or saves them."), el("div", { class: "row" }, button("Close Game Crew", async () => { if (!confirm("Close Game Crew? Anything they're doing is paused.")) return; await api("/api/quit", {}); document.body.replaceChildren(el("p", { class: "bye" }, "Game Crew is closed. You can close this window.")); if (/Electron/.test(navigator.userAgent)) location.href = "gamecrew:close"; }, "plainer"))));
 };
 
@@ -601,6 +639,7 @@ PAGES.help = (page) => {
     part("How do I let them work while I'm gone?", "Add jobs, then press Start working on **Jobs**. Keep the computer on and the app open. They stop when the time or the amount you picked runs out. Anything that needs your OK waits for you."),
     part("Can I see what they're thinking?", "Yes, on **Peek**. It shows the exact prompt each one got, their thinking, every command with what came back, and what they told each other. Thinking is a summary written by the AI's own company, because none of them hand out the raw version. Easy steps often have none.\n\nIt's saved in the `data/peek` folder on your computer. The last 60 are kept."),
     part("How do I use it from my phone?", "In this folder, run `claude remote-control`, then scan the code with the Claude app. Your computer does the work and you can say yes or no from your phone. It's a separate chat from this one, and it needs a paid Claude plan."),
+    part("What does the expert shelf do?", "It's 120 skills and 1,300 notes from people who build Roblox games for a living, plus breakdowns of 31 hits. Each crew member reads the one that fits before they start. Then a different one scores the work, and anything under 8.5 out of 10 goes back.\n\nReading is always free. Running a script that came with a skill asks you first, unless you picked Automatic or Dangerous."),
     part("Which AI should I use?", "Any of them can run everything. Pick who's in charge in **Settings**, or pick one for a single job in New task. If you switch in the middle of a chat, the new one reads what was said and carries on.\n\nYou can also mix them. On **Crew**, the menu under each member picks the AI they run on, like the modeler on ChatGPT and the scripter on Claude. The lead hands them their part, waits for the report and checks it. That works inside one job.\n\nClaude can put several crew members on a job at once. ChatGPT and Gemini play the roles that aren't handed off one at a time, so big jobs take longer."),
     part("How do I get the key for live numbers?", "1. On the Creator Dashboard, make an API key for one game.\n2. Give it only `universe-analytics`, then `universe.analytics:read`.\n3. " + keyHow("ROBLOX_ANALYTICS_KEY") + "\n4. Close this app and open it again."),
     part("How do I let them upload models?", "Make an Open Cloud key with Assets read and write. Add `ROBLOX_ASSET_KEY` with the key and `ROBLOX_CREATOR` with `user:` and your user ID, or `group:` and the group's ID. Unless you picked Dangerous, they ask before each upload."),

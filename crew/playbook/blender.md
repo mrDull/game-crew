@@ -5,7 +5,7 @@ Blender is the first choice for props, items, buildings and set pieces. It's fre
 ## Make a set
 
 1. Write one palette in `games/<slug>/style.md`: 8 to 14 named hex colors. Every model in the game uses it.
-2. Copy `blender/example_pizza.py` to `games/<slug>/models/<set>.py` and point its import at the `blender/` folder.
+2. Read `playbook/art.md`. Copy `blender/example_props.py` to `games/<slug>/models/<set>.py` and point its import at the `blender/` folder.
 3. Build related props in the same script so they get compared side by side.
 4. Run `python tools/blender.py games/<slug>/models/<set>.py games/<slug>/models/out`.
 5. Open the check sheet image and look at all four sides. Fix it and run again. Expect a few rounds.
@@ -22,13 +22,19 @@ Keep the script. It's the real source, so any prop can be changed later by editi
 | `tube` | Handles, cables, rails, frames |
 | `finish(budget=...)` | Closes the model and stops on open edges or over 20,000 triangles |
 | `check_sheet` | Four views in one image. Save it as `<Model>_check.png` so the app shows it |
-| `render` | Lineups and thumbnail art |
+| `planks`, `shingles`, `stones` | Walls, doors, floors, roofs and towers that look built, each piece a bit different |
+| `rivets`, `crystal`, `pebbles` | Bolts on metal, gem shards, stones and tufts around a base |
+| `glow` | Lamps, windows and runes, as their own model |
+| `studio`, `lineup` | The dark showcase shot, and rows of models for a sheet |
+| `render` | Plain lineups and thumbnail art |
 | `flipbook` | Animated particle textures: smoke, fire, hits, magic |
 | `export` | One FBX per model with its texture inside |
 
 1 Blender unit is 1 stud. A Roblox character is about 5 studs tall. The front of a model faces -Y.
 
 ## What makes it look good
+
+`playbook/art.md` is the standard. The short version:
 
 - Exaggerate. Chunky trim, thick handles, oversized buttons. Real proportions look thin and weak on a phone.
 - Three sizes. One big shape, a few medium ones, a handful of small details.
@@ -52,4 +58,4 @@ After inserting, check the size in studs matches what Blender printed, check whi
 
 ## Characters and animation
 
-The kit's helper is for solid objects. For rigged characters use the `blender-character-rigging` and `blender-animation` skills, export one animation per file, and test on one character first. Studio's `generate_animation` is quicker for simple R15 moves.
+The kit's helper is for solid objects. For rigged ones use `blockforge` or the `blender-rigging` skill, export one animation per file, and test on one character first. Studio's `generate_animation` is quicker for simple R15 moves.

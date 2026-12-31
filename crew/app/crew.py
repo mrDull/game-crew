@@ -53,7 +53,7 @@ ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
                  "Bash(python tools/trends.py *)", "Bash(python tools/liveops.py *)",
-                 "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
+                 "Bash(python tools/skill.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
 ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)"]
 ALLOW["build"] = ALLOW["make"] + [f"mcp__{STUDIO}__{t}" for t in EDIT_STUDIO]
 for mode in MODES:
@@ -194,11 +194,12 @@ class Crew:
         """What it's told before it starts."""
         if run.parent:
             card = re.sub(r"\A---.*?\n---\n", "", (ROOT / ".claude" / "agents" / f"{run.agent}.md").read_text(encoding="utf-8"), flags=re.S)
-            return "\n".join([card, (APP / "brief" / f"{run.mode}.md").read_text(encoding="utf-8"), HELPER.format(agent=run.agent), FREE_HAND if desk.settings()["trust"] == "danger" else "", desk.taste()])
+            return "\n".join([card, (APP / "brief" / f"{run.mode}.md").read_text(encoding="utf-8"), HELPER.format(agent=run.agent), desk.learned(), FREE_HAND if desk.settings()["trust"] == "danger" else "", desk.taste()])
         out = [(APP / "brief" / f"{name}.md").read_text(encoding="utf-8")
                for name in ("lead", run.mode, *(["autopilot"] if run.job else []))]
         if run.job and run.mode == "build":
             out.append(f"The only place you may change is: {self.auto['place']}\nIf a different place is open, stop and say so.\n")
+        out.append(desk.learned())
         if desk.settings()["trust"] == "danger":
             out.append(FREE_HAND)
         away = self.elsewhere(run.engine)
@@ -214,6 +215,11 @@ class Crew:
             who, _, model = pick.partition(":")
             if (who != engine or model) and engines.find(who) and who not in self.refused:
                 out[agent] = (who, model)
+        # Someone who didn't make it should judge it, and a different AI doesn't share the maker's blind spots.
+        if desk.settings()["second"] and "critic" not in desk.settings()["crew"]:
+            other = next((e for e in engines.NAMES if e != engine and e not in self.refused and self.tired.get(e, 0) <= time.time() and engines.signed_in(e)), None)
+            if other:
+                out["critic"] = (other, "")
         return out
 
     def hand_off(self, key, jobs):
