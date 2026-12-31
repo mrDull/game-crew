@@ -1,7 +1,0 @@
-{
-  // Lobby colors: deep water behind, sun yellow for the thing to press, hot coral only when the crew needs you.
-  "name": "Game Crew",
-  "colors": { "sea": "#0d3b4c", "deep": "#08303f", "tile": "#15536a", "tile-up": "#1b6480", "edge": "#06222d", "text": "#f4faf8", "soft": "#b5d3da",
-    "sun": "#ffcf3f", "sun-edge": "#b98500", "sun-ink": "#2b2000", "hot": "#ff7d5c", "hot-edge": "#b23f22", "hot-ink": "#2e0b02", "ink": "#0b2630", "error": "#ffb3a0" },
-  "neutralsAlwaysAllowed": true
-}

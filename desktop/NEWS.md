@@ -1,3 +1,6 @@
+- **A whole new look.** The app now sits inside a 3D world built from the crew's own models. It's sunset, day or night when it is for you, with moving clouds, lanterns and fireflies, and the crew hanging around in it.
+- **Easier to find things.** Seven places instead of sixteen, each with its own color, and one next step at a time on Home.
+- **New font, cleaner text, smoother movement.** Everything that moves is light on your computer, and nothing moves while the window is hidden. Settings has a Calm option.
 - **The crew got a lot better.** All 15 were rewritten to work like people who've shipped hits. They look things up, measure, compare, and a different one grades the work. Under 8.5 out of 10 goes back.
 - **The expert shelf.** Press Download on Home. 120 skills and 1,300 Roblox notes, with breakdowns of 31 hit games.
 - **Level up** is a new page with one-press jobs: lighting, lag, button sounds, fake players, pets, effects, breaking down a hit and more.

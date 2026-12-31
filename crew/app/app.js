@@ -1,21 +1,84 @@
 "use strict";
 // The frame around the pages: the menu, the top bar and staying up to date with the crew.
 
-const MENU = [["", ["home", "Home"], ["chat", "Chat"], ["jobs", "Jobs"], ["peek", "Peek"], ["review", "Review"]], ["Make", ["ideas", "Ideas"], ["create", "Create"], ["library", "Library"], ["games", "Games"], ["improve", "Level up"], ["reports", "Reports"]],
-  ["Numbers", ["market", "Market"], ["live", "Live numbers"], ["money", "Money"]], ["", ["crew", "Crew"], ["settings", "Settings"], ["help", "Help"]]];
+// Seven places. The ones with more inside show tabs at the top.
+const MENU = [["home", "Home"], ["chat", "Chat"], ["work", "Work", ["jobs", "Jobs"], ["review", "Review"], ["peek", "Peek"]], ["make", "Make", ["ideas", "Ideas"], ["create", "Create"], ["improve", "Level up"], ["library", "Library"]],
+  ["play", "Games", ["games", "My games"], ["reports", "Reports"]], ["numbers", "Numbers", ["market", "Market"], ["live", "Live numbers"], ["money", "Money"]], ["crew", "Crew"], null, ["settings", "Settings"], ["help", "Help"]];
+const inside = (id) => MENU.find((m) => m && (m[0] === id || m.slice(2).some(([sub]) => sub === id)));
+const lastIn = {}, due = {};
+/** Slides the highlight under whatever is picked. */
+function slide(box) {
+  const on = box.querySelector("[aria-current]");
+  let thumb = box.querySelector(".thumb");
+  if (!thumb) { thumb = el("span", { class: "thumb" }); box.prepend(thumb); }
+  thumb.hidden = !on;
+  if (on) Object.assign(thumb.style, { transform: `translate(${on.offsetLeft}px, ${on.offsetTop}px)`, width: on.offsetWidth + "px", height: on.offsetHeight + "px" });
+}
+const mark = (box, id) => { for (const b of box.querySelectorAll("button")) if (b.dataset.view === id) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); slide(box); };
+const badge = () => el("span", { class: "due", hidden: true });
+function tabs(to) {
+  const [group, , ...subs] = inside(to);
+  const box = $("sub");
+  lastIn[group] = to;
+  box.hidden = !subs.length;
+  if (box.dataset.group !== group) {
+    box.dataset.group = group;
+    box.replaceChildren(...subs.map(([id, label]) => el("button", { type: "button", "data-view": id, onclick: () => { spying.who = ""; show(id); } }, label, badge())));
+  }
+  mark($("nav"), group);
+  if (subs.length) { mark(box, to); box.querySelector("[aria-current]").scrollIntoView({ block: "nearest", inline: "nearest" }); }
+}
+/** Opens a place: whatever needs you in there, or else where you were last. */
+function enter(group) {
+  const subs = inside(group).slice(2).map(([id]) => id);
+  spying.who = "";
+  show(!subs.length ? group : subs.find((id) => due[id]) || lastIn[group] || subs[0]);
+}
+
+/** The place the crew lives in. It's a still picture, so it costs nothing. Only the clouds, lights and fireflies move, and only on Home. */
+const mood = () => { const h = new Date().getHours(), t = state.settings.theme; return t === "night" || t === "day" ? t : h >= 8 && h < 17 ? "day" : (h >= 5 && h < 8) || (h >= 17 && h < 20) ? "dusk" : "night"; };
+$("world").append(el("div", { class: "frame" }, ...["cloud c1", "cloud c2", "cloud c3", "lit l1", "lit l2", "lit l3", ...Array.from({ length: 9 }, (_, n) => "fly f" + n)].map((c) => el("span", { class: c }))));
+$("page").addEventListener("scroll", () => { if (view === "home") $("world").style.transform = `translateY(${-Math.min($("page").scrollTop, innerHeight)}px)`; }, { passive: true });
+
 let view = "home";
-let chatPictures = null;
+let chatPictures = null, arriving = true, settled;
 
 function show(to) {
   view = to;
   document.body.classList.remove("menu-open");
   $("shade").hidden = true;
   $("menu").setAttribute("aria-expanded", "false");
-  for (const b of document.querySelectorAll("#nav button")) if (b.dataset.view === to) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  tabs(to);
+  document.body.dataset.at = to;
+  $("world").style.transform = "";
+  arriving = true;
   $("chat").hidden = to !== "chat";
   $("page").hidden = to === "chat";
   if (to === "chat") { pasteInto = chatPictures; drawChat(); $("log").scrollTop = $("log").scrollHeight; $("composer").querySelector("textarea")?.focus(); paint(); }
   else { $("page").replaceChildren(); $("page").scrollTop = 0; refresh(); }
+}
+
+/** New pages come in one piece after another. Updates to a page you're already on don't move. */
+function arrive(box) {
+  arriving = false;
+  for (const group of [box, ...box.querySelectorAll(".cards, .shelf, .ideas, .jobs-grid, .mates, .gcards, .floor")]) [...group.children].slice(0, 24).forEach((k, i) => k.style.setProperty("--i", i));
+  box.classList.add("arrive");
+  if (state.settings.motion !== "calm") for (const n of box.querySelectorAll(".stat strong, .metric > strong, .huge")) countUp(n);
+  clearTimeout(settled);
+  settled = setTimeout(() => box.classList.remove("arrive"), 900);
+}
+
+/** Big numbers run up to where they are. */
+function countUp(node) {
+  const text = [...node.childNodes].find((n) => n.nodeType === 3), m = text?.data.match(/^(\D*)([\d,]+(?:\.\d+)?)(.*)$/s);
+  if (!m) return;
+  const full = text.data, to = Number(m[2].replace(/,/g, "")), places = (m[2].split(".")[1] || "").length, began = performance.now();
+  const step = (now) => {
+    const t = Math.min((now - began) / 650, 1);
+    text.data = t < 1 ? m[1] + (to * (1 - (1 - t) ** 3)).toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places, useGrouping: m[2].includes(",") }) + m[3] : full;
+    if (t < 1 && node.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 let drawing = 0, stale = false;
@@ -28,6 +91,7 @@ async function draw() {
   const open = new Set([...$("page").querySelectorAll("details[open] > summary")].map((s) => s.textContent)), shut = new Set([...$("page").querySelectorAll("details:not([open]) > summary")].map((s) => s.textContent));
   for (const s of next.querySelectorAll("details > summary")) if (open.has(s.textContent)) s.parentNode.open = true; else if (shut.has(s.textContent)) s.parentNode.open = false;
   $("page").replaceChildren(...next.childNodes);
+  if (arriving) arrive($("page"));
   $("page").dataset.shown = page;
   stale = false;
   paint();
@@ -39,7 +103,9 @@ async function refresh() {
   try { fresh = await api("/api/state"); } catch { return; }
   state = { ...state, ...fresh, studio: fresh.studio ?? state.studio };
   document.body.dataset.theme = state.settings.theme;
+  document.body.dataset.world = mood();
   document.body.dataset.text = state.settings.text;
+  document.body.dataset.motion = state.settings.motion;
   for (const w of [...working.values()]) if (!state.active.includes(w.run)) clearRun(w.run);
   for (const j of state.jobs) if (before.get(j.id) === "working" && ["done", "needs you", "failed"].includes(j.status)) {
     const what = j.label.slice(0, 90);
@@ -70,8 +136,15 @@ function drawChat() {
 }
 
 function paint() {
-  const w = waitingOn(), due = { jobs: w.jobs.length, chat: asks.size, review: w.work.length, ideas: w.ideas.length };
-  for (const [id, n] of Object.entries(due)) { const spot = document.querySelector(`#nav [data-view=${id}] .due`); spot.textContent = n > 99 ? "99+" : n; spot.hidden = !n; }
+  const w = waitingOn();
+  Object.assign(due, { jobs: w.jobs.length, chat: asks.size, review: w.work.length, ideas: w.ideas.length });
+  for (const b of document.querySelectorAll("#nav [data-view], #sub [data-view]")) {
+    const subs = b.closest("#nav") ? inside(b.dataset.view).slice(2).map(([id]) => id) : [], n = [b.dataset.view, ...subs].reduce((sum, id) => sum + (due[id] || 0), 0), spot = b.querySelector(".due");
+    if (spot.textContent !== String(n)) spot.textContent = n > 99 ? "99+" : n;
+    spot.hidden = !n;
+  }
+  slide($("nav"));
+  if (!$("sub").hidden) slide($("sub"));
   const busyNow = state.active.length, needs = asks.size + w.jobs.length;
   $("now").textContent = needs ? `${count(needs, "thing")} waiting for your OK` : busyNow ? `${count(Math.max(new Set([...working.values()].map((x) => x.agent)).size, busyNow), "of them", "of them")} working` : "Nobody's working";
   $("now").className = needs ? "needs" : busyNow ? "going" : "";
@@ -91,6 +164,7 @@ function paint() {
   drawChat();
   $("step").parentNode.hidden = !state.running;
   $("step").textContent = steps.get("chat") || "The lead is getting started";
+  $("step").classList.toggle("busy", Boolean(state.running) && !asks.size);
   for (const node of document.querySelectorAll("[data-run]")) {
     const on = crewOn(node.dataset.run);
     node.replaceChildren(...(on.length ? on : ["lead"]).map((id) => face(id)), el("span", {}, steps.get(node.dataset.run) || "The lead is getting started"));
@@ -103,7 +177,7 @@ function paint() {
 /** Jump anywhere: pages, games, ideas, models. */
 function jump() {
   if (document.querySelector(".jump")) return;
-  const places = [...MENU.flatMap(([, ...rows]) => rows).map(([id, label]) => [label, "Page", () => show(id)]), ["New task", "Do", () => newTask()], ["I have an idea", "Do", () => ownIdea()],
+  const places = [...MENU.filter(Boolean).flatMap((m) => m.length > 2 ? m.slice(2) : [m]).map(([id, label]) => [label, "Page", () => show(id)]), ["New task", "Do", () => newTask()], ["I have an idea", "Do", () => ownIdea()],
     ...state.games.map((g) => [title(g.name), "Game", () => { docView.game = g.name; show("games"); }]), ...state.ideas.map((i) => [i.name, "Idea", () => openIdea(i)]),
     ...state.review.map((r) => [spaced(r.path.split("/").pop()), name(r.who), () => openWork(r.path)]), ...state.playbook.map((p) => [title(p.split("/").pop().replace(".md", "")), "What they go by", () => { docView.rules = p; show("crew"); }])];
   const list = el("div", { class: "found" }), input = el("input", { type: "text", placeholder: "Where to?", "aria-label": "Search for a page, game, idea or model" });
@@ -131,20 +205,24 @@ async function listen() {
   }
 }
 
-$("nav").append(...MENU.flatMap(([group, ...rows]) => [group ? el("h2", {}, group) : el("hr"), ...rows.map(([id, label]) => el("button", { type: "button", "data-view": id, onclick: () => { spying.who = ""; show(id); } }, icon(id), label, el("span", { class: "due", hidden: true })))]));
-$("nav").querySelector("hr").remove();
+$("nav").append(...MENU.map((m) => !m ? el("span", { class: "gap" }) : el("button", { type: "button", "data-view": m[0], class: ["settings", "help"].includes(m[0]) ? "quiet" : "", onclick: () => enter(m[0]) }, icon(m[0]), m[1], badge())));
 $("jump").append(icon("search", 18), "Jump to", el("kbd", {}, "Ctrl K"));
 $("menu").append(icon("menu", 26));
 $("jump").addEventListener("click", jump);
 $("now").addEventListener("click", () => show("home"));
 $("loose").addEventListener("click", () => show("settings"));
 $("task").addEventListener("click", () => newTask());
+$("toast").addEventListener("click", () => { $("toast").hidden = true; });
 $("pause").addEventListener("click", () => busy($("pause"), "Pausing", () => api("/api/pause", {}).then(() => toast("Paused. Jobs pick up where they stopped when you press Start working."))));
 const menu = (open) => { document.body.classList.toggle("menu-open", open); $("shade").hidden = !open; $("menu").setAttribute("aria-expanded", String(open)); };
 $("menu").addEventListener("click", () => menu(!document.body.classList.contains("menu-open")));
 $("shade").addEventListener("click", () => menu(false));
 document.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); jump(); } });
-document.addEventListener("visibilitychange", () => { if (!document.hidden) document.title = "Game Crew"; });
+document.addEventListener("visibilitychange", () => { document.body.classList.toggle("asleep", document.hidden); if (!document.hidden) document.title = "Game Crew"; });
+addEventListener("resize", () => { slide($("nav")); if (!$("sub").hidden) slide($("sub")); });
+document.fonts.ready.then(() => { slide($("nav")); if (!$("sub").hidden) slide($("sub")); });
+// A little burst when you say yes to something.
+document.addEventListener("click", (ev) => { const key = ev.target.closest("button.main"); if (key && /^yes\b/i.test(key.textContent)) burst(ev.clientX || key.getBoundingClientRect().x, ev.clientY || key.getBoundingClientRect().y); }, true);
 setInterval(() => { if (!document.hidden) drawLive(); }, 20000);
 
 show("home");

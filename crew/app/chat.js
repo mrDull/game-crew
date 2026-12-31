@@ -106,6 +106,7 @@ const startJob = (text, label, who, pics = [], mode = "make") => api("/api/job",
 function add(node) {
   const log = $("log");
   const low = log.scrollHeight - log.scrollTop - log.clientHeight < 140;
+  if (caughtUp) node.classList.add("new");
   log.append(node);
   if (!low) return;
   // Something taller than the window starts at its top, so you read it in order.

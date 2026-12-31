@@ -26,9 +26,23 @@ async function api(path, body) {
   return data;
 }
 
+/** A handful of bits that fly out and are gone in under a second. */
+function burst(x, y) {
+  if (document.body.dataset.motion === "calm" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let i = 0; i < 14; i++) {
+    const bit = el("span", { class: "spark-bit" }), a = Math.random() * 6.28, far = 50 + Math.random() * 80;
+    Object.assign(bit.style, { left: x + "px", top: y + "px", background: ["#ffcf3f", "#ff7d5c", "#8fe39a", "#7cd6f0"][i % 4] });
+    for (const [k, v] of [["--x", `${Math.cos(a) * far}px`], ["--y", `${Math.sin(a) * far - 40}px`], ["--r", `${Math.random() * 540 - 270}deg`]]) bit.style.setProperty(k, v);
+    document.body.append(bit);
+    setTimeout(() => bit.remove(), 800);
+  }
+}
+
 let toastTimer;
 function toast(text) {
+  $("toast").hidden = true;
   $("toast").textContent = text;
+  void $("toast").offsetWidth;  // so it slides in again for each new one
   $("toast").hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { $("toast").hidden = true; }, 7000);
@@ -36,11 +50,12 @@ function toast(text) {
 
 async function busy(button, label, job) {
   const before = button.textContent;
+  button.style.minWidth = button.offsetWidth + "px";
   button.disabled = true;
   button.textContent = label;
   try { return await job(); }
   catch (err) { toast(err.message); }
-  finally { button.disabled = false; button.textContent = before; }
+  finally { button.disabled = false; button.textContent = before; button.style.minWidth = ""; }
 }
 
 // Small markdown reader. Builds real nodes, so nothing in a report can run as code.
@@ -106,6 +121,7 @@ const svg = (tag, props, ...kids) => {
   return node;
 };
 const ICONS = {
+  work: "M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h10", make: "M4 20l1-5L16 4l4 4L9 19zM13.5 6.5l4 4", play: "M8 7h8a5 5 0 0 1 5 5.5c0 3-1 5-2.7 5-1.5 0-2-2-3.3-2H9c-1.3 0-1.8 2-3.3 2C4 17.5 3 15.5 3 12.5A5 5 0 0 1 8 7zM8 10.5v3M6.5 12h3M15.5 11h.01M17.5 13h.01", numbers: "M4 20V10M10 20V4M16 20v-7M21 20H3",
   home: "M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z", chat: "M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-6l-5 4v-4H6a2 2 0 0 1-2-2z",
   jobs: "M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2", review: "M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
   ideas: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V15h7v-1.1A6 6 0 0 0 12 3z", create: "M14 5l5 5L9 20H4v-5zM12 7l5 5", library: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
@@ -156,7 +172,7 @@ function draft(key, input) {
 const forget = (...keys) => keys.forEach((k) => delete drafts[k]);
 
 function dialog(cls, ...kids) {
-  const box = el("dialog", { class: cls, onclose: () => { box.remove(); refresh(); }, onclick: (ev) => { if (ev.target === box) box.close(); } }, ...kids);
+  const box = el("dialog", { class: cls, onclose: () => { setTimeout(() => box.remove(), 220); refresh(); }, onclick: (ev) => { if (ev.target === box) box.close(); } }, ...kids);
   document.body.append(box);
   box.showModal();
   return box;

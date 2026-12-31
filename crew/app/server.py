@@ -39,7 +39,7 @@ SHOT = re.compile(r"[0-9a-f]{16}\.(png|jpg|webp|gif)")
 OLD = re.compile(r"[0-9a-f]{16}\.(png|jpg|jpeg|webp)")
 STATIC = {**{f"/{f.name}": "text/javascript; charset=utf-8" for f in APP.glob("*.js")}, "/app.css": "text/css; charset=utf-8",
           **{f"/free/{f.name}": "image/webp" for f in (APP / "free").glob("*.webp")},
-          **{f"/crew/{f.name}": "image/png" for f in (APP / "crew").glob("*.png")},
+          **{f"/crew/{f.name}": "image/png" for f in (APP / "crew").glob("*.png")}, **{f"/world/{f.name}": "image/webp" for f in (APP / "world").glob("*.webp")},
           **{f"/fonts/{f.name}": "font/woff2" for f in (APP / "fonts").glob("*.woff2")}}
 
 crew = None  # set in main
