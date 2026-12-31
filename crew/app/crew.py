@@ -98,6 +98,7 @@ class Run:
 class Crew:
     def __init__(self, ask_url):
         DATA.mkdir(exist_ok=True)
+        (ROOT / "reports").mkdir(exist_ok=True)
         self.lock = threading.Condition(threading.RLock())
         self.ask_url, self.ask_key = ask_url, secrets.token_urlsafe(24)
         self.events, self.runs, self.waiting, self.grants = [], {}, {}, []
