@@ -1,8 +1,6 @@
-- **Menus have real art now.** The app draws every button, window, slot and bar in your game's style, nine styles in all, and turns your own models into icons. No more flat gray boxes.
-- **Rooms snap together.** Walls, doors and windows from a kit, plus finished groups like a whole cooking wall. What you say yes to gets placed in Studio piece by piece from the same file.
-- **Nothing big gets built before your yes.** A new game, a new look or new menus start with pictures. Studio stays locked for the builders until you say yes in Chat or Review.
-- **There's an art director.** It writes down the colors, shapes and light for your game, and everyone has to match it.
-- **ChatGPT can paint for the whole crew.** If it's signed in, anyone can ask it for concept art, even when Claude is in charge.
-- **ChatGPT and Gemini run a real crew too.** They can't do everything themselves anymore, and they can't stop before the critic says it's good.
-- **75 more free models, and you can add your own packs.** Go to Library, Your packs, and pick a .zip.
-- **Stricter checks.** Too many triangles or missing colors now stops a model. They judge it in light closer to Roblox's, not pretty Blender light.
+- **6,545 free models.** It was 978. Food, houses, whole towns, nature, castles, caves, trains, pets, spaceships, horror. Pick a theme in Library. Every one keeps its colors in Roblox.
+- **2,937 photo-real surfaces.** Brick, wood, concrete, rust and more, with bumps and shine. Realistic games finally have real materials to build with.
+- **10,900 sounds and 4,900 songs.** Press Play to hear one, Add to keep it. Sounds for menus come in matching sets.
+- **Real games to learn from.** 257 hits with what their art does well, 400 screenshots of real menus, and 328 posts by Roblox's best creators. Your crew has to look at these before it designs anything.
+- **10 more expert skills.** Current Luau, menus, sound and testing. Press Download next to the expert shelf to get them.
+- **The crew knows all of it.** The builder, menu, sound, effects and art people each have their own way to search this.

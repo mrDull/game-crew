@@ -105,7 +105,7 @@ function toSetUp() {
   if (!ready().length) need.push(["lead", "Connect an AI", "The crew runs on your own Claude, ChatGPT or Gemini plan. One is enough.", button("Connect one", () => show("settings"), "main")]);
   if (!s.blender) need.push(["modeler", "Install Blender", "It makes the 3D models. It's free at blender.org. Get version 5.2 or newer."]);
   if (state.studio === false) need.push(["builder", "Connect Roblox Studio", "Open a game in Studio, go to Assistant Settings, then MCP Servers, and turn on Studio as an MCP server. Only needed to work on a game.", button("Check now", (ev) => busy(ev.target, "Checking", async () => { checked = await api("/api/check", {}); toast(checked.studio.text); await refresh(); }))]);
-  if (!s.skills) need.push(["trend-scout", "Get the expert shelf", "298 skills and 3,700 notes from people who do this for a living, plus breakdowns of hit games. Free, about 200 MB from GitHub, each one read first and locked to that version. Without it the crew only has the basics.",
+  if (!s.skills) need.push(["trend-scout", "Get the expert shelf", "308 skills and 3,800 notes from people who do this for a living, plus breakdowns of hit games. Free, about 200 MB from GitHub, each one read first and locked to that version. Without it the crew only has the basics.",
     button("Download", (ev) => busy(ev.target, "Downloading", async () => { toast((await api("/api/run", { tool: "skills" })).output.split("\n").pop()); await refresh(); }), "main")]);
   return need;
 }
@@ -393,10 +393,76 @@ let shownFree = 96;
 const inGame = (path, label, size) => button("Put in my game", () => { if (confirm(`Put ${label} in the game that's open in Roblox Studio?\n\nThey'll ask you before uploading it.`))
   send(`Put \`${path}\` in the game that's open in Studio. Upload it with tools/upload_model.py if it isn't on Roblox yet, insert it near where the owner is looking, anchor it, ${size ? `make it ${size[0]} by ${size[1]} studs and ${size[2]} tall` : "check its size next to a character"} and take a screenshot.`, `Put ${label} in my game`, "build").catch(cheer); });
 
+/** A search box over one of the big free lists. Shows what comes back as you type. */
+function shelfSearch(page, key, kinds, hint, tries, draw) {
+  tab[key] = kinds.some(([id]) => id === tab[key]) ? tab[key] : kinds[0][0];
+  const box = draft("shelf:" + tab[key], el("input", { type: "search", placeholder: hint, "aria-label": "Search", maxLength: 100 })), out = el("div"), under = el("p", { class: "soft", role: "status" });
+  let turnNow = 0, wait;
+  const go = async () => {
+    const mine = ++turnNow, words = box.value.trim(), kind = tab[key];
+    if (!words && !tries[kind].open) return out.replaceChildren(el("div", { class: "row" }, ...tries[kind].map((w) => button(w, () => { box.value = drafts["shelf:" + kind] = w; go(); })))), under.textContent = "";
+    under.textContent = "Looking";
+    try {
+      const found = await draw.get(kind, words);
+      if (mine !== turnNow) return;
+      out.replaceChildren(draw.show(kind, found));
+      under.textContent = found.length ? "" : "Nothing like that. Try one plain word.";
+    } catch (err) { if (mine === turnNow) under.textContent = err.message; }
+  };
+  box.addEventListener("input", () => { clearTimeout(wait); wait = setTimeout(go, 250); });
+  page.append(...(kinds.length > 1 ? [pills(kinds, tab[key], turn(key), "small")] : []), box, out, under);
+  go();
+}
+
+const sprite = (sheet, row, col) => { const pic = el("span", { class: "sprite" }), img = new Image();
+  img.onload = () => { const rows = Math.round(img.naturalHeight / (img.naturalWidth / 10)); Object.assign(pic.style, { backgroundImage: `url("/free/${sheet}")`, backgroundSize: `1000% ${rows * 100}%`, backgroundPosition: `${(col - 1) / 9 * 100}% ${rows > 1 ? (row - 1) / (rows - 1) * 100 : 0}%` }); };
+  img.src = `/free/${sheet}`; return pic; };
+const keepStock = (id, label) => { const b = button("Add", () => busy(b, "Adding", async () => { await api("/api/run", { tool: "stock", want: id }); toast(`${label} is in your library folder.`); b.replaceWith(el("span", { class: "soft" }, "Added")); })); return b; };
+const player = new Audio();
+let playing = null;
+function playButton(a) {
+  const b = button("Play", () => {
+    if (playing === b && !player.paused) { player.pause(); b.textContent = "Play"; playing = null; return; }
+    if (playing) playing.textContent = "Play";
+    playing = b; b.textContent = "Loading";
+    player.src = `/api/listen?id=${encodeURIComponent(a.id)}`; player.volume = .6;
+    player.onplaying = () => { if (playing === b) b.textContent = "Stop"; };
+    player.onended = () => { b.textContent = "Play"; };
+    player.play().catch(() => { if (playing === b) { b.textContent = "Play"; toast("That one wouldn't play."); } });
+  });
+  return b;
+}
+
+function stockShelf(page, which) {
+  const get = (kind, words) => api(`/api/stock?kind=${kind}&q=${encodeURIComponent(words)}`);
+  if (which === "surface") {
+    shelfSearch(page, "surfaceKind", [["surface", "Surfaces"], ["effect", "Effect pictures"]], "Dark red brick, old wood floor, mossy stone", { surface: ["red brick", "old wood floor", "mossy stone", "white tiles", "rusty metal", "asphalt", "grass", "fabric", "marble", "snow"], effect: ["smoke", "spark", "star", "magic", "slash", "flare", "light"] },
+      { get, show: (kind, found) => el("div", { class: kind === "surface" ? "tiles" : "sounds" }, ...found.map((a) => kind === "surface"
+        ? el("div", { class: "tile" }, sprite(a.sheet, a.row, a.col), el("strong", {}, spaced(a.name)), keepStock(a.id, spaced(a.name)))
+        : el("div", { class: "sound" }, el("div", {}, el("strong", {}, a.name), el("small", {}, a.about)), keepStock(a.id, a.name)))) });
+    return page.append(el("p", { class: "soft" }, "Photo-real materials from Poly Haven and ambientCG, with bumps and shine. Free for any use. They're what the realistic and painted styles are made of."));
+  }
+  shelfSearch(page, "soundKind", [["sound", "Sounds"], ["music", "Music"]], "Coin, door creak, zombie, shop music", { sound: ["coin", "button press", "purchase", "level up", "door", "footstep", "explosion", "sword", "zombie", "rain", "whoosh", "error"], music: ["calm loop", "happy shop", "boss fight", "scary ambient", "town", "menu", "lofi"] },
+    { get, show: (kind, found) => el("div", { class: "sounds" }, ...found.map((a) => el("div", { class: "sound" }, el("div", {}, el("strong", {}, a.name), el("small", {}, `${a.about}${a.by ? " by " + a.by : ""}, ${a.kb > 1000 ? (a.kb / 1024).toFixed(1) + " MB" : a.kb + " KB"}`)), playButton(a), keepStock(a.id, a.name)))) });
+  page.append(el("p", { class: "soft" }, "The people who uploaded these gave them away for any use. Nobody can check thousands of songs, so skip one if it sounds like a song you know."));
+}
+
+function refShelf(page) {
+  const many = (n) => n >= 1e9 ? (n / 1e9).toFixed(1) + "B" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1e3 ? (n / 1e3).toFixed(1) + "K" : String(n || 0);
+  const look = (a, n = 0) => `/api/ref?id=${encodeURIComponent(a.id)}&n=${n}`;
+  const open = Object.assign([], { open: true });
+  shelfSearch(page, "refKind", [["game", "Games"], ["menu", "Menus"], ["icon", "Icons"], ["thumbnail", "Thumbnails"], ["post", "Posts by creators"]], "Tycoon, pet shop, horror, rewards", { game: open, menu: open, icon: open, thumbnail: open, post: open },
+    { get: (kind, words) => api(`/api/stock?kind=${kind}&q=${encodeURIComponent(words)}`), show: (kind, found) => el("div", { class: kind === "post" ? "sounds" : "shelf" }, ...found.map((a) => kind === "post"
+      ? el("div", { class: "sound" }, el("div", {}, el("strong", {}, a.name), el("small", {}, `@${a.by}, ${a.about}`)), el("a", { href: a.url, target: "_blank", rel: "noreferrer" }, "Watch"))
+      : el("figure", {}, el("button", { type: "button", class: "see", "aria-label": `See ${a.name} bigger`, onclick: () => zoom(look(a, kind === "game" ? 1 : 0), a.name) }, el("img", { src: look(a, kind === "game" ? 1 : 0), alt: "", loading: "lazy" })),
+        el("figcaption", {}, el("strong", {}, a.name), kind === "game" ? el("small", {}, `${a.genre}. ${many(a.visits)} visits`) : null, kind === "game" && a.note ? el("p", { class: "soft" }, a.note) : null)))) });
+  page.append(el("p", { class: "soft" }, "Your crew looks at these before they design anything. They belong to the games and people who made them, so they're for learning from, not for using. Collected by isaiahagi/roblox-ai, numbers from December 5."));
+}
+
 PAGES.library = async (page) => {
   freeList ??= await api("/api/free");
   const total = freeList.reduce((n, p) => n + p.models.length, 0), have = new Set(state.free);
-  page.append(head("Library", "Every model you can use."), pills([["free", `Free models`, total], ["mine", "Made by your crew", state.library.length], ["packs", "Your packs"], ["store", "Creator Store"]], tab.library, turn("library")));
+  page.append(head("Library", "Every model you can use."), pills([["free", "Models", total], ["surface", "Surfaces", 2937], ["sound", "Sounds"], ["refs", "Real games"], ["mine", "Made by your crew", state.library.length], ["packs", "Your packs"], ["store", "Creator Store"]], tab.library, turn("library")));
   if (tab.library === "mine") {
     if (!state.library.length) return page.append(empty("modeler", "Models the crew makes show up here.", button("Make one", () => { tab.create = "model"; show("create"); }, "main")));
     return page.append(el("div", { class: "shelf" }, ...state.library.map((m) => {
@@ -408,6 +474,8 @@ PAGES.library = async (page) => {
         el("figcaption", {}, el("strong", {}, spaced(m.name)), el("div", { class: "row" }, inGame(m.path, spaced(m.name)), state.keys.upload ? up : null)));
     })), el("p", { class: "soft" }, "The files are in the kit's library and games folders. You can also drag them in yourself: in Roblox Studio, use File, then Import."));
   }
+  if (tab.library === "surface" || tab.library === "sound") return stockShelf(page, tab.library);
+  if (tab.library === "refs") return refShelf(page);
   if (tab.library === "packs") {
     const mine = await api("/api/packs");
     const zip = el("input", { type: "file", accept: ".zip", "aria-label": "Pick a .zip" }), called = el("input", { type: "text", maxLength: 50, placeholder: "Kitchen pack" }), tall = el("input", { type: "number", min: .5, max: 500, step: .5, placeholder: "Leave empty to guess" });
@@ -438,7 +506,7 @@ PAGES.library = async (page) => {
   const grid = el("div", { class: "tiles" }), under = el("div", { class: "row" });
   const drawFree = () => {
     const words = find.value.toLowerCase().split(/\s+/).filter(Boolean), found = [];
-    for (const p of freeList) if (!tab.pack || p.id === tab.pack) p.models.forEach((m, i) => { const said = `${m} ${p.name}`.toLowerCase().replace(/_/g, " "); if (words.every((w) => said.includes(w))) found.push([p, m, i]); });
+    for (const p of freeList) if (tab.pack ? p.id === tab.pack : !tab.group || p.group === tab.group) p.models.forEach((m, i) => { const said = `${m} ${p.name} ${p.group}`.toLowerCase().replace(/_/g, " "); if (words.every((w) => said.includes(w))) found.push([p, m, i]); });
     grid.replaceChildren(...found.slice(0, shownFree).map(([p, m, i]) => {
       const key = `${p.id}/${m}`, label = spaced(m), rows = Math.ceil(p.models.length / 10), pic = el("span", { class: "sprite" });
       Object.assign(pic.style, { backgroundImage: `url("/free/${p.id}.webp")`, backgroundSize: `1000% ${rows * 100}%`, backgroundPosition: `${i % 10 / 9 * 100}% ${rows > 1 ? Math.floor(i / 10) / (rows - 1) * 100 : 0}%` });
@@ -451,8 +519,11 @@ PAGES.library = async (page) => {
   };
   const pack = freeList.find((p) => p.id === tab.pack), left = pack && pack.models.filter((m) => !have.has(`${pack.id}/${m}`)).length;
   const all = pack && left ? button(`Get all ${pack.models.length}`, () => busy(all, "Downloading", async () => { toast((await api("/api/run", { tool: "free", want: pack.id })).output.split("\n").pop()); await refresh(); })) : null;
-  page.append(find, pills([["", "Everything"], ...freeList.map((p) => [p.id, p.name])], tab.pack, (id) => { shownFree = 96; turn("pack")(id); }, "small"), all ? el("div", { class: "row" }, all) : "", grid, under,
-    el("p", { class: "soft" }, "Made by Kay Lousberg (KayKit) and Kenney, and given away for any use, no credit needed. Add downloads one to library/free on your PC."));
+  const groups = [...new Set(freeList.map((p) => p.group))].sort(), group = pack?.group || tab.group || "";
+  const jump = (to) => { shownFree = 96; Object.assign(tab, to); show("library"); };
+  page.append(find, pills([["", "Everything"], ...groups.map((g) => [g, g])], group, (id) => jump({ group: id, pack: "" }), "small"),
+    group ? pills([["", "All of it"], ...freeList.filter((p) => p.group === group).map((p) => [p.id, p.name, p.models.length])], tab.pack, (id) => jump({ group, pack: id }), "small") : "", pack?.about ? el("p", { class: "soft" }, `${pack.about}. By ${pack.by}.`) : "", all ? el("div", { class: "row" }, all) : "", grid, under,
+    el("p", { class: "soft" }, "Made by Kay Lousberg (KayKit), Kenney and Quaternius, and given away for any use, no credit needed. Add downloads one to library/free on your PC."));
   drawFree();
 };
 
@@ -797,7 +868,7 @@ PAGES.help = (page) => {
     part("How do I use it from my phone?", "In this folder, run `claude remote-control`, then scan the code with the Claude app. Your computer does the work and you can say yes or no from your phone. It's a separate chat from this one, and it needs a paid Claude plan."),
     part("Why won't they build yet?", "For a new game, a new look or new menus, they show you pictures first: the room and the main screen. Say yes in Chat, or press Yes on the pictures in **Review**, and they start. Small fixes don't need pictures. You can turn this off in **Settings** under Your AIs."),
     part("Can I use models I bought or downloaded?", "Yes. Go to **Library**, Your packs, and pick the .zip. They measure every model and make a picture of all of them, so the crew can search it. It stays on this computer. Check the pack's license before you use it in a public game."),
-    part("What does the expert shelf do?", "It's 298 skills and 3,700 notes from people who build Roblox games for a living, plus breakdowns of the hits. All of it is searchable under Crew, Brain. Each crew member reads the one that fits before they start. Then a different one scores the work, and anything under 8.5 out of 10 goes back.\n\nReading is always free. Running a script that came with a skill asks you first, unless you picked Automatic or Dangerous."),
+    part("What does the expert shelf do?", "It's 308 skills and 3,800 notes from people who build Roblox games for a living, plus breakdowns of the hits. All of it is searchable under Crew, Brain. Each crew member reads the one that fits before they start. Then a different one scores the work, and anything under 8.5 out of 10 goes back.\n\nReading is always free. Running a script that came with a skill asks you first, unless you picked Automatic or Dangerous."),
     part("Which AI should I use?", "Any of them can run everything. Pick who's in charge in **Settings**, or pick one for a single job in New task. If you switch in the middle of a chat, the new one reads what was said and carries on.\n\nYou can also mix them. On **Crew**, the menu under each member picks the AI they run on, like the modeler on ChatGPT and the scripter on Claude. The lead hands them their part, waits for the report and checks it. That works inside one job.\n\nWhoever leads, every crew member is a separate worker with their own guide, up to four at once. That uses more of your plan than one AI doing it all, and it comes out better.\n\nChatGPT can also paint. If it's signed in, anyone on the crew can ask it for concept art, even when Claude is in charge."),
     part("How do I get the key for live numbers?", "1. On the Creator Dashboard, make an API key for one game.\n2. Give it only `universe-analytics`, then `universe.analytics:read`.\n3. " + keyHow("ROBLOX_ANALYTICS_KEY") + "\n4. Close this app and open it again."),
     part("How do I let them upload models?", "Make an Open Cloud key with Assets read and write. Add `ROBLOX_ASSET_KEY` with the key and `ROBLOX_CREATOR` with `user:` and your user ID, or `group:` and the group's ID. Unless you picked Dangerous, they ask before each upload."),

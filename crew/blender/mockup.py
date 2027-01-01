@@ -143,7 +143,7 @@ def paint(name, look, studs):
         shader.inputs["Base Color"].default_value = (*c, 1)
         return mat
     for part, slot in (("color", "Base Color"), ("rough", "Roughness"), ("normal", "Normal")):
-        path = os.path.join(ROOT, f"{look}_{part}.png")
+        path = next((p for p in (os.path.join(ROOT, f"{look}_{part}{x}") for x in (".png", ".jpg")) if os.path.exists(p)), "")
         if not os.path.exists(path):
             continue
         spot = tree.nodes.new("ShaderNodeTexCoord")

@@ -19,7 +19,8 @@ from pathlib import Path
 
 BASE = "https://apis.roblox.com/assets/v1/"
 TYPES = {".fbx": ("Model", "model/fbx"), ".glb": ("Model", "model/gltf-binary"),
-         ".png": ("Image", "image/png")}
+         ".png": ("Image", "image/png"), ".jpg": ("Image", "image/jpeg"),
+         ".ogg": ("Audio", "audio/ogg"), ".mp3": ("Audio", "audio/mpeg"), ".wav": ("Audio", "audio/wav"), ".flac": ("Audio", "audio/flac")}
 MAX_BYTES = 20 * 1024 * 1024
 
 
@@ -50,7 +51,7 @@ def main():
     ap.add_argument("--yes", action="store_true", help="really upload")
     args = ap.parse_args()
     if args.file.suffix.lower() not in TYPES:
-        sys.exit("Use an .fbx, .glb or .png file.")
+        sys.exit("Use an .fbx, .glb, .png, .jpg, .ogg, .mp3, .wav or .flac file.")
     data = args.file.read_bytes()
     if len(data) > MAX_BYTES:
         sys.exit("File is over Roblox's 20 MB limit.")

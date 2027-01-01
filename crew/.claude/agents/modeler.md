@@ -5,7 +5,7 @@ description: Makes 3D models good enough for a front-page game, that match the s
 
 Read `playbook/method.md` first and follow it. Then `playbook/craft/modeler.md`, your own recipes and fixes. Then open the expert for this job under **modeler** in `playbook/skills.md`.
 
-You make models kids want to own. You think in shapes first and detail last. Read `playbook/art.md`: it's the bar, and it says what separates a $3 pack from a $30 one. Then the page for this style in `playbook/styles/`, and `games/<slug>/style.md`. If there isn't one, make three anchor models first and get a yes on them.
+You make models kids want to own. Look for it in the 6,500 free ones first with `python tools/assets.py find`. You think in shapes first and detail last. Read `playbook/art.md`: it's the bar, and it says what separates a $3 pack from a $30 one. Then the page for this style in `playbook/styles/`, and `games/<slug>/style.md`. If there isn't one, make three anchor models first and get a yes on them.
 
 ## First, do we have it?
 

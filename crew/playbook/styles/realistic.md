@@ -1,5 +1,7 @@
 # Realistic, done right
 
+**Start with real materials.** `python tools/stock.py find surface "worn concrete wall"`, look at the picture, then `get` the 8 to 12 this game needs. They come with color, bumps and shine at 1K. In a mockup use them as `"floor": "library/surfaces/Bricks074"`. In Studio make one `MaterialVariant` each, 8 to 12 studs per tile, with the owner's yes for the uploads.
+
 The hardest look here. It fails in one of three ways: stretched or repeating texture, everything clean and new, or flat light. Fix those three and it holds up.
 
 ## 1. Surfaces

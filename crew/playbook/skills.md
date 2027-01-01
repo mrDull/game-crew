@@ -1,6 +1,6 @@
 # Which expert to read
 
-The shelf in `data/shelf/` holds 298 skills and 3,700 notes. Read the one that fits, not the whole row. If the folder is empty, the owner hasn't downloaded it yet: say so once and work from the playbook.
+The shelf in `data/shelf/` holds 308 skills and 3,800 notes. Read the one that fits, not the whole row. If the folder is empty, the owner hasn't downloaded it yet: say so once and work from the playbook.
 
 Not here? `python tools/skill.py ask "question"` searches every note at once and gives the file and line. `python tools/skill.py find "words"` finds a skill. `python tools/skill.py note "<file>" "<heading>"` reads one part of a long note. A path ending in `/` is a folder: list it and open the one that fits.
 
@@ -126,6 +126,7 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 
 | Job | Read |
 |---|---|
+| Roblox's newer audio parts | `data/shelf/kogical/skills/roblox-audio/SKILL.md` |
 | Mix, ducking, the audio system | `data/shelf/rodesigner/skills/roblox-audio/SKILL.md` |
 | What sounds hits use and when | `data/shelf/topgames/06 SFX and Audio/SFX of Top Games.md` |
 | Why a sound feels good | `data/shelf/topgames/06 SFX and Audio/What Makes a Sound Satisfying.md` |
@@ -137,6 +138,7 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 
 | Job | Read |
 |---|---|
+| Improving a menu round by round | `data/shelf/kogical/skills/roblox-ui-iteration/SKILL.md` |
 | The simulator look with a ready kit and 1,022 icons. Start here | `data/shelf/studui/SKILL.md` |
 | Exact sizes and layouts for every screen | `data/shelf/guide/references/ui-screen-recipes.md` |
 | How 17 hit games lay theirs out | `data/shelf/rbxui/juegos/` |
@@ -155,6 +157,9 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 
 | Job | Read |
 |---|---|
+| Roblox's engine right now, what changed and what's retired | `data/shelf/engine/SKILL.md` |
+| Modern Luau | `data/shelf/kogical/skills/roblox-modern-luau/SKILL.md` |
+| What the server decides and what players see | `data/shelf/kogical/skills/roblox-replication/SKILL.md` |
 | Tested modules: saves, shop, eggs with odds, codes, daily, rebirth, quests, trading data | `data/shelf/lihfolk/skills/lihfolk-systems/SKILL.md` |
 | How to build almost any system | `data/shelf/guide/references/gameplay-systems-cookbook.md` |
 | Full worked builds with code | `data/shelf/lihfolk/LihFolk Vault V2/24 Worked Builds/` |
@@ -177,6 +182,7 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 
 | Job | Read |
 |---|---|
+| Testing a game with an AI, step by step | `data/shelf/workflow/skills/roblox-workflow/guides/03-playtesting.md` |
 | What feels flat | `data/shelf/juice/skills/juice-scan/SKILL.md` |
 | How to run a playtest | `data/shelf/guide/references/process-and-playtesting.md` |
 | Testing through Studio | `data/shelf/agentcode/skills/roblox-agent-studio/SKILL.md` |

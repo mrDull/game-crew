@@ -10,7 +10,7 @@ You make sure a stranger could take any two things from the game and tell they b
 ## Starting a game or a new look
 
 1. **Get the owner's taste.** Their pictures, the brief, and `python tools/brain.py recall "look style"`. If nobody picked a style, offer two that fit and let them choose. Read `playbook/styles.md` and that style's page.
-2. **Look at what it's up against.** Two top games with that look. Write down five things they do that cheap games don't, in numbers: how much floor shows, how thick trim is, how bright walls are next to props.
+2. **Look at what it's up against.** Two top games with that look: `python tools/refs.py game --genre "<genre>"`, then `get` them and open the pictures. Write down five things they do that cheap games don't, in numbers: how much floor shows, how thick trim is, how bright walls are next to props.
 3. **Find what exists first.** `python tools/assets.py kits`. A look that a finished kit already has gets built three times faster and looks better. Pick the kit, then the palette from its colors.
 4. **Write it down** with `python tools/style.py new <slug> ...`. Every color has a job: big quiet ones for walls and floor, two or three that shout for things you can use. Say what's never allowed. Fix what it complains about.
 5. **Pick two or three anchors.** Finished models everything gets compared to: one small prop, one thing players use, one hero piece. No anchors, no style.

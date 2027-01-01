@@ -44,6 +44,8 @@ PACKS = [
     ("voxel", "Likecheese67/voxel-skills", "5a39b558fba74750eba9c4a80de0fc76f4536d18", "skills", ["voxel-creatures", "voxel-items", "voxel-objects", "voxel-creatures-vfx"], "MIT", []),
     ("roblox-lighting", "cramjah-coder/Roblox-Lighting-CLAUDE-SKILL-Eureka-", "35d6e6cf9b9c4de30be52181fc76eb1ce167a4fb", "", None, "MIT", []),
     ("roblox-icon-generator", "mvvthw/roblox-icon-generator", "73381dd37d5b229dbc9cc4e087afda44ec2b8a43", "", None, "MIT", []),
+    ("kogical", "kogical/roblox-skills", "d3de49cb08a2bfe3b9afeca8c16c99d1e3a860d4", "skills", ["roblox-modern-luau", "roblox-replication", "roblox-ui-guidelines", "roblox-ui-iteration", "roblox-audio", "roblox-input",
+        "roblox-character-controller", "roblox-server-authority"], "MIT", []),
     ("unslop", "SalvatoreCampagnese/unslop-skill", "d16fe29e08bd285d611f7a40138e36bdbe809b68", "", None, "MIT", []),
 ]
 NOTES = {".md", ".py", ".json", ".csv", ".txt"}  # the vault without its pictures and 3D files
@@ -69,10 +71,12 @@ WHOLE = [
     ("course", "MintCodes/roblox-dev-skills", "5e7aece20f4847c3f6eb5672fa529575b9ca3596", "MIT", ["skills", "guide"], False),
     ("grill", "Matt-Hulme/grill-my-game", "45e6b72039f3d512fa255e859a6ef545206df6cc", "MIT", ["skills"], False),
     ("mechanics", "luisMDev/game-mechanics-skill", "eef5c8ddcffeb66da4910e3df7bcb800bcd77024", "free on GitHub", ["skills"], False),
+    ("engine", "MSayib/roblox-dev-skill", "46cc55d07eacb6e665b8d290f4fec8e2ca7ddcfb", "MIT", ["SKILL.md", "references"], False),
+    ("workflow", "zawarudoovaheaven/roblox-workflow-skills", "a79a76a327b446a5187eb015642b6d0b3e0f951d", "MIT", ["skills/roblox-workflow"], False),
     ("town", "laSenu/roblox-in-this-town", "b1352660e291d26fcbdec57e0034c7c5a4732382", "MIT", ["SKILL.md", "references"], False),
 ]
 KEEP = NOTES | {".luau", ".lua", ".png", ".jpg", ".jpeg"}
-VERSION = "4 " + " ".join(p[2][:7] for p in PACKS + WHOLE)
+VERSION = "5 " + " ".join(p[2][:7] for p in PACKS + WHOLE)
 
 
 def fetch(url):

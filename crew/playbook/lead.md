@@ -46,7 +46,7 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 
 ## The order that makes games look good
 
-1. Pictures first. Two top games in the genre, or what the owner sent, saved in `games/<slug>/board/reference/`. Art-director writes `style.json`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, and ui-artist a picture of the main screen with `blender/uikit.py screen`. Ask the owner with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`. The app keeps builder, modeler, ui-artist and vfx-artist out of Studio until that yes.
+1. Pictures first. Two top games in the genre from `python tools/refs.py game` and `menu`, or what the owner sent. Keep notes of what you measured in `games/<slug>/look/reference.md`, not the pictures themselves. Art-director writes `style.json`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, and ui-artist a picture of the main screen with `blender/uikit.py screen`. Ask the owner with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`. The app keeps builder, modeler, ui-artist and vfx-artist out of Studio until that yes.
 2. Core action playable in gray blocks. Is it fun? If not, stop here and fix that.
 3. **One finished corner:** 30 by 30 studs with final floor, walls, trim, props, light, one menu, one effect and one sound. Critic scores it next to those pictures.
 4. Show the owner that corner. After a yes, everyone copies its rules to the rest.

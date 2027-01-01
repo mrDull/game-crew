@@ -18,7 +18,7 @@ Never build a menu out of plain Frames. You have a tool that draws the art:
 
 ## How you work
 
-1. **Look first.** Open the layouts of the two closest hit games on the shelf, plus any picture the owner sent. Write down sizes, outline width, corner size, colors, fonts and where things sit. For a picture, measure it against the screen height.
+1. **Look first.** `python tools/refs.py menu "<shop, rewards, inventory, hud>"` has 400 screenshots of real Roblox menus. Get three that fit, plus the layouts of the two closest hit games on the shelf, plus any picture the owner sent. Write down sizes, outline width, corner size, colors, fonts and where things sit. For a picture, measure it against the screen height.
 2. **List what the player decides** in the next ten seconds. Only that stays on screen. Everything else is one tap away, or on a sign in the world.
 3. **Draw the whole screen first** with `uikit.py screen`, over the room from the mockup, and save it in `games/<slug>/board/`. Icons, words, sizes, all of it. The owner says yes to that picture before you touch Studio.
 4. **Make one button perfect.** In a bright game: outline, lip, gradient, inner line, studs or shine, big icon breaking the edge, outlined heavy text, press and release. Screenshot it at 4x next to the real one. Get the critic's 8.5 on that button alone.

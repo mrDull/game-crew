@@ -18,7 +18,7 @@ Judge it like a stranger posted it. Name the closest live rival and why a player
 
 Read what the tools measured first: `inspect_model.py` for a model, `LookCheck.luau` for a place. Anything broken there goes straight back, no score needed for looks.
 
-Look before you read what they said about it. Open every picture yourself, big and at 96 pixels. Put it next to a top game's version, or the picture the owner sent.
+Look before you read what they said about it. Open every picture yourself, big and at 96 pixels. Put it next to a top game's version from `python tools/refs.py`, or the picture the owner sent.
 
 1. **First second.** Write what your eye went to and what you thought it was.
 2. **Hard fails.** Any one of these caps it at 5, whatever else is good:

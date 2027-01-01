@@ -27,6 +27,8 @@ from crew import Crew
 from store import APP, DATA, PICTURES, ROOT, UserError, load
 from window import installed
 
+for kind, end in (("audio/ogg", ".ogg"), ("audio/flac", ".flac"), ("audio/wav", ".wav"), ("image/webp", ".webp")):  # Windows doesn't always know these
+    mimetypes.add_type(kind, end)
 VERSION = installed()  # what this copy started as, even if the files change under it
 PORT = int(os.environ.get("STUDIO_PORT", "4747"))
 LINK = DATA / "link.txt"
@@ -241,6 +243,10 @@ def run_tool(body):
             raise UserError("That pack is gone.")
         shutil.rmtree(ROOT / "library" / "packs" / gone["id"])
         return {"output": f"Removed {gone['name']}."}
+    elif tool == "stock":
+        if not desk.tool("stock").by_id(str(body.get("want")))[0]:
+            raise UserError("That isn't on the list.")
+        args = ["stock.py", "get", str(body["want"])]
     elif tool == "live":
         if not re.fullmatch(r"\d{1,20}", str(body.get("universe", ""))):
             raise UserError("Enter the universe ID. It's only numbers.")
@@ -334,6 +340,15 @@ class Handler(BaseHTTPRequestHandler):
                                   [("Content-Security-Policy", policy)])
             if url.path in STATIC:
                 return self.reply(200, (APP / url.path[1:]).read_bytes(), STATIC[url.path])
+            if url.path.startswith("/free/") and re.fullmatch(r"/free/[a-z0-9-]+\.webp", url.path):  # the bigger ones come from GitHub once
+                found = desk.tool("stock").picture(url.path[6:])
+                return self.send_file(found) if found else self.reply(404, {"error": "No picture."})
+            if url.path == "/api/stock":
+                return self.reply(200, desk.stock(query.get("kind", ""), query.get("q", "")[:200]))
+            if url.path == "/api/listen":
+                return self.send_file(desk.listen(query.get("id", "")))
+            if url.path == "/api/ref":
+                return self.send_file(desk.reference(query.get("id", ""), int(query.get("n", "0"))))
             if url.path == "/api/state":
                 return self.reply(200, state())
             if url.path == "/api/seen":

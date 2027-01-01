@@ -292,7 +292,7 @@ def tool(name):
     return __import__(name)
 
 
-PACKS = {"lihfolk": "LihFolk vault", "topgames": "Hit game breakdowns", "guide": "Roblox building guide", "vfxmith": "Studied effects", "course": "Full Roblox course", "blender5": "Blender", "craft": "Game design craft",
+PACKS = {"kogical": "Current Luau", "engine": "Engine right now", "workflow": "Testing with AI", "lihfolk": "LihFolk vault", "topgames": "Hit game breakdowns", "guide": "Roblox building guide", "vfxmith": "Studied effects", "course": "Full Roblox course", "blender5": "Blender", "craft": "Game design craft",
          "gamestack": "Studio methods", "rbxui": "Hit game menus", "studui": "Stud menus", "robrain": "Roblox brain", "rodesigner": "RoDesigner", "syphodev": "SyphoDev", "oddblock": "Oddblock", "el4cteo": "Engineering",
          "moves": "Moves and hits", "voxel": "Voxel art", "ash": "Business", "gates": "Quality gates", "juice": "Game feel", "playbook": "Our playbook", "games": "Your games", "reports": "Research"}
 
@@ -438,6 +438,45 @@ def packs():
     """Packs the owner added."""
     return [{"id": home.name, "name": pack["name"], "license": pack["license"], "guessed": pack["guessed"], "by": pack["by"],
              "models": [{"n": m["n"], "path": (home / m["f"]).relative_to(ROOT).as_posix(), "s": [round(v * pack["scale"], 1) for v in m["s"]]} for m in pack["models"]]} for pack, home in tool("assets").own_packs()]
+
+
+def stock(kind, text):
+    """Search results for the Library page."""
+    shop = tool("stock")
+    if kind in shop.KINDS:
+        return [{k: a.get(k) for k in ("id", "name", "about", "by", "color", "sheet", "row", "col", "kb")} for a in shop.find(kind, text, 60)]
+    refs = tool("refs")
+    if kind in refs.KINDS:
+        return [{**{k: a.get(k) for k in ("id", "name", "about", "by", "genre", "sub", "visits", "playing", "note", "url", "kind")}, "many": len(a.get("pics") or [1])} for a in refs.find(kind, text, "", 48)]
+    raise UserError("Pick a kind.")
+
+
+def listen(one):
+    """Gets a sound so it can be played, without adding it to the library."""
+    shop = tool("stock")
+    a, kind = shop.by_id(str(one))
+    if not a or kind not in ("sound", "music"):
+        raise UserError("That sound isn't on the list.")
+    folder = DATA / "listen"
+    for old in sorted(folder.iterdir(), key=lambda f: -f.stat().st_mtime)[80:] if folder.exists() else []:
+        old.unlink(missing_ok=True)
+    try:
+        return shop.grab(a, kind, folder)[0]
+    except (OSError, ValueError) as err:
+        raise UserError(f"Couldn't get it: {err}")
+
+
+def reference(one, number):
+    """One picture of a real game, kept on this computer after the first look."""
+    refs = tool("refs")
+    a = next((x for x in refs.shelf()["items"] if x["id"] == one and x["kind"] != "post"), None)
+    if not a:
+        raise UserError("That picture isn't on the list.")
+    try:
+        found = refs.pictures(a)
+    except OSError as err:
+        raise UserError(f"Couldn't get it: {err}")
+    return found[min(max(number, 0), len(found) - 1)]
 
 
 def free_have():
