@@ -29,6 +29,11 @@ def unpack():
                     continue
             elif short.startswith(("library/", "reports/")) and short in had.get("files", {}):
                 continue  # you deleted it
+            try:
+                if target.read_bytes() == data:
+                    continue  # nothing new, so its date stays too. A new date would look like new work
+            except OSError:
+                pass
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         mark.parent.mkdir(parents=True, exist_ok=True)

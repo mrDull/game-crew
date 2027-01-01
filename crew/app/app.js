@@ -214,7 +214,7 @@ const menu = (open) => { document.body.classList.toggle("menu-open", open); $("s
 $("menu").addEventListener("click", () => menu(!document.body.classList.contains("menu-open")));
 $("shade").addEventListener("click", () => menu(false));
 document.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") { ev.preventDefault(); jump(); } });
-document.addEventListener("visibilitychange", () => { document.body.classList.toggle("asleep", document.hidden); if (!document.hidden) document.title = "Game Crew"; });
+document.addEventListener("visibilitychange", () => { document.body.classList.toggle("asleep", document.hidden); if (!document.hidden) document.title = "Afterdark"; });
 addEventListener("resize", () => { slide($("nav")); if (!$("sub").hidden) slide($("sub")); });
 document.fonts.ready.then(() => { slide($("nav")); if (!$("sub").hidden) slide($("sub")); });
 // A little burst when you say yes to something.

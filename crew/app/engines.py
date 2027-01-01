@@ -96,7 +96,7 @@ def models():
         stopping, proc = False, None
     talk = Talk(Nobody(), [*how, "app-server"], {**os.environ}, {})
     try:
-        talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Game Crew", "version": "1"}}, lambda m: None, 20)
+        talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Afterdark", "version": "1"}}, lambda m: None, 20)
         talk.say({"method": "initialized"})
         found = talk.ask("model/list", {}, lambda m: None, 20).get("data") or []
         return [{"id": m["id"], "name": m.get("displayName") or m["id"], "about": m.get("description") or ""} for m in found if m.get("id") and not m.get("hidden")]
@@ -145,7 +145,7 @@ def spell_out(text):
 
 GATE = "game_crew"  # its own name, so it can't be mixed up with a Studio connection the owner already has
 ALONE = """
-You're working in the owner's Game Crew app, in the folder {root}. Some of these notes were written for Claude Code. This is what's different for you:
+You're working in the owner's Afterdark app, in the folder {root}. Some of these notes were written for Claude Code. This is what's different for you:
 - Where a note says to use the Agent or Task tool, use `hand_off`. It starts that crew member as a real separate worker who reads their own guide, and gives you their report.
 - Skills are files. `playbook/skills.md` says which one fits a job and where it is. `python tools/skill.py find "words"` finds the rest, and `python tools/skill.py ask "question"` searches every note at once.
 - Reach Roblox Studio only through the `game_crew` tools, if you see them. Any other Studio connection skips the owner's rules.
@@ -281,7 +281,7 @@ class Painter:
     def paint(self, prompt, pictures=()):
         self.talk = talk = Talk(self.run, [*find("chatgpt"), "app-server"], {**os.environ}, {})
         try:
-            talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Game Crew", "version": "1"}}, self.hear)
+            talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Afterdark", "version": "1"}}, self.hear)
             talk.say({"method": "initialized"})
             thread = talk.ask("thread/start", {"cwd": str(ROOT), "approvalPolicy": "untrusted", "sandbox": "read-only", "ephemeral": True,
                                                "developerInstructions": "Make exactly one picture with your image generation tool, right away. Don't run commands, read files, ask questions or write anything else."}, self.hear)
@@ -337,7 +337,7 @@ class ChatGPT(Other):
         command, args, env = self.gate()
         self.talk = talk = Talk(run, [*find("chatgpt"), "app-server"], {**os.environ}, {})
         self.items, self.result = {}, None
-        talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Game Crew", "version": "1"}}, self.hear)
+        talk.ask("initialize", {"clientInfo": {"name": "game_crew", "title": "Afterdark", "version": "1"}}, self.hear)
         talk.say({"method": "initialized"})
         account = talk.ask("account/read", {}, self.hear)
         if account.get("requiresOpenaiAuth") and not account.get("account"):
@@ -435,7 +435,7 @@ class ChatGPT(Other):
             return {"action": "accept" if self.may(f"mcp__{p.get('serverName')}__use", {"message": p.get("message")}) else "decline", "content": {}}
         if method == "item/permissions/requestApproval":
             return {"permissions": {}}
-        raise UserError("Game Crew doesn't do that.")
+        raise UserError("Afterdark doesn't do that.")
 
 
 class Gemini(Other):
@@ -445,7 +445,7 @@ class Gemini(Other):
         command, args, env = self.gate()
         self.talk = talk = Talk(run, find("gemini"), {**os.environ}, {"jsonrpc": "2.0"})
         self.said, self.thought, self.quiet, self.tools = "", "", True, {}
-        hello = talk.ask("initialize", {"protocolVersion": 1, "clientInfo": {"name": "game-crew", "title": "Game Crew", "version": "1"},
+        hello = talk.ask("initialize", {"protocolVersion": 1, "clientInfo": {"name": "game-crew", "title": "Afterdark", "version": "1"},
                                         "clientCapabilities": {"fs": {"readTextFile": False, "writeTextFile": False}, "terminal": False}}, self.hear)
         can = hello.get("agentCapabilities") or {}
         servers = [{"name": GATE, "command": command, "args": args, "env": [{"name": k, "value": v} for k, v in env.items()]}]

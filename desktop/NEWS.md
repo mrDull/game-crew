@@ -1,3 +1,3 @@
-- **Studio's built-in AI is off.** Your crew can't use it for models, scenes, textures or animation anymore, in any mode. They make things properly instead.
-- **See a room in Studio before uploading anything.** Once you say yes to the pictures, the whole room shows up in Studio with its real shapes, sizes and colors. Upload only when you like it.
-- **Less waste.** Big scripts go straight from the file into Studio, so they stop eating your AI limits.
+- **New name: Afterdark.** Same app, new name and icon. All your games and settings stay.
+- **A No stays a No.** Things you turned down kept coming back in Review after every update. Fixed. The sample models that come with the app don't show up there anymore either.
+- **Get new ideas makes sense now.** Every choice says what it means.

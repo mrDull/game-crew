@@ -1,5 +1,5 @@
 "use strict";
-// The Game Crew window. Starts the app behind it with the Python that comes along, and shows it.
+// The Afterdark window. Starts the app behind it with the Python that comes along, and shows it.
 const { app, BrowserWindow, Menu, dialog, net, shell, session, screen } = require("electron");
 const { spawn } = require("child_process");
 const fs = require("fs");
@@ -9,9 +9,11 @@ const update = require("./update");
 
 const MAC = process.platform === "darwin", WIN = process.platform === "win32";
 const extra = app.isPackaged ? process.resourcesPath : process.env.GAMECREW_EXTRA;
-const home = path.join(app.getPath("home"), "Game Crew");
+// It used to be called Game Crew. Whoever had it then keeps their folders, so no games or settings move.
+const kept = (folder) => path.join(folder, fs.existsSync(path.join(folder, "Game Crew", ...(folder === app.getPath("home") ? ["data"] : []))) ? "Game Crew" : "Afterdark");
+const home = kept(app.getPath("home"));
 const python = process.env.GAMECREW_PYTHON || path.join(extra, "python", ...(WIN ? ["python.exe"] : ["bin", "python3.13"]));
-app.setPath("userData", path.join(app.getPath("appData"), "Game Crew"));
+app.setPath("userData", kept(app.getPath("appData")));
 app.setAppUserModelId("local.gamecrew.app");  // its own spot in the Windows taskbar
 
 const came = path.join(extra, "kit.pyz"), updates = path.join(app.getPath("userData"), "updates"), feed = (!app.isPackaged && process.env.GAMECREW_FEED) || update.FEED;
@@ -35,7 +37,7 @@ function begin(kit) {
 /** Something to look at while an update downloads. */
 function say(text) {
   if (splash) return;
-  splash = new BrowserWindow({ width: 360, height: 150, frame: false, resizable: false, backgroundColor: "#08090c", title: "Game Crew", webPreferences: { sandbox: true, javascript: false } });
+  splash = new BrowserWindow({ width: 360, height: 150, frame: false, resizable: false, backgroundColor: "#08090c", title: "Afterdark", webPreferences: { sandbox: true, javascript: false } });
   splash.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(`<body style="margin:0;height:100vh;display:grid;place-items:center;background:#08090c;color:#eceef3;font:600 18px system-ui">${text}`));
 }
 
@@ -84,7 +86,7 @@ async function mayLeave() {
   let state;
   try { state = await call("GET", "/api/state"); } catch { return true; }
   if (state.active.length || state.auto.on) {
-    const { response } = await dialog.showMessageBox(win, { type: "question", message: "The crew is still working.", detail: "They can keep going with the window closed. Open Game Crew again any time to see how it's going.",
+    const { response } = await dialog.showMessageBox(win, { type: "question", message: "The crew is still working.", detail: "They can keep going with the window closed. Open Afterdark again any time to see how it's going.",
       buttons: ["Let them keep going", "Pause them and quit", "Cancel"], defaultId: 0, cancelId: 2, noLink: true });
     if (response === 2) return false;
     if (response === 0) return true;
@@ -103,7 +105,7 @@ function where() {
 }
 
 function open() {
-  win = new BrowserWindow({ ...where(), minWidth: 420, minHeight: 480, title: "Game Crew", backgroundColor: "#08090c", show: false, autoHideMenuBar: true,
+  win = new BrowserWindow({ ...where(), minWidth: 420, minHeight: 480, title: "Afterdark", backgroundColor: "#08090c", show: false, autoHideMenuBar: true,
     ...(MAC ? {} : { icon: path.join(extra, "app.png") }), webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: MAC } });
   win.once("ready-to-show", () => win.show());
   // Only the app itself loads in here. Links go to your normal browser.
@@ -136,14 +138,14 @@ else {
     session.defaultSession.setPermissionCheckHandler((wc, permission) => fine(wc, permission));
     let shellToo = "";
     try { shellToo = await start(); } catch (err) {
-      dialog.showErrorBox("Game Crew couldn't start", `${err.message}\n\nThe log is in ${path.join(home, "data", "app.log")}`);
+      dialog.showErrorBox("Afterdark couldn't start", `${err.message}\n\nThe log is in ${path.join(home, "data", "app.log")}`);
       leaving = true;
       return app.quit();
     }
     open();
     splash?.destroy();
     if (shellToo) win.webContents.once("did-finish-load", async () => {
-      const { response } = await dialog.showMessageBox(win, { message: "There's a new Game Crew app.", detail: "This update changes the app itself, so it has to be downloaded again. Your games and settings stay.", buttons: ["Open the download page", "Later"], defaultId: 0, cancelId: 1, noLink: true });
+      const { response } = await dialog.showMessageBox(win, { message: "There's a new Afterdark app.", detail: "This update changes the app itself, so it has to be downloaded again. Your games and settings stay.", buttons: ["Open the download page", "Later"], defaultId: 0, cancelId: 1, noLink: true });
       if (response === 0) shell.openExternal("https://github.com/mrDull/game-crew/releases/latest");
     });
   });

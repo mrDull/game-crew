@@ -1,16 +1,16 @@
-# Game Crew
+# Afterdark
 
-An AI crew that makes Roblox games on your PC, built around one goal: high quality games people keep playing. They find an idea worth making, build it in Roblox Studio, test it, and keep improving it from real numbers. It uses your own Claude plan.
+AI automation for Roblox Studio. An AI crew that makes Roblox games on your computer, built around one goal: high quality games people keep playing. They find an idea worth making, build it in Roblox Studio, test it, and keep improving it from real numbers. It uses your own Claude plan.
 
 ## Setup
 
-**Windows:** Unzip `Game Crew Windows.zip`, keep the folder somewhere permanent and open `Game Crew.exe` in it. To keep it in your taskbar, right-click its icon there and pick Pin to taskbar.
+**Windows:** Unzip `Afterdark Windows.zip`, keep the folder somewhere permanent and open `Afterdark.exe` in it. To keep it in your taskbar, right-click its icon there and pick Pin to taskbar.
 
-**Mac (Apple chip):** Unzip `Game Crew Mac.zip`, drag Game Crew to Applications and open it. The first time, macOS blocks it because it isn't from a registered Apple developer. Go to System Settings, Privacy & Security, scroll down and press Open Anyway.
+**Mac (Apple chip):** Unzip `Afterdark Mac.zip`, drag Afterdark to Applications and open it. The first time, macOS blocks it because it isn't from a registered Apple developer. Go to System Settings, Privacy & Security, scroll down and press Open Anyway.
 
-Everything it makes goes in the `Game Crew` folder in your home folder. It brings its own Python. Then:
+Everything it makes goes in the `Afterdark` folder in your home folder. If you had it back when it was called Game Crew, it keeps using your `Game Crew` folder. It brings its own Python. Then:
 
-1. In Game Crew, open Settings. Next to Claude, ChatGPT or Gemini, press Install, then Sign in. One is enough.
+1. In Afterdark, open Settings. Next to Claude, ChatGPT or Gemini, press Install, then Sign in. One is enough.
 2. In Roblox Studio, open a game, then Assistant Settings > MCP Servers, and turn on Studio as an MCP server.
 3. Back in Settings, press Check now. It should say Roblox Studio is connected and name your open game.
 
@@ -126,7 +126,7 @@ Growth needs snapshots over time. Autopilot takes one every 6 hours. You can als
 
 ## Meshy (optional)
 
-For models that are hard to build in Blender. Studio's built-in AI is turned off in Game Crew, because what it makes isn't good enough. Meshy can work from concept art and hit a triangle target, but needs a paid plan for its API key.
+For models that are hard to build in Blender. Studio's built-in AI is turned off in Afterdark, because what it makes isn't good enough. Meshy can work from concept art and hit a triangle target, but needs a paid plan for its API key.
 
 ```powershell
 npx add-mcp @meshy-ai/meshy-mcp-server --env 'MESHY_API_KEY=${MESHY_API_KEY}'

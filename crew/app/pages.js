@@ -255,8 +255,12 @@ PAGES.review = (page) => {
 
 const SCORES = { fun: "Fun", back: "Come back", money: "Earns", build: "Easy to build" };
 const LOOKS = [["Chunky studs", "Bricks, bold colors, classic Roblox"], ["Cute and rounded", "Soft shapes, bright, a bit silly"], ["Realistic", "Real materials and moody light"], ["Low poly", "Big flat shapes, calm colors"], ["Painted fantasy", "Hand-painted stone, wood and magic"], ["Anime", "Clean shapes, huge sky, strong colors"], ["Voxel", "Everything from little cubes"], ["Cozy pastel", "Soft, warm and calm"], ["Old Roblox", "Classic bricks and studs"]];
-const GENRES = ["Simulator", "Tycoon", "Horror", "Roleplay", "Party", "Obby", "Survival", "Fighting", "Racing", "Puzzle", "Co-op", "Shooter"];
-const MUST = ["Games like it already earn", "Quick to build", "Better with friends", "Great on phones", "Nobody's done it to death", "Funny to watch"];
+// What the crew is told, what you see, and what it means.
+const GENRES = [["Simulator", "Simulator", "Collect, upgrade, repeat. Numbers keep going up"], ["Tycoon", "Tycoon", "Build a business and earn cash"], ["Horror", "Horror", "Scary. Hide, run, escape"], ["Roleplay", "Roleplay", "Pretend to be someone: a cop, a parent, a student"],
+  ["Party", "Party", "Short, silly rounds with a big group"], ["Obby", "Obby", "Jump through an obstacle course"], ["Survival", "Survival", "Stay alive as it gets harder"], ["Fighting", "Fighting", "Beat other players or monsters up close"],
+  ["Racing", "Racing", "Cars, bikes, or getting there first"], ["Puzzle", "Puzzle", "Figure things out to move on"], ["Co-op", "Team up", "Friends work together to win"], ["Shooter", "Shooter", "Guns and aiming"]];
+const MUST = [["like games that already earn well", "Proven to make money", "Similar games are earning Robux right now"], ["quick to build", "Fast to make", "Small enough to finish soon"], ["better with friends", "More fun with friends", "Gives people a reason to invite others"],
+  ["great on phones", "Easy to play on a phone", "Big buttons, simple controls"], ["something that hasn't been done to death", "Something new", "Not a copy of what everyone's already playing"], ["funny to watch in short clips", "Good for TikTok", "Has funny moments people want to record"]];
 
 const meters = (p) => el("dl", { class: "meters" }, ...Object.entries(SCORES).filter(([k]) => p.scores[k] != null).map(([k, label]) => el("div", {}, el("dt", {}, label), el("dd", {}, el("meter", { min: 0, max: 10, value: p.scores[k], "aria-label": label }), ` ${p.scores[k]}`))));
 const IDEA = { approved: "You said yes", building: "Being built", declined: "You passed", changes: "Being reworked", mine: "Your idea" };
@@ -309,8 +313,12 @@ function ownIdea(fill = "") {
   const box = dialog("start", el("h2", {}, "Your own idea"), field("Name", name), field("In one line", hook), field("What do you do in it? (you can skip this)", play), el("div", { class: "row" }, button("Score it", () => keep(true), "main"), button("Just save it", () => keep(false)), button("Cancel", () => box.close(), "plainer")));
 }
 
-const chips = (key, items, most = 99) => { const on = drafts[key] ??= []; return el("div", { class: "pills small" }, ...items.map((g) => el("button", { type: "button", "aria-pressed": String(on.includes(g)), onclick: (ev) => {
-  if (on.includes(g)) on.splice(on.indexOf(g), 1); else if (on.length < most) on.push(g); ev.currentTarget.setAttribute("aria-pressed", String(on.includes(g))); } }, g))); };
+// Things you can turn on and off: [what the crew is told, what you see, what it means].
+const chips = (key, items, most = 99) => { const on = drafts[key] ??= []; return el("div", { class: "choices" }, ...items.map(([value, label, means]) =>
+  el("button", { type: "button", "aria-pressed": String(on.includes(value)), onclick: (ev) => {
+    if (on.includes(value)) on.splice(on.indexOf(value), 1); else if (on.length < most) on.push(value); else return toast(`You can pick ${most}. Turn one off first.`);
+    ev.currentTarget.setAttribute("aria-pressed", String(on.includes(value))); } }, el("strong", {}, label), el("small", {}, means)))); };
+const choose = (title, hint, body) => el("div", { class: "choose", role: "group", "aria-label": title }, el("h3", {}, title), el("p", { class: "soft" }, hint), body);
 
 PAGES.ideas = (page) => {
   const by = (...s) => state.ideas.filter((i) => s.includes(i.status));
@@ -320,12 +328,13 @@ PAGES.ideas = (page) => {
   const like = draft("like", el("input", { type: "text", maxLength: 200, placeholder: "Up to five games, any ones" }));
   const more = draft("more", el("input", { type: "text", maxLength: 300, placeholder: "2 to 4 players, nothing scary" }));
   const find = button(looking ? "They're looking now" : "Find my next game", () => busy(find, "Starting", async () => {
-    const parts = [drafts.genres.length ? "Genres: " + drafts.genres.join(", ") : "", drafts.must.length ? "Every idea must be: " + drafts.must.join("; ").toLowerCase() : "", like.value ? "The owner likes these games: " + like.value : "", more.value].filter(Boolean);
+    const parts = [drafts.genres.length ? "Genres: " + drafts.genres.join(", ") : "", drafts.must.length ? "Every idea must be: " + drafts.must.join("; ") : "", like.value ? "The owner likes these games: " + like.value : "", more.value].filter(Boolean);
     await startJob("/ideas " + parts.join(". "), "Find my next game" + (parts.length ? ": " + parts.join(". ") : ""), "trend-scout");
-    toast("They're on it. Ideas show up here when the critic is done with them."); }), "main");
+    drafts.finding = false; toast("They're on it. Ideas show up here when the critic is done with them."); }), "main");
   find.disabled = looking;
-  page.append(el("details", { class: "panel find", open: !state.ideas.length }, el("summary", {}, "Get new ideas"), el("p", {}, "What kind of game? Skip it to see anything."), chips("genres", GENRES, 4), el("p", {}, "Every idea has to be"), chips("must", MUST),
-    el("div", { class: "cols" }, field("Games you like", like), field("Anything else?", more)), find));
+  page.append(el("details", { class: "panel find", open: drafts.finding ??= !state.ideas.length }, el("summary", { onclick: (ev) => { drafts.finding = !ev.currentTarget.parentElement.open; } }, "Get new ideas"), el("p", { class: "soft" }, "All of this is optional. Leave it empty and they'll surprise you."),
+    choose("What type of game?", "Pick up to 4, or none.", chips("genres", GENRES, 4)), choose("What matters most to you?", "Every idea they pitch will fit all the ones you pick.", chips("must", MUST)),
+    el("div", { class: "cols" }, field("Games you already like", like), field("Anything else they should know?", more)), find));
   page.append(pills([["new", "Needs you", sets.new.length], ["changes", "Being reworked", sets.changes.length], ["approved", "You said yes", sets.approved.length], ["mine", "Your ideas", sets.mine.length], ["old", "You passed"]], tab.ideas, turn("ideas")));
   const list = sets[tab.ideas];
   if (!list.length) return page.append(empty("designer", tab.ideas === "new" ? (looking ? "They're checking the charts and arguing about ideas." : "No ideas waiting. Ask for some above.") : "Nothing here yet."));
@@ -822,7 +831,7 @@ PAGES.improve = (page) => {
 
 const TRUST = [["ask", "Ask every time", "They can look around and search. Every file, command and change to your game waits for your yes."],
   ["normal", "Normal", "They make models and build in Studio on their own. Uploads, store models, credits and new commands ask."],
-  ["auto", "Automatic", "Also store models, credits, files in the Game Crew folder and the scripts that come with the expert shelf. Uploads, new commands and files anywhere else still ask."],
+  ["auto", "Automatic", "Also store models, credits, files in its own folder and the scripts that come with the expert shelf. Uploads, new commands and files anywhere else still ask."],
   ["danger", "Dangerous", "Never asks. They can run any command, change or delete any file on this computer, upload and spend credits."]];
 function setTrust(id) {
   const go = () => act("/api/settings", { trust: id });
@@ -855,7 +864,7 @@ PAGES.settings = (page) => {
       flip("updates", "Get the newest version when I open the app")),
     el("section", { class: "panel" }, el("h2", {}, "How it looks"), el("div", { class: "cols" }, field("Your name", who), choose("theme", "Colors", [["sea", "Dark"], ["night", "Pure black"], ["day", "Light"]]), choose("text", "Text size", [["small", "Small"], ["normal", "Normal"], ["big", "Big"]]), choose("motion", "Movement", [["full", "Lively"], ["calm", "Calm"]])), flip("sounds", "Play a sound when they finish or need me"), ping),
     el("section", { class: "panel" }, el("div", { class: "row spread" }, el("h2", {}, "What's connected"), look), has(state.setup.blender, "Blender", "Get it from blender.org"), has(checked?.studio.ok ?? state.studio, "Roblox Studio", checked?.studio.text || "Press Check now"), has(state.setup.skills, "Expert shelf", "Download them from Home"), has(state.setup.ffmpeg, "ffmpeg, for clips", state.setup.os === "mac" ? "Run: brew install ffmpeg" : "Run: winget install Gyan.FFmpeg"),
-      has(state.keys.live, "Key for live numbers", "Help shows how"), has(state.keys.upload, "Key for uploading models", "Help shows how"), el("p", { class: "soft" }, "Keys stay on your computer as environment variables. This app never shows or saves them."), el("div", { class: "row" }, button("Close Game Crew", async () => { if (!confirm("Close Game Crew? Anything they're doing is paused.")) return; await api("/api/quit", {}); document.body.replaceChildren(el("p", { class: "bye" }, "Game Crew is closed. You can close this window.")); if (/Electron/.test(navigator.userAgent)) location.href = "gamecrew:close"; }, "plainer"))));
+      has(state.keys.live, "Key for live numbers", "Help shows how"), has(state.keys.upload, "Key for uploading models", "Help shows how"), el("p", { class: "soft" }, "Keys stay on your computer as environment variables. This app never shows or saves them."), el("div", { class: "row" }, button("Close Afterdark", async () => { if (!confirm("Close Afterdark? Anything they're doing is paused.")) return; await api("/api/quit", {}); document.body.replaceChildren(el("p", { class: "bye" }, "Afterdark is closed. You can close this window.")); if (/Electron/.test(navigator.userAgent)) location.href = "gamecrew:close"; }, "plainer"))));
 };
 
 const keyHow = (name) => state.setup.os === "mac" ? `Open Terminal and add this line to the file \`~/.zprofile\`, with your key in it: \`export ${name}="your key"\`` : `In Windows, search for environment variables and add one named \`${name}\` with the key in it.`;

@@ -172,7 +172,7 @@ function alertOwner(head, body) {
   if (!caughtUp) return;
   if (state.settings.sounds) chime();
   if (!document.hidden) return;
-  document.title = head + " - Game Crew";
+  document.title = head + " - Afterdark";
   if ("Notification" in window && Notification.permission === "granted") {
     const n = new Notification(head, { body, icon: "/crew/logo.png", tag: "crew" });
     n.onclick = () => { window.focus(); show("chat"); n.close(); };

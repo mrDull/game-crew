@@ -1,4 +1,4 @@
-"""Starts the app if it isn't running and prints its private link. The Game Crew window runs this and shows the page."""
+"""Starts the app if it isn't running and prints its private link. The Afterdark window runs this and shows the page."""
 import http.client
 import json
 import os

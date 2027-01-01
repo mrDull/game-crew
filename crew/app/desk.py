@@ -243,23 +243,43 @@ def unjudged(had):
     return new, back
 
 
+SUMS = {}
+
+
+def sum_of(f, at):
+    """What's in a file, in short. Remembered until its date changes."""
+    if SUMS.get(f, (0,))[0] != at:
+        try:
+            SUMS[f] = (at, hashlib.sha256((ROOT / f).read_bytes()).hexdigest())
+        except OSError:
+            return ""
+    return SUMS[f][1]
+
+
 @alone
 def review():
-    """Everything the crew finished, newest first, with your verdict. A changed file needs a new look."""
+    """Everything the crew finished, newest first, with your verdict. Only a file that really changed needs a new look."""
     verdicts, out = load(DATA / "review.json", None), []
+    ours = load(DATA / "installed.json", {}).get("files", {})  # samples that came with the app aren't the crew's work
     files = made()
     if verdicts is None:  # what shipped with the app doesn't need reviewing
         verdicts = {f: {"status": "approved", "at": at, "note": "", "old": []} for f, at in files.items()}
         save(DATA / "review.json", verdicts)
-    marks = scores()
+    marks, moved = scores(), False
     for f, at in files.items():
         if f.endswith(".md"):
             continue
         v, mark = verdicts.get(f, {}), marks.get(f)
+        if f in ours and v.get("status") != "changes" and sum_of(f, at) == ours[f]:
+            continue
+        if v and v.get("sum") and at > v["at"] + .001 and v["status"] != "new" and sum_of(f, at) == v["sum"]:  # same picture, new date
+            v["at"], moved = at, True
         kind, who = sort_of(f)
         out.append({"path": f, "kind": kind, "who": who, "changed": at, "note": v.get("note", ""), "old": v.get("old", []),
                     "score": mark["score"] if mark and mark["now"] else None, "why": (mark["fix"] or mark["good"]) if mark and mark["now"] else "",
                     "status": v["status"] if v and at <= v["at"] + .001 else "new"})
+    if moved:
+        save(DATA / "review.json", verdicts)
     return sorted(out, key=lambda r: -r["changed"])
 
 
@@ -275,7 +295,7 @@ def judge(paths, status, note="", shot=""):
         if f not in files:
             raise UserError("That file is gone.")
         v = verdicts.setdefault(f, {"old": []})
-        v.update(status=status, at=0 if status == "new" else files[f], note=words(note, 600))
+        v.update(status=status, at=0 if status == "new" else files[f], sum=sum_of(f, files[f]), note=words(note, 600))
         source = ROOT / f
         if status == "changes" and source.suffix.lower() in PICTURES and source.stat().st_size < 10_000_000:
             name = hashlib.sha1(f"{f}{files[f]}".encode()).hexdigest()[:16] + source.suffix.lower()
