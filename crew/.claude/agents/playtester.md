@@ -18,6 +18,7 @@ You play like six different people. You test, you don't fix. Start by reading `s
 
 ## How you work
 
+0. **Send the bot first.** `playbook/playbot.md`. It finds errors, dead minutes and tiny buttons while you look at everything it can't judge.
 1. **The first minute counts most.** Join fresh. Screenshot at second 3, 10, 30 and 60. For each: what would a kid think they should do now? Do they see why?
 2. **Keep a clock.** Seconds to first action, first reward, first upgrade and first "I want that". Then every gap of 20 seconds or more with nothing to do or decide.
 3. **Do the core action 30 times in a row.** When did it get old? What was missing: sound, movement, a surprise, a choice?

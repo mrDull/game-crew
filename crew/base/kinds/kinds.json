@@ -1,0 +1,47 @@
+[
+ {
+  "id": "rounds",
+  "name": "Rounds",
+  "about": "Lobby, vote, a short round, results, again",
+  "good": "Party games, minigames, battles",
+  "place": "base/kinds/rounds/rounds.rbxlx",
+  "src": "base/kinds/rounds/src",
+  "bot": "base/kinds/rounds/bot.luau"
+ },
+ {
+  "id": "coop",
+  "name": "Team up",
+  "about": "One team, one run, everybody has a job",
+  "good": "Co-op, heists, survival, dungeons",
+  "place": "base/kinds/coop/coop.rbxlx",
+  "src": "base/kinds/coop/src",
+  "bot": "base/kinds/coop/bot.luau"
+ },
+ {
+  "id": "tycoon",
+  "name": "Build and earn",
+  "about": "Claim a spot, build it up, start over stronger",
+  "good": "Tycoons, shops, farms, factories",
+  "place": "base/kinds/tycoon/tycoon.rbxlx",
+  "src": "base/kinds/tycoon/src",
+  "bot": "base/kinds/tycoon/bot.luau"
+ },
+ {
+  "id": "horror",
+  "name": "Something's in here",
+  "about": "Find what you need and get out while it listens",
+  "good": "Horror, hiding, escape",
+  "place": "base/kinds/horror/horror.rbxlx",
+  "src": "base/kinds/horror/src",
+  "bot": "base/kinds/horror/bot.luau"
+ },
+ {
+  "id": "story",
+  "name": "Story",
+  "about": "Talk, choose, move on together, collect endings",
+  "good": "Story, mystery, roleplay",
+  "place": "base/kinds/story/story.rbxlx",
+  "src": "base/kinds/story/src",
+  "bot": "base/kinds/story/bot.luau"
+ }
+]

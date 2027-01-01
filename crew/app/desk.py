@@ -77,7 +77,8 @@ def read_pitch(idea):
     return {**{k: words(idea.get(k), most) for k, most in PITCH.items()}, "best": idea.get("best") is True,
             "scores": {k: scores[k] for k in SCORES if type(scores.get(k)) is int and 0 <= scores[k] <= 10},
             "rivals": [{"name": words(r["name"], 60), "note": words(r.get("note"), 160)} for r in rivals[:5]],
-            "systems": [words(s, 60) for s in systems[:10] if isinstance(s, str)]}
+            "systems": [words(s, 60) for s in systems[:10] if isinstance(s, str)],
+            "backed": [words(s, 60) for s in (idea.get("backed") if isinstance(idea.get("backed"), list) else [])[:4] if isinstance(s, str)]}
 
 
 def pitches():
@@ -148,6 +149,50 @@ def past(most=40):
     if len(no) >= 3:
         out.append("\nLook at what the ones they said no to have in common, and stay away from that too.")
     return "\n".join(out) + "\n"
+
+
+_charts = {"at": 0, "rows": {}}
+
+
+def title(name):
+    """A game's name as a set of words, without the [UPDATE] tags people add."""
+    return frozenset(gist(re.sub(r"\[.*?\]|\(.*?\)|【.*?】", " ", str(name)))) or frozenset(gist(name))
+
+
+def charted():
+    """Every game in the newest chart snapshot, by the words in its name."""
+    path = DATA / "trends.db"
+    at = path.stat().st_mtime if path.exists() else 0
+    if at != _charts["at"]:
+        try:
+            rows = {title(g["name"]): g for g in market()["games"][::-1] if title(g["name"])}  # the biggest wins
+        except (sqlite3.Error, OSError):
+            return {}  # it's being saved right now
+        _charts.update(at=at, rows=rows)
+    return _charts["rows"]
+
+
+def proof(p):
+    """How sure the numbers are, worked out from our own snapshots. The crew names the games, they don't get to say how sure it is."""
+    rows = charted()
+    found = [rows[k] for k in (title(n) for n in p.get("backed") or []) if k in rows]
+    if not found:
+        return {"level": "hunch", "why": "No game on the charts backs this up yet. That's fine for a small bet."}
+    up = [g for g in found if (g["change"] or 0) >= .1 and (g["heat"] is None or g["heat"] >= 1)]
+    down = [g for g in found if g["change"] is not None and g["change"] <= -.2]
+    if up:
+        g = max(up, key=lambda g: g["change"])
+        return {"level": "growing", "why": f"{g['name']} has {g['playing']:,} players, up {g['change']:.0%} from the same time yesterday."}
+    if len(down) == len(found):
+        g = min(down, key=lambda g: g["change"])
+        return {"level": "fading", "why": f"{g['name']} is down {-g['change']:.0%} from the same time yesterday."}
+    g = max(found, key=lambda g: g["playing"])
+    return {"level": "early", "why": f"{g['name']} has {g['playing']:,} players right now. " + ("It isn't growing today." if g["change"] is not None else "It takes a day of snapshots to see if it's growing.")}
+
+
+def taken(name):
+    """A game on the charts that already has this name."""
+    return charted().get(title(name)) if title(name) else None
 
 
 def slug_of(name):
@@ -331,6 +376,11 @@ def unjudged(had):
     return new, back
 
 
+def under(since, folder=""):
+    """Work from this job whose newest score is still below the line: [(path, score)]. Nothing gets to slip by because the tries ran out."""
+    return [(p, r) for p, r in scores().items() if r["now"] and r["t"] >= since and r["score"] < PASS and p.startswith(folder)]
+
+
 SUMS = {}
 
 
@@ -471,6 +521,59 @@ def taste():
     out += [f"- {'Rejected' if v['status'] == 'rejected' else 'Wanted changes to'} `{f}`: {v['note']}" for _, f, v in rows]
     out += [f"- Liked `{f}`" for _, f in liked]
     return "\n".join(out) + "\n"
+
+
+ABOUT = {"menus": ("ui-artist",), "models": ("modeler",), "maps": ("builder",), "effects": ("vfx-artist", "animator"), "sound": ("sound-designer",), "code": ("scripter", "reviewer"),
+         "pictures": ("thumbnail-artist", "marketer"), "ideas": ("designer", "trend-scout"), "everything": ()}
+KIND_ABOUT = {"menu": "menus", "model": "models", "surface": "maps", "map": "maps", "effect": "effects", "thumbnail": "pictures", "clip": "pictures"}
+
+
+def rules():
+    """What the owner wants every time, learned from the changes they asked for."""
+    return load(DATA / "rules.json", [])
+
+
+@alone
+def rule(body):
+    """Adds one, turns one on or off, or takes one away."""
+    rows = rules()
+    if body.get("remove"):
+        rows = [r for r in rows if r["id"] != body["remove"]]
+    elif body.get("switch"):
+        for r in rows:
+            if r["id"] == body["switch"]:
+                r["on"] = not r["on"]
+    else:
+        text, about = words(body.get("text"), 240), body.get("about") or "everything"
+        if len(text) < 12:
+            raise UserError("Say it as a whole sentence, so it's clear next time too.")
+        if about not in ABOUT:
+            raise UserError("Pick what it's about: " + ", ".join(ABOUT))
+        mine = gist(text)
+        same = next((r for r in rows if mine and len(mine & gist(r["text"])) / len(mine | gist(r["text"])) >= .7), None)
+        if same:
+            same.update(text=text, on=True, t=int(time.time()))
+        else:
+            if len(rows) >= 80:
+                raise UserError("That's 80 rules. Take out a few old ones first.")
+            number = max((int(r["id"][1:]) for r in rows), default=0) + 1
+            rows.append({"id": f"r{number}", "text": text, "about": about, "on": True, "by": body.get("by") or "you", "t": int(time.time())})
+    save(DATA / "rules.json", rows)
+    return rows
+
+
+def rules_for(kind):
+    """The rules the critic has to go through before something of this kind can pass."""
+    return [r for r in rules() if r["on"] and r["about"] in ("everything", KIND_ABOUT.get(kind, ""))]
+
+
+def rules_text(agent=""):
+    """The owner's rules, for whoever is about to make something. The lead, the critic and the art director get all of them."""
+    everyone = agent in ("", "critic", "art-director", "playtester")
+    mine = [r for r in rules() if r["on"] and (everyone or not ABOUT[r["about"]] or agent in ABOUT[r["about"]])]
+    if not mine:
+        return ""
+    return "# The owner's rules\n\nThey had to ask for each of these once. Having to ask twice is a failure.\n\n" + "\n".join(f"- [{r['id']}] {r['text']}" + (f" ({r['about']})" if everyone and ABOUT[r["about"]] else "") for r in mine) + "\n"
 
 
 # market -----------------------------------------------------------------------

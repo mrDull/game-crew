@@ -7,6 +7,8 @@ Read `playbook/lead.md` first and follow it.
 
 Build: $ARGUMENTS
 
+If the game already has a plan (`python tools/plan.py show <slug>`), the app is building it step by step. Tell the owner to press Keep going on its page, and only do the one thing they asked for here.
+
 If `games/<slug>/brief.md` exists, the owner approved that idea: follow it, including the look they picked and their note. If `games/<slug>/progress.md` exists, read it and continue from there. Otherwise start at 1.
 
 1. **Spec.** Designer writes `spec.md`, starting from what `base/` already does: what stays, what changes, and the twist in one sentence. Critic checks it and rejects a plain reskin.

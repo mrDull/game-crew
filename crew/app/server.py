@@ -19,6 +19,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import builds
 import desk
 import engines
 import peek
@@ -114,7 +115,7 @@ def setup():
 
 def state():
     reports = [rel(f) for f in sorted((ROOT / "reports").glob("*.md"))] if (ROOT / "reports").exists() else []
-    return {"crew": people(), "games": games(), "library": library(), "ideas": desk.ideas(), "review": desk.review(), "settings": desk.settings(), "live": desk.live(),
+    return {"crew": people(), "games": games(), "builds": [b for b in builds.public() if b["slug"] not in desk.scratched()], "kinds": builds.kinds(), "rules": desk.rules(), "library": library(), "ideas": [{**i, "sure": desk.proof(i)} if i["status"] == "new" and "backed" in i else i for i in desk.ideas()], "review": desk.review(), "settings": desk.settings(), "live": desk.live(),
             "free": desk.free_have(), "plans": crew.plans, "refused": sorted(crew.refused), "version": VERSION, "news": load(APP / "news.json", {}), "active": [k for k, r in list(crew.runs.items()) if not r.parent], "clips": clips(), "reports": reports,
             "playbook": [rel(f) for f in sorted((ROOT / "playbook").glob("*.md"))],
             "running": "chat" in crew.runs, "studio": crew.connected,
@@ -192,14 +193,36 @@ def decide_review(body):
     if status == "changes" and not (note or shots):
         raise UserError("Say what to change.")
     desk.judge(paths, status, note or ("See the marked picture." if shots else ""))
+    if note and status in ("changes", "rejected"):
+        for slug in {p.split("/")[1] for p in paths if p.startswith("games/") and p.count("/") > 1}:
+            builds.heard(f"About {Path(paths[0]).stem.replace('_', ' ')}: {note}", slug)
     if status != "changes":
         return
     for path in paths:
         kind, who = desk.sort_of(path)
         work({"shots": shots, "path": path}, f"The owner looked at `{path}` and wants changes: {note or 'see the marked picture.'}\n\n"
              f"Have {who} redo it from its own source files. Keep everything they didn't mention the same. Save the new version over the same file, "
-             "along with the model or files it goes with, then compare it with what they asked for before you stop.",
+             "along with the model or files it goes with, then compare it with what they asked for before you stop. "
+             "If this would count for the next one too, save it with `python tools/rules.py add`.",
              f"Change {Path(path).stem.replace('_check', '').replace('_', ' ')}: {note or 'see the marked picture'}", who=who)
+
+
+def decide_build(body):
+    """Everything the owner can do with a game that's being built."""
+    slug, do = str(body.get("game") or ""), body.get("do")
+    if do == "start":
+        builds.start(slug, kind=str(body.get("kind") or ""))
+    elif do == "answer":
+        yes = body.get("yes")
+        builds.answer(slug, yes if yes == "skip" else yes is True, body.get("text"))
+    elif do == "pause":
+        crew.pause_build(slug)
+    elif do == "back":
+        spot = builds.go_back(slug, str(body.get("save")))
+        return {"place": str(spot or "")}
+    else:
+        builds.change(slug, body)
+    return {"ok": True}
 
 
 def decide_idea(body):
@@ -210,7 +233,7 @@ def decide_idea(body):
     if body.get("do") == "approved":
         slug = desk.write_brief(row)
         if body.get("build") is True:
-            crew.send(f"/build {slug}. The approved idea is in games/{slug}/brief.md. Read it first.", "build", f"Build {row['name']}")
+            builds.start(slug, row["name"], row, str(body.get("kind") or "") or builds.guess(row))
             desk.decide({"do": "building", "id": row["id"]})
     elif body.get("do") == "changes":
         note = str(body.get("note") or "").strip()[:600]
@@ -528,6 +551,13 @@ class Handler(BaseHTTPRequestHandler):
                 desk.teach(body)
             elif self.path == "/api/idea":
                 decide_idea(body)
+                crew.changed()
+            elif self.path == "/api/build":
+                back = decide_build(body)
+                crew.changed()
+                return self.reply(200, back)
+            elif self.path == "/api/rule":
+                desk.rule(body)
                 crew.changed()
             elif self.path == "/api/settings":
                 desk.change_settings(body)

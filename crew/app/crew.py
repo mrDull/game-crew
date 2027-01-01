@@ -17,6 +17,7 @@ import peek
 import policy
 import studio
 from desk import pitches
+import builds
 from store import APP, DATA, PICTURES, ROOT, UserError, load, made, save
 
 WINDOWS = os.name == "nt"
@@ -52,7 +53,7 @@ ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
                  "Bash(python tools/trends.py *)", "Bash(python tools/liveops.py *)",
-                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/ideas.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/stock.py *)", "Bash(python tools/refs.py *)", "Bash(python tools/watch.py *)", "Bash(python tools/study.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
+                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/ideas.py *)", "Bash(python tools/plan.py *)", "Bash(python tools/play.py *)", "Bash(python tools/rules.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/stock.py *)", "Bash(python tools/refs.py *)", "Bash(python tools/watch.py *)", "Bash(python tools/study.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
 ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)", "Bash(python tools/add_pack.py *)"]
 ALLOW["build"] = ALLOW["make"] + [f"mcp__{STUDIO}__{t}" for t in EDIT_STUDIO]
 for mode in MODES:
@@ -238,6 +239,9 @@ class Crew:
             why = "Only the critic scores work." if policy.scoring(args) and body.get("agent_type") != "critic" else self.locked(run, body.get("agent_type"), tool, args)
         else:
             why = policy.not_the_leads(tool, args)
+            if not why and tool in ("Agent", "Task") and args.get("prompt"):  # crew members start blank, so this is how they know
+                known = self.memory(run, str(args.get("subagent_type") or ""), args["prompt"])
+                code = {**args, "prompt": args["prompt"] + "\n\n" + known} if known else None
         return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}} if why else {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": code}} if code else {}
 
     def locked(self, run, who, tool, args):
@@ -250,6 +254,9 @@ class Crew:
             return None
         if tool.endswith("__execute_luau") and not policy.changes(args):
             return None  # only looking around or measuring
+        if run.job and run.job.get("build"):  # the build asked the owner already
+            b = builds.get(run.job["build"]) or {}
+            return None if "pictures" in b.get("yes", []) else "The owner hasn't said yes to the pictures yet, so nothing goes into Studio."
         waiting = desk.board_waiting()
         how = "The lead asks with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`, and names the files."
         if waiting:
@@ -284,16 +291,29 @@ class Crew:
             return {"behavior": "allow", "updatedInput": args}
         return self.ask(key, tool, args)
 
+    def game_of(self, run, text=""):
+        """Which game a run is about, so it gets that game's facts."""
+        run = run and (run.parent or run)
+        if run and run.job and run.job.get("build"):
+            return run.job["build"]
+        slugs = {b["slug"] for b in builds.every()}
+        named = [m for m in re.findall(r"games/([a-z0-9][a-z0-9\-]*)", f"{text} {run.text if run else ''}") if m in slugs]
+        return named[0] if named else desk.settings()["game"] if desk.settings()["game"] in slugs else ""
+
+    def memory(self, run, agent="", text=""):
+        """What nobody may forget: the game's facts, the owner's own words, their rules, and ideas they already answered."""
+        return "\n".join(t for t in (builds.remember(self.game_of(run, text)), desk.rules_text(agent), desk.past() if agent in ("designer", "trend-scout", "critic") else "") if t)
+
     def words(self, run):
         """What it's told before it starts."""
         if run.parent:
             card = re.sub(r"\A---.*?\n---\n", "", (ROOT / ".claude" / "agents" / f"{run.agent}.md").read_text(encoding="utf-8"), flags=re.S)
-            return "\n".join([card, (APP / "brief" / f"{run.mode}.md").read_text(encoding="utf-8"), HELPER.format(agent=run.agent), desk.learned(run.agent), FREE_HAND if desk.settings()["trust"] == "danger" else "", desk.taste(),
-                              desk.past() if run.agent in ("designer", "trend-scout", "critic") else ""])
+            return "\n".join([card, (APP / "brief" / f"{run.mode}.md").read_text(encoding="utf-8"), HELPER.format(agent=run.agent), desk.learned(run.agent), FREE_HAND if desk.settings()["trust"] == "danger" else "", desk.taste(), self.memory(run, run.agent)])
         out = [(APP / "brief" / f"{name}.md").read_text(encoding="utf-8")
                for name in ("lead", run.mode, *(["autopilot"] if run.job else []))]
         if run.job and run.mode == "build":
-            out.append(f"The only place you may change is: {self.auto['place']}\nIf a different place is open, stop and say so.\n")
+            spot = run.job.get("build") and builds.place(run.job["build"])
+            out.append(f"The only place you may change is: {spot or self.auto['place']}\nIf a different place is open, " + ("close it only if it has no unsaved work, then open this one. Otherwise stop and say so.\n" if spot else "stop and say so.\n"))
         out.append(desk.learned())
         if desk.settings()["trust"] == "danger":
             out.append(FREE_HAND)
@@ -304,7 +324,7 @@ class Crew:
         elif away:
             out.append("These crew members run on a different AI today: " + ", ".join(sorted(away)) + ". Never do their part yourself and never start them any other way. "
                        "Give them work with the `hand_off` tool, with everything they need in the job, because they can't see this chat. Read their report and check what they made before you go on.\n")
-        return "\n".join([*out, desk.taste(), desk.past()])
+        return "\n".join([*out, desk.taste(), desk.past(), self.memory(run)])
 
     def elsewhere(self, engine):
         """Crew members the owner put on a certain AI, as {name: (ai, model)}. Only counts AIs that are set up."""
@@ -450,7 +470,7 @@ class Crew:
             args += ["--resume", run.session]
         if run.job:
             # Resumed sessions count their earlier spending too, so the cap moves up with it.
-            args += ["--max-budget-usd", f"{self.auto['per_job'] / 2 if run.parent else run.job.get('cost', 0) + self.auto['per_job']:.2f}"]
+            args += ["--max-budget-usd", f"{self.per_job(run) / 2 if run.parent else run.job.get('cost', 0) + self.per_job(run):.2f}"]
         extra = {"creationflags": subprocess.CREATE_NO_WINDOW} if WINDOWS else {"start_new_session": True}
         self.runs[run.key] = run
         run.proc = subprocess.Popen(args, cwd=ROOT, env={**os.environ, "MCP_TOOL_TIMEOUT": str(12 * 3600 * 1000)},
@@ -459,6 +479,10 @@ class Crew:
         threading.Thread(target=self.follow, args=(run, text, (settings, config, brief)), daemon=True).start()
         if run.parent and (run.parent.stopping or run.parent.key not in self.runs):  # stopped while this one was starting
             self.stop(run.key)
+
+    def per_job(self, run):
+        """A step of a whole game needs more room than a small job."""
+        return max(self.auto["per_job"], 15) if run.job.get("build") else self.auto["per_job"]
 
     def drive(self, run, text):
         """Runs ChatGPT or Gemini."""
@@ -674,6 +698,7 @@ class Crew:
             # Still holding the lock, so a run that ends instantly can't announce it first.
             self.emit("you", keep=True, text=label or said, mode=mode, shots=list(shots), engine=engine)
             self.emit("status", running=True)
+        builds.heard(said, desk.settings()["game"] if builds.HOME.exists() and re.fullmatch(r"[a-z0-9][a-z0-9\-]{0,40}", desk.settings()["game"] or "") else "")
 
     def pause(self):
         """Stops everyone. Jobs go back in line and pick up where they were."""
@@ -782,7 +807,9 @@ class Crew:
         self.changed()
 
     def forget_game(self, slug):
-        """Takes waiting jobs for a scratched game off the list. One that's running keeps going until it's stopped."""
+        """A scratched game stops: its build, and any job waiting for it."""
+        if builds.get(slug):
+            self.pause_build(slug)
         with self.lock:
             self.jobs = [j for j in self.jobs if j["status"] not in ("next", "idea") or not re.search(rf"(^/\w+ |games/){re.escape(slug)}(?![\w-])", j["text"])]
         self.changed()
@@ -800,6 +827,8 @@ class Crew:
                 return self.stop(key)
             if job["status"] == "working":
                 raise UserError("It's running. Stop it first.")
+            if job.get("build") and what in ("remove", "run", "first"):
+                raise UserError("This is one step of a game. Change it on the game's page.")
             if what == "remove":
                 self.jobs.remove(job)
             elif what == "accept" and job["status"] == "idea":
@@ -831,11 +860,76 @@ class Crew:
             if job.get("session") and not session:  # a different AI is taking over
                 text = f"Another AI started this job and stopped partway. Check what's already in the folder, then finish it. The job:\n\n{job['text']}"
             job["ran"] = engine
-            self.launch(Run(job["id"], job["mode"], session, job, engine), text)
+            run = Run(job["id"], job["mode"], session, job, engine)
+            run.model = job.get("model", "")
+            self.launch(run, text)
         except (UserError, OSError) as err:
             job.update(status="failed", result=str(err), ended=int(time.time()))
             self.switch(False, "Couldn't start. " + str(err))
         self.changed()
+
+    def work_builds(self):
+        """Starts the next steps of every game that's being built, and notices the ones that got lost."""
+        builds.collect()
+        with builds.LOCK:
+            for b in builds.every():
+                mine = [j for j in self.jobs if j.get("build") == b["slug"] and j["status"] in ("next", "working")]
+                live, changed = {j["step"] for j in mine}, False
+                for s in b["steps"]:
+                    if s["status"] == "working" and s["id"] not in live:  # the app closed in the middle
+                        s["status"], changed = "waiting", True
+                if b["on"] and b["status"] == "building":
+                    builds.more(b)
+                    if b["spent"] >= b["limit"]:
+                        b["on"], b["pause"], changed = False, f"It used ${b['spent']:.0f} of AI, which is the limit you set.", True
+                    else:
+                        waits = builds.gate(b)
+                        if waits and not (b.get("gate") or {}) == waits:
+                            b["gate"], changed = waits, True
+                            builds.note(b, "Waiting for you: " + waits["title"])
+                        elif not waits:
+                            b["gate"] = None
+                            changed = self.next_steps(b, mine) or changed
+                if changed:
+                    builds.put(b)
+                    self.changed()
+
+    def next_steps(self, b, mine):
+        """Hands out work: up to the number of lanes, and only one in Studio."""
+        began, studio_busy = False, any(j["mode"] == "build" for j in mine) or not self.room("build")
+        room = min(b["lanes"] - len(mine), MOST_AT_ONCE - sum(not r.parent for r in self.runs.values()))
+        for s in builds.ready(b):
+            if room <= 0:
+                break
+            if s["mode"] == "build" and studio_busy:
+                continue
+            last = s["tries"] == builds.TRIES - 1
+            engine, model = "", ""
+            if last:  # the third try gets fresh eyes: another AI if there's one, or the strongest Claude
+                now = self.pick()
+                engine = next((e for e in engines.NAMES if e != now and e not in self.refused and self.tired.get(e, 0) <= time.time() and engines.signed_in(e) and engines.find(e)), "")
+                model = "" if engine or now != "claude" else "opus"
+            builds.checkpoint(b, "Before: " + s["title"]) if s["mode"] == "build" and s["tries"] == 0 and not b.get("first_build") else None
+            b["first_build"] = b.get("first_build") or s["mode"] == "build"
+            self.jobs.append({"id": uuid.uuid4().hex[:8], "text": builds.brief(b, s), "label": f"{b['name']}: {s['title']}", "mode": s["mode"], "every": 0, "by": "build", "status": "next", "now": True,
+                              "who": s["who"] if s["who"] != "lead" else "", "about": "", "engine": engine, "model": model, "due": 0, "made": int(time.time()), "cost": 0.0, "result": "", "asks": [], "build": b["slug"], "step": s["id"]})
+            s["status"], began = "working", True
+            studio_busy = studio_busy or s["mode"] == "build"
+            room -= 1
+        return began
+
+    def step_over(self, job, left="", error=""):
+        """A job that was one step of a build ended. The build decides what that means."""
+        builds.collect()
+        with builds.LOCK:
+            b = builds.get(job["build"])
+            s = b and next((s for s in b["steps"] if s["id"] == job["step"]), None)
+            if s and s["status"] == "working":
+                builds.finished(b, s, job, left, error, job.get("cost", 0))
+                builds.more(b)
+                builds.put(b)
+                if s["status"] == "waiting":
+                    job["result"] = "Not good enough yet, so it's getting another try: " + (s["notes"][-1] if s["notes"] else "")
 
     def settle(self, run):
         job = run.job
@@ -845,27 +939,37 @@ class Crew:
             self.auto["spent"] += job["cost"] - before
             self.grants = [g for g in self.grants if g[0] != run.key]
             if run.pausing:
-                job.update(status="next", result="Paused.", asks=[])
+                job.update(status="next", result="Paused.", asks=[], now=bool(job.get("build")), due=0)
                 if run.session:
                     job["follow_up"] = "The owner paused you. Check what's already done, then keep going from there."
             elif run.stopping:
                 job.update(status="failed", result="You stopped it.")
+                if job.get("build"):
+                    self.hold(job["build"], "You stopped a step. Press Keep going when you're ready.")
             elif run.handed and (LIMIT.search(run.error) or self.pick(job.get("engine", "")) != run.engine):
                 # Out of plan usage. Hand it to another AI, or put it back and try again later.
                 job.update(status="next", result=run.error)
                 if self.pick(job.get("engine", "")) != run.engine:
-                    job["now"] = not self.auto["on"]
+                    job["now"] = bool(job.get("build")) or not self.auto["on"]
+                elif job.get("build"):
+                    job.update(now=True, due=int(max(self.tired.get(run.engine, 0), time.time() + 300)), result=f"Your {engines.NAMES[run.engine]} plan hit its limit. It picks this back up by itself.")
                 else:
                     self.auto.update(paused=time.time() + 1800, note=f"Your {engines.NAMES[run.engine]} plan hit its limit. Trying again in 30 minutes.")
             elif run.error:
                 job.update(status="failed", result=run.error)
-                self.auto["fails"] += 1
+                self.auto["fails"] += not job.get("build")
+                if job.get("build"):
+                    self.step_over(job, error=f"It ended early: {run.error[:300]}")
             else:
                 left = self.finished(run)
                 job["status"] = "needs you" if job["asks"] else "done"
                 if left:  # it ran out of tries, or it's an AI that can't be held back
                     job["result"] = "The critic hasn't passed all of this. " + str(job.get("result") or "")
                 self.auto["fails"] = 0
+                if job.get("build"):  # what it asked for can wait. The step is judged on what's there
+                    self.step_over(job, left or "")
+                elif weak := desk.under(job.get("started", 0)):
+                    job["result"] = "Under the bar, so look at it yourself: " + ", ".join(f"{p} got {r['score']}" for p, r in weak[:6]) + ". " + str(job.get("result") or "")
                 if job.get("every"):
                     fresh = {**job, "now": False, "id": uuid.uuid4().hex[:8], "status": "next", "cost": 0.0, "result": "", "asks": [],
                              "due": int(time.time() + job["every"] * 3600)}
@@ -876,6 +980,21 @@ class Crew:
             finished = [j for j in self.jobs if j["status"] in ("done", "failed")]
             for old in finished[:-60]:
                 self.jobs.remove(old)
+        self.changed()
+
+    def hold(self, slug, why=""):
+        """Stops a build from starting anything new."""
+        with builds.LOCK:
+            b = builds.get(slug)
+            if b:
+                b["on"], b["pause"] = False, why
+                builds.put(b)
+
+    def pause_build(self, slug):
+        self.hold(slug)
+        for key, run in list(self.runs.items()):
+            if run.job and run.job.get("build") == slug and not run.parent:
+                self.stop(key, True)
         self.changed()
 
     # autopilot -----------------------------------------------------------------------
@@ -920,8 +1039,10 @@ class Crew:
             if run.job and run.engine != "claude" and now - run.began > LONGEST and not run.stopping:
                 self.stop(run.key)  # these don't report what they cost, so time is the cap
         with self.lock:
+            self.work_builds()
             waiting = [j for j in self.jobs if j["status"] == "next"]
-            for job in [j for j in waiting if j.get("now")]:
+            paused = {b["slug"] for b in builds.every() if not b["on"]}
+            for job in [j for j in waiting if j.get("now") and j.get("due", 0) <= now and j.get("build") not in paused]:
                 if self.room(job["mode"]) and sum(not r.parent for r in self.runs.values()) < MOST_AT_ONCE:
                     self.begin(job)
             if not self.auto["on"]:
@@ -937,7 +1058,7 @@ class Crew:
             if self.auto["paused"]:
                 self.auto.update(paused=0, note="")
             for job in waiting:
-                if job["status"] != "next" or job.get("due", 0) > now:
+                if job["status"] != "next" or job.get("due", 0) > now or job.get("build"):
                     continue
                 if sum(1 for r in self.runs.values() if r.job and not r.parent) >= self.auto["lanes"]:
                     break

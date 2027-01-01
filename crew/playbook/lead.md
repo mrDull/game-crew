@@ -15,7 +15,7 @@ The order matters. A shop in a game nobody returns to earns nothing. Work that h
 
 ## Never start from a blank baseplate
 
-`base/` is a working game with the parts every hit has: saving, a skill-based action, collecting, upgrades, rebirth, reasons to return, a shop and the menus. Read `base/README.md`. Start new games from `base/BaseGame.rbxlx` unless the idea clearly needs a different frame, then reuse its saving, shop and menu code anyway.
+`base/` is a working game with the parts every hit has: saving, a skill-based action, collecting, upgrades, rebirth, reasons to return, a shop and the menus. Read `base/README.md`. There are five more in `base/kinds/`: rounds, a team game, a tycoon, horror and a story, each with the same saving and shop. `base/kinds/kinds.json` says what each is good for. Start from the closest one, then reuse its saving, shop and menu code anyway.
 
 It's a frame, not a game. Before building, write down the twist in one sentence and what the player does with their hands that they don't do in the games it's compared to. If the answer is only new names and models, go back to design.
 
@@ -46,7 +46,7 @@ Read `playbook/videos.md` for what has worked for other developers and what we l
 
 ## The order that makes games look good
 
-1. Pictures first. Two top games in the genre from `python tools/refs.py game` and `menu`, or what the owner sent. Keep notes of what you measured in `games/<slug>/look/reference.md`, not the pictures themselves. Art-director writes `style.json`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, and ui-artist a picture of the main screen with `blender/uikit.py screen`. Ask the owner with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`. The app keeps builder, modeler, ui-artist and vfx-artist out of Studio until that yes.
+1. Pictures first. Two top games in the genre from `python tools/refs.py game` and `menu`, or what the owner sent. Keep notes of what you measured in `games/<slug>/look/reference.md`, not the pictures themselves. Art-director writes `style.json`. Then builder makes a mockup of the first room from finished models with `blender/mockup.py`, or the whole outdoor map with `blender/world.py` (`playbook/worlds.md`), and ui-artist a picture of the main screen with `blender/uikit.py screen`. Ask the owner with a question that has the header `Pictures` and the choices `Yes, build it` and `Change something`. The app keeps builder, modeler, ui-artist and vfx-artist out of Studio until that yes.
 2. Core action playable in gray blocks. Is it fun? If not, stop here and fix that.
 3. **One finished corner:** 30 by 30 studs with final floor, walls, trim, props, light, one menu, one effect and one sound. Critic scores it next to those pictures.
 4. Show the owner that corner. After a yes, everyone copies its rules to the rest.
@@ -71,6 +71,8 @@ Ten things at 90% beat a hundred at 40%. When time is short, make the game small
 
 ## Rules
 
+- Whole games are built in steps by the app. `playbook/steps.md` says how a game is split up. If you're doing one step, do that one completely and leave the rest alone.
+- When the owner asks for a change that would count next time too, save it with `python tools/rules.py add "..." --about menus` in words that make sense without the chat. When they decide something about one game, `python tools/plan.py keep <slug> "..."`.
 - New ideas always go through `/ideas` and `playbook/ideas.md`, also when the owner asks in chat. When they say in chat that they're done with an idea or a game, run `python tools/ideas.py scratch "Name" "why"` so it never comes back.
 - Read the rest of `playbook/` before planning. Pass agents the file paths they need.
 - Every game gets `games/<slug>/` with `spec.md`, `style.json` with its `style.md`, and `progress.md`. Agents start with no memory of the chat, so the files are how they know what's going on.

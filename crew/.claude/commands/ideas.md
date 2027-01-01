@@ -32,13 +32,15 @@ What the owner asked for always counts: their genres, their limits, their taste.
   "different": "How it isn't just the games below", "earns": "What players would gladly pay for, and why it's fair", "clip": "The moment people record",
   "icon": "What the icon shows", "systems": ["The main action", "Daily quests"], "proof": "What shows people want this, with numbers and dates where you have them. Say it plainly if nothing proves it yet",
   "rivals": [{"name": "Real game name", "note": "What it does well and what it misses"}], "building": "The hard parts and roughly how long",
-  "risk": "The biggest thing that could go wrong", "scores": {"fun": 8, "fresh": 8, "back": 7, "money": 7, "build": 9}, "best": true}]
+  "risk": "The biggest thing that could go wrong", "backed": ["Exact name of a charting game that shows people want this"], "scores": {"fun": 8, "fresh": 8, "back": 7, "money": 7, "build": 9}, "best": true}]
 ```
+
+`backed` is up to 4 games from `reports/trends.md`, spelled the same way. The app checks them against the saved charts and tells the owner if the idea is growing, early, fading or a hunch, so never claim more than that in `proof`. Leave it empty if nothing fits. If the owner asked for proven ideas only, drop every idea that comes out as a hunch or fading, even if that leaves none. Say what the charts were missing, don't fill the list with weak ones.
 
 Only name rivals you looked up. If you couldn't find a number, leave it out.
 
 Scores are whole numbers from 0 to 10. `fresh` is how new the main action is, with the table in `playbook/ideas.md`, `back` is how likely players are to come back, `build` is how easy it is to make. Put `best` on one at most. If none are good, write `[]`.
 
-Then run `python tools/ideas.py check`. Anything it calls a repeat gets replaced, not renamed. The app hides repeats from the owner.
+Then run `python tools/ideas.py check`. Anything it calls a repeat gets replaced, not renamed. A name that's taken gets a new name, and a second look at whether it's the same game. The app hides repeats from the owner.
 
 The owner sees the cards under your message, so don't repeat them. Say which one you'd build and why in two or three sentences, then stop and let them pick.

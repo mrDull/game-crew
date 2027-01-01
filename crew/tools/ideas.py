@@ -90,7 +90,16 @@ def main():
             found = desk.repeats()
         for new, old in found:
             print(f"REPEAT: {new['name']} is too close to {old['name']} ({desk.SAID.get(old['status'], 'already pitched')}): {old['hook']}")
-        if found:
+        named = [{"name": args.idea.partition(".")[0]}] if args.idea else desk.pitches()
+        same = [(p, desk.taken(p["name"])) for p in named]
+        for p, g in same:
+            if g:
+                print(f"NAME TAKEN: {g['name']} is on the charts with {g['playing']:,} players. Rename {p['name']}, and make sure it isn't the same game.")
+        if not args.idea:
+            for p in named:
+                sure = desk.proof(p)
+                print(f"{p['name']}: {sure['level']}. {sure['why']}")
+        if found or any(g for _, g in same):
             sys.exit(1)
         print("No repeats.")
 

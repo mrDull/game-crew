@@ -33,3 +33,9 @@ Open `BaseGame.rbxlx` in Roblox Studio and press Play. Saving only works after y
 `python base/tests/run.py server` plays the real server code on a pretend Roblox: joining, cheating, buying, crashing, coming back. Run it after changing anything in `src/server`. It needs the free Luau tool from https://github.com/luau-lang/luau/releases.
 
 To rebuild the place file after editing the code here: `rojo build base -o base/BaseGame.rbxlx`.
+
+## The other five
+
+`base/kinds/` has more starting games, with the same saving, shop and player code: `rounds`, `coop`, `tycoon`, `horror` and `story`. Each folder has its place file, `src`, a `bot.luau` for the play bot, and everything that makes it different in `Config.luau`, `Game.luau` and `Screen.luau`.
+
+Test one with `python base/tests/run.py horror`. After changing a file in `shared/` or a kind's own folder, run `python base/kinds/make_kinds.py` to put the copies in `src` and the place files back together.

@@ -503,3 +503,18 @@ meter, meter::-webkit-meter-bar { height: 6px; } meter::-webkit-meter-optimum-va
 .choices strong { font-size: 13.5px; font-weight: 600; } .choices small { font-size: 12.5px; line-height: 1.35; font-weight: 400; color: var(--soft); }
 .choices button:hover { border-color: var(--soft); } .choices button[aria-pressed=true] { border-color: var(--sun); background: color-mix(in srgb, var(--sun) 13%, var(--deep)); }
 @media (max-width: 560px) { .choices { grid-template-columns: 1fr 1fr; } }
+
+/* a game being built */
+.far { display: flex; align-items: center; gap: 14px; margin: 10px 0 4px; font-size: 13px; color: var(--soft); } .far progress { flex: 1; } .far span { flex: none; font-variant-numeric: tabular-nums; }
+.gate { display: grid; gap: 12px; padding: 20px 22px; margin: 14px 0; border: 1px solid var(--sun); border-radius: 14px; background: var(--tile); } .gate h2 { margin: 0; font-size: 19px; } .gate p { margin: 0; max-width: 68ch; }
+.stages { display: grid; gap: 22px; margin: 16px 0; } .stages h3 { display: flex; gap: 10px; align-items: baseline; margin: 0 0 8px; } .stages h3 .soft { font-weight: 400; } .stages .rest { opacity: .72; } .stages .rest:hover, .stages .rest:focus-within { opacity: 1; }
+.steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 6px; }
+.step { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 11px; min-height: 40px; border-radius: 9px; border: 1px solid var(--line); background: none; color: var(--text); font-size: 13.5px; font-weight: 400; line-height: 1.3; } .step:hover { background: var(--tile-up); }
+.step .mark { flex: none; width: 10px; height: 10px; border-radius: 3px; border: 1.5px solid var(--soft); } .step.done .mark { background: var(--up); border-color: var(--up); } .step.working { border-color: var(--sun); } .step.working .mark { background: var(--sun); border-color: var(--sun); animation: breathe 1.6s ease-in-out infinite; }
+.step.weak .mark { background: #f5b84b; border-color: #f5b84b; } .step.stuck .mark { background: var(--hot); border-color: var(--hot); } .step.skipped, .step.waiting { color: var(--soft); } .step.skipped .mark { opacity: .4; }
+@keyframes breathe { 50% { opacity: .35; } } [data-motion=calm] .step .mark { animation: none; } @media (prefers-reduced-motion: reduce) { .step .mark { animation: none !important; } }
+.step-now { color: var(--soft); } .step-now.weak, .step-now.stuck { color: var(--hot); } .step-now.done { color: var(--up); }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.keeps { list-style: none; margin: 14px 0; padding: 0; } .keeps li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); } .keeps li > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; } .keeps small { display: block; color: var(--soft); font-size: 12.5px; margin-top: 2px; } .keeps .bad { color: var(--bad); } .keeps .ok { color: var(--up); } .keeps .off > span:first-child { opacity: .5; } .keeps button { flex: none; }
+.one { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; } .one input { flex: 1 1 240px; background: var(--field); color: var(--field-ink); border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; font: inherit; } .one select { width: auto; }
+.run { padding: 14px 0; border-top: 1px solid var(--line); } .track { position: relative; height: 26px; margin: 10px 0 8px; border-radius: 7px; background: var(--tile-up); overflow: hidden; } .track span { position: absolute; top: 0; bottom: 0; } .track .gap { background: color-mix(in srgb, var(--hot) 45%, transparent); } .track .dotmark { width: 3px; margin-left: -1px; background: var(--up); }

@@ -38,7 +38,7 @@ function jobRow(j) {
   const spy = key("Peek", ""); spy.onclick = () => peekAt(j.id);
   const keys = { "needs you": [key("Yes", "allow", "main"), key("No", "refuse")], working: [spy, key("Stop", "stop")],
     next: [key("Start now", "run"), key("Remove", "remove", "plainer")], idea: [key("Add it", "accept", "main"), key("No thanks", "remove", "plainer")],
-    failed: [key("Try again", "run"), spy, key("Remove", "remove", "plainer")], done: [spy, key("Clear", "remove", "plainer")] }[j.status];
+    failed: [key("Try again", "run"), spy, key("Remove", "remove", "plainer")], done: [spy, key("Clear", "remove", "plainer")] }[j.status].filter((k) => !j.build || k === spy || ["needs you", "working"].includes(j.status));
   const body = el("div", { class: "what" }, el("strong", {}, j.label.length > 200 ? j.label.slice(0, 200) + "..." : j.label));
   const notes = [];
   if (j.mode === "build") notes.push("Changes your game");
@@ -110,7 +110,7 @@ function toSetUp() {
   return need;
 }
 
-const waitingOn = () => ({ jobs: state.jobs.filter((j) => j.status === "needs you"), ideas: state.ideas.filter((i) => i.status === "new"), work: state.review.filter((r) => r.status === "new") });
+const waitingOn = () => ({ builds: state.builds.filter((b) => b.gate && b.status === "building"), jobs: state.jobs.filter((j) => j.status === "needs you"), ideas: state.ideas.filter((i) => i.status === "new"), work: state.review.filter((r) => r.status === "new") });
 
 const skipped = new Set();
 PAGES.home = (page) => {
@@ -121,7 +121,7 @@ PAGES.home = (page) => {
   page.append(el("div", { class: "talk" }, state.running ? el("div", { class: "row spread" }, el("p", {}, "The lead is on the last thing you said."), el("div", { class: "row" }, button("Open the chat", () => show("chat")), button("Give them something else", () => newTask(), "plainer")))
     : askBox("home", "Ask the lead anything, or say what you want made", "Go", (text, pics) => send(text || "Look at this.", "", editing.checked ? "build" : "make", pics), el("label", { class: "check" }, editing, "They can change the game I have open in Studio"))));
 
-  const needs = [...[...asks.values()].map(askCard), ...w.jobs.map(jobRow)];
+  const needs = [...[...asks.values()].map(askCard), ...w.builds.map(gateLine), ...w.jobs.map(jobRow)];
   if (w.ideas.length) needs.push(el("button", { type: "button", class: "line", onclick: () => { tab.ideas = "new"; show("ideas"); } }, face("designer"), el("span", {}, el("strong", {}, `${count(w.ideas.length, "game idea")} to decide on`), w.ideas.slice(0, 3).map((i) => i.name).join(", "))));
   if (w.work.length) needs.push(el("button", { type: "button", class: "line", onclick: () => { tab.review = "new"; show("review"); } }, face(w.work[0].who), el("span", {}, el("strong", {}, `${count(w.work.length, "new thing")} to look at`), w.work.slice(0, 3).map((r) => spaced(r.path.split("/").pop())).join(", ")),
     ...w.work.filter((r) => r.kind !== "clip").slice(0, 3).map((r) => el("img", { src: file(r.path, r.changed), alt: "" }))));
@@ -263,12 +263,14 @@ const MUST = [["like games that already earn well", "Proven to make money", "Sim
   ["great on phones", "Easy to play on a phone", "Big buttons, simple controls"], ["something that hasn't been done to death", "Something new", "Not a copy of what everyone's already playing"], ["funny to watch in short clips", "Good for TikTok", "Has funny moments people want to record"]];
 
 const meters = (p) => el("dl", { class: "meters" }, ...Object.entries(SCORES).filter(([k]) => p.scores[k] != null).map(([k, label]) => el("div", {}, el("dt", {}, label), el("dd", {}, el("meter", { min: 0, max: 10, value: p.scores[k], "aria-label": label }), ` ${p.scores[k]}`))));
+const SURE = { growing: "Growing today", early: "Early sign", hunch: "A hunch", fading: "Fading" };
+const sure = (p) => p.sure ? el("p", { class: "soft sure " + p.sure.level }, el("strong", {}, SURE[p.sure.level] + ". "), p.sure.why) : null;
 const IDEA = { approved: "You said yes", building: "Being built", declined: "You passed", scratched: "You scratched it", changes: "Being reworked", mine: "Your idea" };
 
 function ideaCard(p) {
   const now = state.ideas.find((i) => i.id === p.id) || { status: "new", ...p };
   return el("article", { class: "idea" + (p.best ? " best" : "") }, p.best ? el("p", { class: "flag" }, "The crew's pick") : null, el("h3", {}, p.name), p.genre ? el("p", { class: "soft" }, p.genre) : null, el("p", { class: "hook" }, p.hook),
-    meters(p), IDEA[now.status] ? el("p", { class: "tag " + now.status }, IDEA[now.status]) : null, button(now.status === "new" ? "Read it and decide" : "Open", () => openIdea(now), p.best && now.status === "new" ? "main" : ""));
+    meters(p), sure(now), IDEA[now.status] ? el("p", { class: "tag " + now.status }, IDEA[now.status]) : null, button(now.status === "new" ? "Read it and decide" : "Open", () => openIdea(now), p.best && now.status === "new" ? "main" : ""));
 }
 
 function openIdea(p) {
@@ -283,18 +285,20 @@ function openIdea(p) {
   const decide = (what, extra = {}) => async (ev) => busy(ev.target, "Saving", async () => {
     await api("/api/idea", { do: what, id: p.id, look, note: note.value, ...(what === "approved" ? Object.fromEntries(Object.entries(edits).map(([k, [, i]]) => [k, i.value])) : {}), ...extra });
     forget("idea:" + p.id); box.close();
-    if (extra.build) show("chat"); else if (what === "changes") toast("They're reworking it. The new version shows up under Ideas."); else if (what === "approved") { tab.ideas = "approved"; show("ideas"); }
+    if (extra.build) { docView.game = ""; show("games"); toast("They're writing the plan. You'll get pictures to say yes to first."); } else if (what === "changes") toast("They're reworking it. The new version shows up under Ideas."); else if (what === "approved") { tab.ideas = "approved"; show("ideas"); }
   });
+  const from = pick([["", "Let them pick the closest one"], ...state.kinds.map((k) => [k.id, `${k.name}: ${k.about.toLowerCase()}`])], "");
   const box = dialog("big idea-page", el("div", { class: "row spread" }, el("div", {}, p.best ? el("p", { class: "flag" }, "The crew's pick") : null, el("h2", {}, p.name), p.genre ? el("p", { class: "soft" }, p.genre) : null), button("Close", () => box.close(), "plainer")),
-    el("p", { class: "hook" }, p.hook), meters(p),
+    el("p", { class: "hook" }, p.hook), meters(p), sure(p),
     el("div", { class: "facts" }, says("What you do", p.play), says("The first minute", p.minute), says("After 10 to 15 minutes", p.goal), says("Why it's different", p.different), says("How it earns", p.earns), says("The moment people record", p.clip), says("The icon", p.icon), says("Why now", p.proof), says("What's hard about it", p.building), says("What could go wrong", p.risk)),
     p.systems?.length ? el("section", {}, el("h3", {}, "What has to be built"), el("p", {}, p.systems.join(", "))) : null,
     p.rivals?.length ? el("section", {}, el("h3", {}, "Games like it"), el("ul", {}, ...p.rivals.map((r) => el("li", {}, el("strong", {}, r.name), r.note ? ": " + r.note : "")))) : null,
     el("section", {}, el("h3", {}, "Pick the look"), looks, own),
+    ["building", "scratched"].includes(p.status) ? null : field("Working game to start from", from),
     el("details", {}, el("summary", {}, "Change the words first"), el("div", { class: "edits" }, ...Object.values(edits).map(([l, i]) => field(l, i)))),
     field("Anything to add or change?", note),
-    el("div", { class: "row" }, button("Yes, build it now", decide("approved", { build: true }), "main"), button("Yes, save it for later", decide("approved")), button("Rework it", decide("changes")), ["approved", "building"].includes(p.status) ? button("Scratch it", () => { box.close(); scratchIt(p.name); }, "plainer") : p.status === "scratched" ? null : button("No thanks", decide("declined"), "plainer")),
-    el("p", { class: "soft" }, "To build now, open base/BaseGame.rbxlx in Roblox Studio first. They turn a copy of it into this game."));
+    el("div", { class: "row" }, button("Yes, build it now", (ev) => decide("approved", { build: true, kind: from.value })(ev), "main"), button("Yes, save it for later", decide("approved")), button("Rework it", decide("changes")), ["approved", "building"].includes(p.status) ? button("Scratch it", () => { box.close(); scratchIt(p.name); }, "plainer") : p.status === "scratched" ? null : button("No thanks", decide("declined"), "plainer")),
+    el("p", { class: "soft" }, "Build it now makes the whole game in small steps. It asks you twice: once for the pictures, and once to play a rough version."));
 }
 
 /** Done with an idea or a game. Asking why is what makes the next ideas better. */
@@ -624,21 +628,6 @@ PAGES.live = async (page) => {
 
 // games ------------------------------------------------------------------------
 
-PAGES.games = async (page) => {
-  const ready = state.ideas.filter((i) => i.status === "approved");
-  page.append(head("Games", "Each game's plan, what's done and what's next."));
-  if (ready.length) page.append(el("section", {}, el("h2", {}, "Ready to build"), ...ready.map((i) => el("div", { class: "jobrow" }, el("div", { class: "what" }, el("strong", {}, i.name), el("p", { class: "soft" }, i.hook)), el("div", { class: "keys" }, button("Open it", () => openIdea(i)))))));
-  if (!state.games.length) return page.append(empty("builder", "Your games show up here once you say yes to an idea.", button("Find a game to make", () => show("ideas"), "main"), button("I have an idea", () => ownIdea())));
-  const game = state.games.find((g) => g.name === docView.game) || state.games.find((g) => g.name === state.settings.game) || state.games[0];
-  if (state.games.length > 1) page.append(pills(state.games.map((g) => [g.name, title(g.name)]), game.name, (n) => { docView.game = n; draw(); }));
-  const go = button("Keep building", () => busy(go, "Starting", () => send("/build " + game.name, "Keep building " + title(game.name), "build")), "main");
-  page.append(el("div", { class: "row spread" }, el("h2", {}, title(game.name)), el("div", { class: "row" }, go, button("Play test it", () => send(`Have playtester play the game in games/${game.name}/ that's open in Studio, on a phone sized screen too. List what's broken, confusing or boring, worst first. Don't fix anything yet.`, "Play test " + title(game.name), "build").catch(cheer)),
-    button("Make it better", () => send(`/polish Find why players would quit ${game.name}, what would bring them back and what they'd gladly pay for. Rank fixes by keeping players first.`, "Make " + title(game.name) + " better", "build").catch(cheer)), button("Scratch it", () => scratchIt(title(game.name)), "plainer"))));
-  const pics = state.review.filter((r) => r.path.startsWith(`games/${game.name}/`) && r.kind !== "clip" && r.status !== "rejected");
-  if (pics.length) page.append(album(pics.slice(0, 8).map((r) => r.path), Math.max(pics.length - 8, 0)));
-  await docs(page, "game:" + game.name, game.docs);
-};
-
 PAGES.reports = async (page) => {
   const found = state.reports.filter((r) => !/liveops-|trends\.md/.test(r));
   page.append(head("Reports", "Research, plans and lists they wrote."));
@@ -672,6 +661,7 @@ PAGES.crew = async (page) => {
   };
   page.append(head("Crew", "Click one to give them something, or a green one to see what they're up to. The menu under each one picks the AI they run on."), el("div", { class: "mates" }, ...Object.entries(CREW).map(([id, [label, does]]) => el("div", { class: "mate" + (on.has(id) ? " on" : "") }, el("button", { type: "button", onclick: () => on.has(id) ? peekAt(on.get(id).run || "chat", id) : id === "lead" ? show("chat") : newTask({ who: id }) },
     face(id, "big"), el("strong", {}, label), el("span", {}, on.get(id)?.job || does)), runsOn(id)))));
+  page.append(rulesBox());
   const now = state.playbook.includes(docView.rules) ? docView.rules : state.playbook[0];
   const box = el("section", {}, el("h2", {}, "What they go by"), el("p", { class: "soft" }, "They read these before working. Change them in the kit's playbook folder and they'll do it your way."), el("div", { class: "pills small" }, ...state.playbook.map((p) => { const id = p.split("/").pop().replace(".md", ""), last = read.get(id);
     return el("button", { type: "button", class: last && Date.now() / 1000 - last.t < 600 ? "lit" : "", title: last ? `${name(last.who)} read it ${ago(last.t)}` : "", "aria-pressed": String(p === now), onclick: () => { docView.rules = p; draw(); } }, title(id)); })));

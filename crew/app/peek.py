@@ -4,6 +4,7 @@ import re
 import threading
 import time
 
+import plays
 from store import DATA, UserError
 
 FOLDER = DATA / "peek"
@@ -45,7 +46,12 @@ class Peek:
     def got(self, call, result, bad=False):
         who, what = self.calls.pop(call, ("", ""))
         if what:
-            self.note("got", who, plain(result), what=what, bad=bool(bad))
+            words = plain(result)
+            try:
+                plays.caught(words)
+            except (UserError, OSError, ValueError, TypeError, KeyError):
+                pass
+            self.note("got", who, words, what=what, bad=bool(bad))
 
 
 class Beside:

@@ -4,6 +4,8 @@
   python tools/score.py add games/diner/look/corner.png --score 8.7 --good "The lit order window pulls you in"
   python tools/score.py list
 
+When the owner has rules for this kind of thing, a pass also needs --rules with the id of every one you checked, like --rules r1 r4.
+
 Only the critic adds scores. A score counts for that exact file: change the picture and it needs a new one.
 """
 import argparse
@@ -13,6 +15,9 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app"))
+import desk  # noqa: E402
+
 FILE = ROOT / "data" / "scores.json"
 PASS = 8.5
 
@@ -34,6 +39,7 @@ def main():
     a.add_argument("--score", type=float, required=True)
     a.add_argument("--fix", default="")
     a.add_argument("--good", default="")
+    a.add_argument("--rules", nargs="*", default=[], help="the owner's rules you checked and that it follows")
     does.add_parser("list")
     args = p.parse_args()
     scores = load()
@@ -52,6 +58,10 @@ def main():
         if ROOT not in file.parents or not file.is_file():
             sys.exit(f"There's no file {name}")
         path = file.relative_to(ROOT).as_posix()
+        if args.score >= PASS:
+            left = [r for r in desk.rules_for(desk.sort_of(path)[0]) if r["id"] not in args.rules]
+            if left:
+                sys.exit("The owner has rules for this. Check each one against the picture, then add --rules with their ids. If it breaks one, it scores under 8.5.\n" + "\n".join(f"  {r['id']}: {r['text']}" for r in left))
         rows = scores.setdefault(path, [])
         rows.append({"score": round(args.score, 1), "fix": args.fix[:500], "good": args.good[:300], "at": file.stat().st_mtime, "t": int(time.time())})
         del rows[:-8]

@@ -1,3 +1,8 @@
-- **No more repeat ideas.** The crew now sees every idea you already answered, and what you said about it. The app catches repeats with a new name or theme too, and makes them come up with something else.
-- **Scratch it.** Done with an idea or a game? Press Scratch it and say why. It leaves your games, and your reason helps the next ideas.
-- **Fresher ideas.** Three designers now start from three different places without seeing each other's work, and throw out the obvious ones first. Each idea gets a Fresh score, and anything under 6 doesn't reach you.
+- **Build it and leave it.** Say yes to an idea and the crew makes the whole game in small steps, each with a fresh AI. It saves after every step, so you can go back to any of them. You get asked twice: once for the pictures, and once to play a rough version.
+- **Never forget.** Each game has a list of things that must stay true, in your words. Everyone who works on it gets that list, and they check it against the real game as they go.
+- **Your rules.** When you ask for a change that counts next time too, it becomes a rule. Nothing gets a pass until it's checked against your rules.
+- **A bot that plays your game.** It walks around, does the main thing, and shows where nothing happens, what broke and how long each goal took.
+- **Full maps.** Streets, houses you can walk into, rivers, bridges, mountains and light, in six styles. You see pictures first, then the same map goes into Studio.
+- **Six working starts.** Simulator, rounds, co-op, tycoon, horror and story. The crew picks the closest one, or you do.
+- **Real proof on ideas.** Each new idea says if it's growing, an early sign, fading or just a hunch. The app works that out from saved charts, so the AI can't talk it up. It also catches names a charting game already has.
+- **Scratching a game stops it.** If it was being built, the build stops too.

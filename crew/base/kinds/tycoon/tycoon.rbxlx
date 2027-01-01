@@ -1,0 +1,3000 @@
+<roblox version="4">
+  <Item class="Lighting" referent="0">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <Color3 name="Ambient">
+        <R>0.42</R>
+        <G>0.45</G>
+        <B>0.52</B>
+      </Color3>
+      <float name="Brightness">2.6</float>
+      <float name="ClockTime">14.6</float>
+      <float name="EnvironmentDiffuseScale">0.6</float>
+      <float name="EnvironmentSpecularScale">0.4</float>
+      <float name="GeographicLatitude">38</float>
+      <Color3 name="OutdoorAmbient">
+        <R>0.55</R>
+        <G>0.58</G>
+        <B>0.66</B>
+      </Color3>
+      <float name="ShadowSoftness">0.25</float>
+    </Properties>
+    <Item class="Atmosphere" referent="1">
+      <Properties>
+        <string name="Name">Atmosphere</string>
+        <Color3 name="Color">
+          <R>0.8</R>
+          <G>0.9</G>
+          <B>0.95</B>
+        </Color3>
+        <Color3 name="Decay">
+          <R>0.55</R>
+          <G>0.72</G>
+          <B>0.85</B>
+        </Color3>
+        <float name="Density">0.24</float>
+        <float name="Glare">0</float>
+        <float name="Haze">1</float>
+        <float name="Offset">0.1</float>
+      </Properties>
+    </Item>
+    <Item class="BloomEffect" referent="2">
+      <Properties>
+        <string name="Name">Bloom</string>
+        <float name="Intensity">0.35</float>
+        <float name="Size">18</float>
+        <float name="Threshold">1.6</float>
+      </Properties>
+    </Item>
+    <Item class="ColorCorrectionEffect" referent="3">
+      <Properties>
+        <string name="Name">Color</string>
+        <float name="Contrast">0.06</float>
+        <float name="Saturation">0.12</float>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="Players" referent="4">
+    <Properties>
+      <string name="Name">Players</string>
+      <int name="MaxPlayersInternal">6</int>
+      <float name="RespawnTime">2</float>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="5">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="6">
+      <Properties>
+        <string name="Name">Pieces</string>
+      </Properties>
+      <Item class="Part" referent="7">
+        <Properties>
+          <string name="Name">Button</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0</X>
+            <Y>0</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>-0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">true</bool>
+          <bool name="CastShadow">true</bool>
+          <Color3uint8 name="Color3uint8">7919244</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="size">
+            <X>6</X>
+            <Y>0.6</Y>
+            <Z>6</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Model" referent="8">
+        <Properties>
+          <string name="Name">Maker1</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="9">
+          <Properties>
+            <string name="Name">Body</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-20</X>
+              <Y>3.5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7317724</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>8</X>
+              <Y>6</Y>
+              <Z>8</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="10">
+          <Properties>
+            <string name="Name">Top</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-20</X>
+              <Y>7.5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>2</Y>
+              <Z>5</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="11">
+          <Properties>
+            <string name="Name">Spout</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-20</X>
+              <Y>2.5</Y>
+              <Z>-12.5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>3</X>
+              <Y>2</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="12">
+        <Properties>
+          <string name="Name">Maker2</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="13">
+          <Properties>
+            <string name="Name">Body</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-8</X>
+              <Y>3.5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7317724</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>8</X>
+              <Y>6</Y>
+              <Z>8</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="14">
+          <Properties>
+            <string name="Name">Top</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-8</X>
+              <Y>7.5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>2</Y>
+              <Z>5</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="15">
+          <Properties>
+            <string name="Name">Spout</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-8</X>
+              <Y>2.5</Y>
+              <Z>-12.5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>3</X>
+              <Y>2</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="16">
+        <Properties>
+          <string name="Name">Maker3</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="17">
+          <Properties>
+            <string name="Name">Body</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>6</X>
+              <Y>5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">13129021</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>8</X>
+              <Y>9</Y>
+              <Z>8</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="18">
+          <Properties>
+            <string name="Name">Top</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>6</X>
+              <Y>10.5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>2</Y>
+              <Z>5</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="19">
+          <Properties>
+            <string name="Name">Spout</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>6</X>
+              <Y>2.5</Y>
+              <Z>-12.5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>3</X>
+              <Y>2</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="20">
+        <Properties>
+          <string name="Name">Maker4</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="21">
+          <Properties>
+            <string name="Name">Body</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>21</X>
+              <Y>21</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>8</X>
+              <Y>9</Y>
+              <Z>8</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="22">
+          <Properties>
+            <string name="Name">Top</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>21</X>
+              <Y>26.5</Y>
+              <Z>-18</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>5</X>
+              <Y>2</Y>
+              <Z>5</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="23">
+          <Properties>
+            <string name="Name">Spout</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>21</X>
+              <Y>18.5</Y>
+              <Z>-12.5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>3</X>
+              <Y>2</Y>
+              <Z>4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="24">
+        <Properties>
+          <string name="Name">Walls</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="25">
+          <Properties>
+            <string name="Name">Back</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>8</Y>
+              <Z>-37</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">14262374</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>62</X>
+              <Y>15</Y>
+              <Z>1.5</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="26">
+          <Properties>
+            <string name="Name">Left</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-31</X>
+              <Y>8</Y>
+              <Z>-12</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">14262374</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>1.5</X>
+              <Y>15</Y>
+              <Z>50</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="27">
+          <Properties>
+            <string name="Name">Right</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>31</X>
+              <Y>8</Y>
+              <Z>-12</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">14262374</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>1.5</X>
+              <Y>15</Y>
+              <Z>50</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="28">
+        <Properties>
+          <string name="Name">Helper</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="29">
+          <Properties>
+            <string name="Name">Body</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>13</X>
+              <Y>4</Y>
+              <Z>-4</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">8107617</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>2</X>
+              <Y>3</Y>
+              <Z>1.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="30">
+          <Properties>
+            <string name="Name">Head</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>13</X>
+              <Y>6.3</Y>
+              <Z>-4</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">15780256</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>1.6</X>
+              <Y>1.6</Y>
+              <Z>1.6</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="31">
+          <Properties>
+            <string name="Name">Legs</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>13</X>
+              <Y>1.5</Y>
+              <Z>-4</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">7041664</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>1.8</X>
+              <Y>2</Y>
+              <Z>1</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="32">
+        <Properties>
+          <string name="Name">Upstairs</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="33">
+          <Properties>
+            <string name="Name">Floor</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>16</Y>
+              <Z>-19</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">528</token>
+            <Vector3 name="size">
+              <X>62</X>
+              <Y>1</Y>
+              <Z>36</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="34">
+          <Properties>
+            <string name="Name">Step0</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>0.9</Y>
+              <Z>22</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="35">
+          <Properties>
+            <string name="Name">Step1</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>1.97</Y>
+              <Z>20.1</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="36">
+          <Properties>
+            <string name="Name">Step2</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>3.04</Y>
+              <Z>18.2</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="37">
+          <Properties>
+            <string name="Name">Step3</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>4.11</Y>
+              <Z>16.3</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="38">
+          <Properties>
+            <string name="Name">Step4</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>5.18</Y>
+              <Z>14.4</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="39">
+          <Properties>
+            <string name="Name">Step5</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>6.25</Y>
+              <Z>12.5</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="40">
+          <Properties>
+            <string name="Name">Step6</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>7.32</Y>
+              <Z>10.6</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="41">
+          <Properties>
+            <string name="Name">Step7</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>8.39</Y>
+              <Z>8.7</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="42">
+          <Properties>
+            <string name="Name">Step8</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>9.46</Y>
+              <Z>6.8</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="43">
+          <Properties>
+            <string name="Name">Step9</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>10.53</Y>
+              <Z>4.9</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="44">
+          <Properties>
+            <string name="Name">Step10</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>11.6</Y>
+              <Z>3</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="45">
+          <Properties>
+            <string name="Name">Step11</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>12.67</Y>
+              <Z>1.1</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="46">
+          <Properties>
+            <string name="Name">Step12</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>13.74</Y>
+              <Z>-0.8</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="47">
+          <Properties>
+            <string name="Name">Step13</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>14.81</Y>
+              <Z>-2.7</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="48">
+          <Properties>
+            <string name="Name">Step14</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>-27</X>
+              <Y>15.88</Y>
+              <Z>-4.6</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11895630</Color3uint8>
+            <token name="Material">272</token>
+            <Vector3 name="size">
+              <X>6</X>
+              <Y>1</Y>
+              <Z>2.2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="Model" referent="49">
+        <Properties>
+          <string name="Name">Statue</string>
+          <bool name="NeedsPivotMigration">false</bool>
+          <OptionalCoordinateFrame name="WorldPivotData">
+            <CFrame>
+              <X>0</X>
+              <Y>0</Y>
+              <Z>0</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CFrame>
+          </OptionalCoordinateFrame>
+        </Properties>
+        <Item class="Part" referent="50">
+          <Properties>
+            <string name="Name">Foot</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>2</Y>
+              <Z>8</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+            <token name="Material">784</token>
+            <Vector3 name="size">
+              <X>7</X>
+              <Y>3</Y>
+              <Z>7</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="51">
+          <Properties>
+            <string name="Name">You</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>7.5</Y>
+              <Z>8</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+            <token name="Material">1088</token>
+            <Vector3 name="size">
+              <X>3</X>
+              <Y>8</Y>
+              <Z>2</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+        <Item class="Part" referent="52">
+          <Properties>
+            <string name="Name">Head</string>
+            <bool name="Anchored">true</bool>
+            <token name="BottomSurface">0</token>
+            <CoordinateFrame name="CFrame">
+              <X>0</X>
+              <Y>12.7</Y>
+              <Z>8</Z>
+              <R00>1</R00>
+              <R01>0</R01>
+              <R02>0</R02>
+              <R10>0</R10>
+              <R11>1</R11>
+              <R12>-0</R12>
+              <R20>0</R20>
+              <R21>0</R21>
+              <R22>1</R22>
+            </CoordinateFrame>
+            <bool name="CanCollide">true</bool>
+            <bool name="CanQuery">true</bool>
+            <bool name="CanTouch">true</bool>
+            <bool name="CastShadow">true</bool>
+            <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+            <token name="Material">1088</token>
+            <Vector3 name="size">
+              <X>2.4</X>
+              <Y>2.4</Y>
+              <Z>2.4</Z>
+            </Vector3>
+            <token name="TopSurface">0</token>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="53">
+      <Properties>
+        <string name="Name">Remotes</string>
+      </Properties>
+      <Item class="RemoteEvent" referent="54">
+        <Properties>
+          <string name="Name">Act</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="55">
+        <Properties>
+          <string name="Name">Show</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="56">
+        <Properties>
+          <string name="Name">State</string>
+        </Properties>
+      </Item>
+      <Item class="RemoteEvent" referent="57">
+        <Properties>
+          <string name="Name">Toast</string>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Folder" referent="58">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="59">
+        <Properties>
+          <string name="Name">Config</string>
+          <string name="Source"><![CDATA[--!strict
+-- Everything that makes this YOUR tycoon. Change this first.
+local Config = {}
+Config.Name = "Tycoon"
+Config.Save = { owned = {}, waiting = 0, rebirths = 0 }
+Config.Stats = { { show = "Rebirths", key = "rebirths" } }
+Config.Free = 12 -- cash a new player starts with, enough for the first button
+-- What you build, in order. `needs` has to be there first. `earn` is cash a second, `times` multiplies everything.
+-- Each one needs a model with the same name as its id in ReplicatedStorage.Pieces, built around the middle of the plot.
+Config.Items = {
+	{ id = "Maker1", name = "First machine", cost = 0, earn = 2 },
+	{ id = "Maker2", name = "Second machine", cost = 40, earn = 4, needs = "Maker1" },
+	{ id = "Walls", name = "Walls", cost = 120, needs = "Maker2" },
+	{ id = "Maker3", name = "Big machine", cost = 350, earn = 14, needs = "Walls" },
+	{ id = "Helper", name = "A helper", cost = 900, times = 1.5, needs = "Maker3" },
+	{ id = "Upstairs", name = "Second floor", cost = 2500, needs = "Maker3" },
+	{ id = "Maker4", name = "Golden machine", cost = 7000, earn = 90, needs = "Upstairs" },
+	{ id = "Statue", name = "A statue of you", cost = 20000, times = 1.5, needs = "Maker4" },
+} :: { any }
+Config.Rebirth = { cost = 60000, growth = 4, bonus = 0.5 } -- starts over with everything earning 50% more, each time
+Config.Offline = { hours = 8, share = 0.5 }
+Config.Passes = { double = { id = 0, name = "2x cash", about = "Everything you collect counts twice. Forever." } }
+Config.Products = { hour = { id = 0, name = "One hour of cash", about = "What your place makes in an hour, right now." } }
+return Config
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="60">
+        <Properties>
+          <string name="Name">Rules</string>
+          <string name="Source"><![CDATA[--!strict
+-- What a save looks like, and the small sums both sides need.
+local Config = require(script.Parent.Config)
+local Rules = {}
+
+export type Profile = { [string]: any }
+
+-- Every player starts with this. Config.Save adds what this game needs. Adding a field later never breaks an old save.
+function Rules.newProfile(): Profile
+	local profile: Profile = { cash = 0, wins = 0, played = 0, lastSeen = 0, receipts = {} }
+	for key, value in Config.Save do
+		profile[key] = if type(value) == "table" then table.clone(value) else value
+	end
+	return profile
+end
+
+local ENDS = { "", "K", "M", "B", "T", "Qa", "Qi" }
+function Rules.short(value: number): string
+	local step = 1
+	while value >= 1000 and step < #ENDS do
+		value /= 1000
+		step += 1
+	end
+	if step == 1 then
+		return tostring(math.floor(value))
+	end
+	return (string.gsub(string.format("%.1f", math.floor(value * 10) / 10), "%.0$", "")) .. ENDS[step]
+end
+
+function Rules.clock(seconds: number): string
+	local left = math.max(math.ceil(seconds), 0)
+	return string.format("%d:%02d", left // 60, left % 60)
+end
+
+return Rules
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="61">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="62">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="63">
+        <Properties>
+          <string name="Name">Data</string>
+          <string name="Source"><![CDATA[--!strict
+-- Saves players. One server owns a player's data at a time, so nobody can copy items by hopping servers.
+
+local DataStoreService = game:GetService("DataStoreService")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Rules = require(ReplicatedStorage.Shared.Rules)
+
+local LOCK_SECONDS = 5 * 60 -- a crashed server lets go after this
+local TRIES = 6
+
+type Lock = { server: string, at: number }
+type Saved = { data: Rules.Profile, lock: Lock? }
+
+local serverId = if game.JobId == "" then "studio" else game.JobId
+local saving: { [number]: boolean } = {}
+local temporary: { [number]: boolean } = {}
+local opened: DataStore? = nil
+
+local Data = {}
+
+local function open(): DataStore
+	if not opened then
+		opened = DataStoreService:GetDataStore("Players_v1")
+	end
+	return opened :: DataStore
+end
+
+-- Adds anything new to old saves, so adding a field never breaks a returning player.
+local function fill(data: any): Rules.Profile
+	local fresh: any = Rules.newProfile()
+	for key, value in fresh do
+		if typeof(data[key]) ~= typeof(value) then
+			data[key] = value
+		end
+	end
+	return data
+end
+
+-- Returns nil when the save can't be read. Never start that player from zero: it would erase them.
+function Data.load(userId: number): Rules.Profile?
+	for attempt = 1, TRIES do
+		local busy = false
+		local ok, result = pcall(function()
+			return open():UpdateAsync(`{userId}`, function(old: Saved?)
+				busy = false
+				local lock = old and old.lock
+				if lock and lock.server ~= serverId and os.time() - lock.at < LOCK_SECONDS then
+					busy = true
+					return nil
+				end
+				local data = if old then old.data else Rules.newProfile()
+				return { data = data, lock = { server = serverId, at = os.time() } }
+			end)
+		end)
+		if ok and not busy and result then
+			return fill((result :: Saved).data)
+		end
+		if not ok and RunService:IsStudio() then
+			warn("Saving is off in Studio. To test it: publish the place, then Game Settings > Security > Enable Studio Access to API Services.")
+			temporary[userId] = true
+			return Rules.newProfile()
+		end
+		if attempt < TRIES then
+			task.wait(attempt * 1.5)
+		end
+	end
+	return nil
+end
+
+-- `release` lets the next server load them. Returns true once it's really saved.
+function Data.save(userId: number, profile: Rules.Profile, release: boolean): boolean
+	if temporary[userId] then
+		if release then
+			temporary[userId] = nil
+		end
+		return true
+	end
+	while saving[userId] do
+		task.wait(0.1)
+	end
+	saving[userId] = true
+	profile.lastSeen = os.time()
+	local done = false
+	for attempt = 1, TRIES do
+		local lost = false
+		local ok, err = pcall(function()
+			open():UpdateAsync(`{userId}`, function(old: Saved?)
+				lost = false
+				local lock = old and old.lock
+				if lock and lock.server ~= serverId then
+					lost = true
+					return nil
+				end
+				return { data = profile, lock = if release then nil else { server = serverId, at = os.time() } }
+			end)
+		end)
+		if lost then
+			warn(`{userId} is owned by another server now, so this save was skipped`)
+			break
+		end
+		if ok then
+			done = true
+			break
+		end
+		warn(`Save failed for {userId}, try {attempt}: {err}`)
+		if attempt < TRIES then
+			task.wait(attempt)
+		end
+	end
+	saving[userId] = nil
+	return done
+end
+
+return Data
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="64">
+        <Properties>
+          <string name="Name">Game</string>
+          <string name="Source"><![CDATA[--!strict
+-- Claim a plot, step on buttons, it earns, collect, build more, start over stronger.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local Config = require(ReplicatedStorage.Shared.Config)
+local Rules = require(ReplicatedStorage.Shared.Rules)
+
+local Game = { acts = {} :: any, products = {} :: any }
+local api: any
+local plots = Workspace.Map.Plots
+local taken: { [Instance]: any } = {}
+local items: { [string]: any } = {}
+for _, item in Config.Items do
+	items[item.id] = item
+end
+
+local function earns(profile: any): number
+	local each, times = 0, 1 + profile.rebirths * Config.Rebirth.bonus
+	for _, item in Config.Items do
+		if profile.owned[item.id] then
+			each += item.earn or 0
+			times *= item.times or 1
+		end
+	end
+	return each * times
+end
+Game.earns = earns
+
+local function rebirthCost(profile: any): number
+	return Config.Rebirth.cost * Config.Rebirth.growth ^ profile.rebirths
+end
+
+-- The next things this player can buy, cheapest first. Three at most, so the floor never fills up with buttons.
+local function open(profile: any): { any }
+	local list = {}
+	for _, item in Config.Items do
+		if not profile.owned[item.id] and (not item.needs or profile.owned[item.needs]) then
+			table.insert(list, item)
+		end
+	end
+	table.sort(list, function(a, b)
+		return a.cost < b.cost
+	end)
+	return { list[1], list[2], list[3] }
+end
+
+function Game.view(session: any): any
+	local profile = session.profile
+	local nextUp = open(profile)[1]
+	return { waiting = profile.waiting, earns = earns(profile), next = nextUp and { name = nextUp.name, cost = nextUp.cost }, rebirth = rebirthCost(profile), rebirths = profile.rebirths, done = nextUp == nil }
+end
+
+local function build(session: any, id: string, loud: boolean)
+	local source = ReplicatedStorage.Pieces:FindFirstChild(id)
+	if not source then
+		warn(`There's no model called {id} in ReplicatedStorage.Pieces`)
+		return
+	end
+	local copy = source:Clone()
+	copy:PivotTo(session.plot.Base.CFrame)
+	copy.Parent = session.plot.Built
+	if loud then
+		api.show(nil, "built", session.plot.Name, id)
+	end
+end
+
+local buy: (any, any) -> ()
+local function buttons(session: any)
+	session.plot.Buttons:ClearAllChildren()
+	for i, item in open(session.profile) do
+		local button = ReplicatedStorage.Pieces.Button:Clone()
+		button.Name = item.id
+		button.CFrame = CFrame.new(session.plot.Base.CFrame.Position + Vector3.new((i - 2) * 9, 1, 20))
+		button:SetAttribute("Label", `{item.name}\n{if item.cost == 0 then "Free" else Rules.short(item.cost)}`)
+		button.Touched:Connect(function(hit: BasePart)
+			local player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent :: Model)
+			if player == session.player and button.Parent then
+				buy(session, item)
+			end
+		end)
+		button.Parent = session.plot.Buttons
+	end
+end
+
+function buy(session: any, item: any)
+	local profile = session.profile
+	if profile.owned[item.id] or (item.needs and not profile.owned[item.needs]) then
+		return
+	end
+	if profile.cash < item.cost then
+		if os.clock() > (session.nextNo or 0) then
+			session.nextNo = os.clock() + 2
+			api.toast(session, `{Rules.short(item.cost - profile.cash)} more to go`, "bad")
+		end
+		return
+	end
+	profile.cash -= item.cost
+	profile.owned[item.id] = true
+	build(session, item.id, true)
+	buttons(session)
+	api.push(session)
+end
+
+local function collect(session: any)
+	local amount = math.floor(session.profile.waiting)
+	if amount > 0 then
+		session.profile.waiting -= amount
+		api.pay(session, amount)
+	end
+end
+
+function Game.acts.rebirth(session: any)
+	local profile = session.profile
+	local cost = rebirthCost(profile)
+	if profile.cash < cost or open(profile)[1] then
+		return
+	end
+	profile.rebirths += 1
+	profile.cash, profile.waiting, profile.owned = Config.Free, 0, {}
+	session.plot.Built:ClearAllChildren()
+	buttons(session)
+	api.show(session, "rebirth", profile.rebirths)
+	api.push(session)
+end
+
+function Game.products.hour(session: any)
+	session.profile.cash += math.max(math.floor(earns(session.profile) * 3600), 500)
+end
+
+function Game.join(session: any): boolean?
+	local plot
+	for _, one in plots:GetChildren() do
+		if not taken[one] then
+			plot = one
+			break
+		end
+	end
+	if not plot then
+		return false
+	end
+	taken[plot], session.plot = session, plot
+	plot:SetAttribute("Owner", session.player.DisplayName)
+	local profile = session.profile
+	if not next(profile.owned) and profile.cash == 0 and profile.rebirths == 0 then
+		profile.cash = Config.Free
+	elseif profile.lastSeen > 0 then
+		local away = math.clamp(os.time() - profile.lastSeen, 0, Config.Offline.hours * 3600)
+		local made = math.floor(earns(profile) * away * Config.Offline.share)
+		profile.waiting += made
+		if made > 0 then
+			task.delay(1, function()
+				api.show(session, "away", made)
+			end)
+		end
+	end
+	for id in profile.owned do
+		if items[id] then
+			build(session, id, false)
+		end
+	end
+	buttons(session)
+	return true
+end
+
+function Game.leave(session: any)
+	session.plot.Built:ClearAllChildren()
+	session.plot.Buttons:ClearAllChildren()
+	session.plot:SetAttribute("Owner", nil)
+	taken[session.plot] = nil
+end
+
+function Game.spawned(session: any)
+	api.move(session, CFrame.new(session.plot.Base.CFrame.Position + Vector3.new(0, 5, 32)))
+end
+
+function Game.start(with: any)
+	api = with
+	for _, plot in plots:GetChildren() do
+		plot.Collect.Touched:Connect(function(hit: BasePart)
+			local player = hit.Parent and Players:GetPlayerFromCharacter(hit.Parent :: Model)
+			local session = taken[plot]
+			if session and player == session.player and os.clock() > (session.nextCollect or 0) then
+				session.nextCollect = os.clock() + 0.5
+				collect(session)
+			end
+		end)
+	end
+	task.spawn(function()
+		while true do
+			local passed = task.wait(1)
+			for _, session in api.sessions do
+				if not session.leaving then
+					session.profile.waiting += earns(session.profile) * passed
+					api.push(session)
+				end
+			end
+		end
+	end)
+end
+
+return Game
+]]></string>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="65">
+        <Properties>
+          <string name="Name">Main</string>
+          <token name="RunContext">0</token>
+          <string name="Source"><![CDATA[--!strict
+-- Players, saving and the shop. What makes this game itself is in Game.luau.
+local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Config = require(ReplicatedStorage.Shared.Config)
+local Data = require(script.Parent.Data)
+local Game = require(script.Parent.Game) :: any
+local remotes = ReplicatedStorage.Remotes
+
+local sessions: { [Player]: any } = {}
+local api = { sessions = sessions }
+
+function api.push(session: any)
+	local stats = session.player:FindFirstChild("leaderstats")
+	for _, name in Config.Stats do
+		local value = stats and stats:FindFirstChild(name.show)
+		if value then
+			value.Value = math.floor(session.profile[name.key] or 0)
+		end
+	end
+	local view = if Game.view then Game.view(session) else {}
+	view.cash = session.profile.cash
+	remotes.State:FireClient(session.player, view)
+end
+
+function api.pushAll()
+	for _, session in sessions do
+		api.push(session)
+	end
+end
+
+function api.toast(session: any?, text: string, kind: string?)
+	if session then
+		remotes.Toast:FireClient(session.player, text, kind or "info")
+	else
+		remotes.Toast:FireAllClients(text, kind or "info")
+	end
+end
+
+function api.show(session: any?, what: string, ...: any)
+	if session then
+		remotes.Show:FireClient(session.player, what, ...)
+	else
+		remotes.Show:FireAllClients(what, ...)
+	end
+end
+
+function api.pay(session: any, amount: number, why: string?)
+	amount = math.floor(amount * (if session.double then 2 else 1))
+	if amount > 0 then
+		session.profile.cash += amount
+		api.show(session, "pay", amount, why)
+	end
+	api.push(session)
+end
+
+function api.at(session: any): Vector3?
+	local character = session.player.Character
+	return character and character:GetPivot().Position
+end
+
+function api.near(session: any, spot: Vector3, studs: number): boolean
+	local at = api.at(session)
+	return at ~= nil and (at - spot).Magnitude <= studs
+end
+
+function api.move(session: any, to: CFrame)
+	local character = session.player.Character
+	if character then
+		character:PivotTo(to)
+	end
+end
+
+function api.count(): number
+	local many = 0
+	for _ in sessions do
+		many += 1
+	end
+	return many
+end
+
+-- What the client may ask for. It only asks: every act checks for itself.
+remotes.Act.OnServerEvent:Connect(function(player: Player, name: unknown, argument: unknown)
+	local session = sessions[player]
+	if not session or session.leaving or type(name) ~= "string" or os.clock() < session.nextAct then
+		return
+	end
+	session.nextAct = os.clock() + 0.08
+	local act = Game.acts[name]
+	if act then
+		act(session, argument)
+	end
+end)
+
+-- Shop
+local function owns(player: Player, id: number): boolean
+	if id == 0 then
+		return false
+	end
+	local ok, yes = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, id)
+	end)
+	return ok and yes
+end
+
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player: Player, pass: number, bought: boolean)
+	local session = sessions[player]
+	if session and bought and pass == Config.Passes.double.id then
+		session.double = true
+		api.toast(session, "Thanks! It's on.", "good")
+		api.push(session)
+	end
+end)
+
+local busy: { [string]: boolean } = {}
+MarketplaceService.ProcessReceipt = function(receipt)
+	local notYet = Enum.ProductPurchaseDecision.NotProcessedYet
+	local player = Players:GetPlayerByUserId(receipt.PlayerId)
+	local session = player and sessions[player]
+	if not session or session.leaving or busy[receipt.PurchaseId] then
+		return notYet -- Roblox asks again later, so nobody loses a purchase
+	end
+	local profile = session.profile
+	if not table.find(profile.receipts, receipt.PurchaseId) then
+		local given = false
+		for key, product in Config.Products do
+			if product.id ~= 0 and product.id == receipt.ProductId and Game.products[key] then
+				Game.products[key](session)
+				given = true
+			end
+		end
+		if not given then
+			warn(`Nobody told the game what product {receipt.ProductId} does`)
+			return notYet
+		end
+		table.insert(profile.receipts, receipt.PurchaseId)
+		if #profile.receipts > 100 then
+			table.remove(profile.receipts, 1)
+		end
+		api.push(session)
+	end
+	busy[receipt.PurchaseId] = true
+	local saved = Data.save(session.player.UserId, profile, false)
+	busy[receipt.PurchaseId] = nil
+	return if saved then Enum.ProductPurchaseDecision.PurchaseGranted else notYet
+end
+
+-- Coming and going
+local function join(player: Player)
+	if sessions[player] then
+		return
+	end
+	local profile = Data.load(player.UserId)
+	if not profile then
+		player:Kick("Your save didn't load, so we stopped to keep it safe. Try again in a few minutes.")
+		return
+	end
+	if not player:IsDescendantOf(Players) then
+		Data.save(player.UserId, profile, true)
+		return
+	end
+	local stats = Instance.new("Folder")
+	stats.Name = "leaderstats"
+	for _, name in Config.Stats do
+		local value = Instance.new("IntValue")
+		value.Name = name.show
+		value.Parent = stats
+	end
+	stats.Parent = player
+	local session = { player = player, profile = profile, double = owns(player, Config.Passes.double.id), nextAct = 0, leaving = false }
+	sessions[player] = session
+	if Game.join(session) == false then
+		sessions[player] = nil
+		Data.save(player.UserId, profile, true)
+		player:Kick("This server is full. Join again to get a spot.")
+		return
+	end
+	player.CharacterAdded:Connect(function(character: Model)
+		task.wait() -- lets Roblox finish placing them first
+		if sessions[player] == session and Game.spawned then
+			Game.spawned(session, character)
+		end
+	end)
+	if player.Character and Game.spawned then
+		Game.spawned(session, player.Character)
+	end
+	api.push(session)
+end
+
+local function leave(player: Player)
+	local session = sessions[player]
+	if not session or session.leaving then
+		return
+	end
+	session.leaving = true
+	Game.leave(session)
+	Data.save(player.UserId, session.profile, true)
+	sessions[player] = nil
+end
+
+Game.start(api)
+Players.PlayerAdded:Connect(join)
+Players.PlayerRemoving:Connect(leave)
+for _, player in Players:GetPlayers() do
+	task.spawn(join, player)
+end
+
+game:BindToClose(function()
+	local left = 0
+	for player in sessions do
+		left += 1
+		task.spawn(function()
+			leave(player)
+			left -= 1
+		end)
+	end
+	local began = os.clock()
+	while left > 0 and os.clock() - began < 25 do
+		task.wait(0.1)
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(90)
+		for player, session in table.clone(sessions) do
+			if not session.leaving and sessions[player] == session then
+				Data.save(player.UserId, session.profile, false)
+			end
+		end
+	end
+end)
+]]></string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="SoundService" referent="66">
+    <Properties>
+      <string name="Name">SoundService</string>
+    </Properties>
+    <Item class="Sound" referent="67">
+      <Properties>
+        <string name="Name">Cash</string>
+        <float name="PlaybackSpeed">1.4</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/snap.mp3</uri>
+        </Content>
+        <float name="Volume">0.5</float>
+      </Properties>
+    </Item>
+    <Item class="Sound" referent="68">
+      <Properties>
+        <string name="Name">Catch</string>
+        <float name="PlaybackSpeed">1.2</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/electronicpingshort.wav</uri>
+        </Content>
+        <float name="Volume">0.4</float>
+      </Properties>
+    </Item>
+    <Item class="Sound" referent="69">
+      <Properties>
+        <string name="Name">Charge</string>
+        <float name="PlaybackSpeed">0.8</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/button.wav</uri>
+        </Content>
+        <float name="Volume">0.25</float>
+      </Properties>
+    </Item>
+    <Item class="Sound" referent="70">
+      <Properties>
+        <string name="Name">Click</string>
+        <float name="PlaybackSpeed">1.3</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/switch.wav</uri>
+        </Content>
+        <float name="Volume">0.4</float>
+      </Properties>
+    </Item>
+    <Item class="Sound" referent="71">
+      <Properties>
+        <string name="Name">Fling</string>
+        <float name="PlaybackSpeed">1</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/swordslash.wav</uri>
+        </Content>
+        <float name="Volume">0.5</float>
+      </Properties>
+    </Item>
+    <Item class="Sound" referent="72">
+      <Properties>
+        <string name="Name">Nope</string>
+        <float name="PlaybackSpeed">1.6</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/bass.wav</uri>
+        </Content>
+        <float name="Volume">0.4</float>
+      </Properties>
+    </Item>
+    <Item class="Sound" referent="73">
+      <Properties>
+        <string name="Name">Rare</string>
+        <float name="PlaybackSpeed">1.2</float>
+        <Content name="AudioContent">
+          <uri>rbxasset://sounds/victory.wav</uri>
+        </Content>
+        <float name="Volume">0.4</float>
+      </Properties>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="74">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="75">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="76">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="LocalScript" referent="77">
+          <Properties>
+            <string name="Name">Main</string>
+            <string name="Source"><![CDATA[--!strict
+-- The screen: money, what to do now, a clock, messages and buttons. Plain on purpose. Rebuild it in your game's own style.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Rules = require(ReplicatedStorage.Shared.Rules)
+local Screen = require(script.Parent.Screen) :: any
+local remotes = ReplicatedStorage.Remotes
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name, gui.ResetOnSpawn, gui.ScreenInsets = "Game", false, Enum.ScreenInsets.DeviceSafeInsets
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local kit = { gui = gui, remotes = remotes, Rules = Rules }
+
+local function rounded(item: GuiObject, by: number)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, by)
+	corner.Parent = item
+end
+
+function kit.box(parent: Instance, name: string, at: UDim2, size: UDim2, anchor: Vector2, color: Color3?, clear: number?): Frame
+	local item = Instance.new("Frame")
+	item.Name, item.Position, item.Size, item.AnchorPoint = name, at, size, anchor
+	item.BackgroundColor3, item.BackgroundTransparency, item.BorderSizePixel = color or Color3.fromRGB(24, 26, 34), clear or 0.15, 0
+	rounded(item, 12)
+	item.Parent = parent
+	return item
+end
+
+function kit.text(parent: Instance, name: string, text: string, size: number): TextLabel
+	local item = Instance.new("TextLabel")
+	item.Name, item.Text, item.TextSize = name, text, size
+	item.Size, item.BackgroundTransparency = UDim2.fromScale(1, 1), 1
+	item.TextColor3, item.FontFace, item.TextWrapped = Color3.new(1, 1, 1), Font.fromEnum(Enum.Font.BuilderSansBold), true
+	item.Parent = parent
+	return item
+end
+
+function kit.button(parent: Instance, name: string, text: string, at: UDim2, size: UDim2, anchor: Vector2, press: () -> ()): TextButton
+	local item = Instance.new("TextButton")
+	item.Name, item.Text, item.Position, item.Size, item.AnchorPoint = name, text, at, size, anchor
+	item.TextSize, item.FontFace, item.TextColor3, item.TextWrapped = 20, Font.fromEnum(Enum.Font.BuilderSansBold), Color3.fromRGB(20, 24, 30), true
+	item.BackgroundColor3, item.BorderSizePixel = Color3.fromRGB(120, 214, 140), 0
+	rounded(item, 12)
+	local scale = Instance.new("UIScale")
+	scale.Parent = item
+	item.Activated:Connect(function()
+		scale.Scale = 0.92
+		TweenService:Create(scale, TweenInfo.new(0.18, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		press()
+	end)
+	item.Parent = parent
+	return item
+end
+
+function kit.act(name: string, argument: any?)
+	remotes.Act:FireServer(name, argument)
+end
+
+function kit.key(code: Enum.KeyCode, press: (down: boolean) -> ())
+	UserInputService.InputBegan:Connect(function(input, busy)
+		if input.KeyCode == code and not busy then
+			press(true)
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.KeyCode == code then
+			press(false)
+		end
+	end)
+end
+
+local cash = kit.box(gui, "Cash", UDim2.new(0, 12, 0.5, 0), UDim2.fromOffset(150, 46), Vector2.new(0, 0.5))
+local cashText = kit.text(cash, "Amount", "0", 26)
+local goal = kit.box(gui, "Goal", UDim2.new(0.5, 0, 0, 10), UDim2.new(0.5, 0, 0, 58), Vector2.new(0.5, 0))
+local limit = Instance.new("UISizeConstraint")
+limit.MaxSize, limit.MinSize = Vector2.new(460, 58), Vector2.new(220, 58)
+limit.Parent = goal
+local goalText = kit.text(goal, "Now", "", 20)
+local toastBox = kit.box(gui, "Toast", UDim2.new(0.5, 0, 0, 78), UDim2.fromOffset(300, 44), Vector2.new(0.5, 0))
+toastBox.Visible = false
+local toastText = kit.text(toastBox, "Words", "", 18)
+
+local showing = 0
+local COLORS = { good = Color3.fromRGB(46, 125, 76), bad = Color3.fromRGB(150, 52, 52), info = Color3.fromRGB(24, 26, 34) }
+function kit.toast(text: string, kind: string?)
+	showing += 1
+	local mine = showing
+	toastText.Text, toastBox.BackgroundColor3, toastBox.Visible = text, COLORS[kind or "info"] or COLORS.info, true
+	task.delay(2.6, function()
+		if showing == mine then
+			toastBox.Visible = false
+		end
+	end)
+end
+function kit.goal(text: string, ends: number?)
+	goalText:SetAttribute("Ends", ends)
+	goalText:SetAttribute("Words", text)
+	goal.Visible = text ~= ""
+end
+task.spawn(function()
+	while true do
+		local ends, words = goalText:GetAttribute("Ends"), goalText:GetAttribute("Words") or ""
+		goalText.Text = if ends then `{words}\n{Rules.clock((ends :: number) - workspace:GetServerTimeNow())}` else words
+		task.wait(0.2)
+	end
+end)
+
+Screen.start(kit)
+local shown = 0
+remotes.State.OnClientEvent:Connect(function(view: any)
+	if view.cash ~= shown then
+		shown = view.cash
+		cashText.Text = Rules.short(shown)
+	end
+	Screen.state(view)
+end)
+remotes.Show.OnClientEvent:Connect(function(what: string, ...: any)
+	if what == "pay" then
+		local amount, why = ...
+		kit.toast(`+{Rules.short(amount)}{if why then " " .. why else ""}`, "good")
+	elseif Screen.show[what] then
+		Screen.show[what](...)
+	end
+end)
+remotes.Toast.OnClientEvent:Connect(kit.toast)
+]]></string>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="78">
+          <Properties>
+            <string name="Name">Screen</string>
+            <string name="Source"><![CDATA[--!strict
+local Screen = { show = {} :: any }
+local kit: any
+local again: TextButton
+function Screen.start(with: any)
+	kit = with
+	again = kit.button(kit.gui, "Rebirth", "", UDim2.new(1, -12, 0.5, 0), UDim2.fromOffset(150, 64), Vector2.new(1, 0.5), function()
+		kit.act("rebirth")
+	end)
+	local function label(button: Instance)
+		if button.Name == "Words" or not button:IsA("BasePart") then
+			return
+		end
+		local board = Instance.new("BillboardGui")
+		board.Name, board.Size, board.StudsOffset, board.MaxDistance = "Words", UDim2.fromScale(8, 3), Vector3.new(0, 4, 0), 90
+		kit.text(board, "Label", button:GetAttribute("Label") or "", 24).TextScaled = true
+		board.Parent = button
+	end
+	for _, plot in workspace:WaitForChild("Map"):WaitForChild("Plots"):GetChildren() do
+		plot.Buttons.ChildAdded:Connect(label)
+		for _, button in plot.Buttons:GetChildren() do
+			label(button)
+		end
+	end
+end
+function Screen.state(view: any)
+	local short = kit.Rules.short
+	again.Visible = view.done
+	again.Text = `Start over\n{short(view.rebirth)}`
+	kit.goal(if view.done then `All built! {short(view.rebirth)} to start over stronger` elseif view.waiting >= 1 and view.cash < view.next.cost then `Collect {short(view.waiting)} at the yellow pad` else `Next: {view.next.name} for {short(view.next.cost)}`)
+end
+function Screen.show.built(plot: string, id: string) end -- put the building effect here
+function Screen.show.rebirth(times: number)
+	kit.toast(`Everything earns {times * 50}% more now`, "good")
+end
+function Screen.show.away(amount: number)
+	kit.toast(`{kit.Rules.short(amount)} is waiting for you`, "good")
+end
+return Screen
+]]></string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="Workspace" referent="79">
+    <Properties>
+      <string name="Name">Workspace</string>
+      <float name="Gravity">196.2</float>
+      <bool name="NeedsPivotMigration">false</bool>
+      <bool name="StreamingEnabled">false</bool>
+    </Properties>
+    <Item class="Folder" referent="80">
+      <Properties>
+        <string name="Name">Map</string>
+      </Properties>
+      <Item class="Part" referent="81">
+        <Properties>
+          <string name="Name">Ground</string>
+          <bool name="Anchored">true</bool>
+          <token name="BottomSurface">0</token>
+          <CoordinateFrame name="CFrame">
+            <X>0</X>
+            <Y>-1</Y>
+            <Z>0</Z>
+            <R00>1</R00>
+            <R01>0</R01>
+            <R02>0</R02>
+            <R10>0</R10>
+            <R11>1</R11>
+            <R12>-0</R12>
+            <R20>0</R20>
+            <R21>0</R21>
+            <R22>1</R22>
+          </CoordinateFrame>
+          <bool name="CanCollide">true</bool>
+          <bool name="CanQuery">true</bool>
+          <bool name="CanTouch">true</bool>
+          <bool name="CastShadow">true</bool>
+          <Color3uint8 name="Color3uint8">8107617</Color3uint8>
+          <token name="Material">272</token>
+          <Vector3 name="size">
+            <X>340</X>
+            <Y>2</Y>
+            <Z>300</Z>
+          </Vector3>
+          <token name="TopSurface">0</token>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="82">
+        <Properties>
+          <string name="Name">Plots</string>
+        </Properties>
+        <Item class="Model" referent="83">
+          <Properties>
+            <string name="Name">Plot1</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="84">
+            <Properties>
+              <string name="Name">Base</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>-90</X>
+                <Y>0.5</Y>
+                <Z>-60</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>64</X>
+                <Y>1</Y>
+                <Z>76</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="85">
+            <Properties>
+              <string name="Name">Collect</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>-70</X>
+                <Y>1.3</Y>
+                <Z>-30</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>10</X>
+                <Y>0.6</Y>
+                <Z>6</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="86">
+            <Properties>
+              <string name="Name">Buttons</string>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="87">
+            <Properties>
+              <string name="Name">Built</string>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="Model" referent="88">
+          <Properties>
+            <string name="Name">Plot2</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="89">
+            <Properties>
+              <string name="Name">Base</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0.5</Y>
+                <Z>-60</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>64</X>
+                <Y>1</Y>
+                <Z>76</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="90">
+            <Properties>
+              <string name="Name">Collect</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>20</X>
+                <Y>1.3</Y>
+                <Z>-30</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>10</X>
+                <Y>0.6</Y>
+                <Z>6</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="91">
+            <Properties>
+              <string name="Name">Buttons</string>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="92">
+            <Properties>
+              <string name="Name">Built</string>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="Model" referent="93">
+          <Properties>
+            <string name="Name">Plot3</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="94">
+            <Properties>
+              <string name="Name">Base</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>90</X>
+                <Y>0.5</Y>
+                <Z>-60</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>64</X>
+                <Y>1</Y>
+                <Z>76</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="95">
+            <Properties>
+              <string name="Name">Collect</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>110</X>
+                <Y>1.3</Y>
+                <Z>-30</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>10</X>
+                <Y>0.6</Y>
+                <Z>6</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="96">
+            <Properties>
+              <string name="Name">Buttons</string>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="97">
+            <Properties>
+              <string name="Name">Built</string>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="Model" referent="98">
+          <Properties>
+            <string name="Name">Plot4</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="99">
+            <Properties>
+              <string name="Name">Base</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>-90</X>
+                <Y>0.5</Y>
+                <Z>60</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>64</X>
+                <Y>1</Y>
+                <Z>76</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="100">
+            <Properties>
+              <string name="Name">Collect</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>-70</X>
+                <Y>1.3</Y>
+                <Z>90</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>10</X>
+                <Y>0.6</Y>
+                <Z>6</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="101">
+            <Properties>
+              <string name="Name">Buttons</string>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="102">
+            <Properties>
+              <string name="Name">Built</string>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="Model" referent="103">
+          <Properties>
+            <string name="Name">Plot5</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="104">
+            <Properties>
+              <string name="Name">Base</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>0</X>
+                <Y>0.5</Y>
+                <Z>60</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>64</X>
+                <Y>1</Y>
+                <Z>76</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="105">
+            <Properties>
+              <string name="Name">Collect</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>20</X>
+                <Y>1.3</Y>
+                <Z>90</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>10</X>
+                <Y>0.6</Y>
+                <Z>6</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="106">
+            <Properties>
+              <string name="Name">Buttons</string>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="107">
+            <Properties>
+              <string name="Name">Built</string>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="Model" referent="108">
+          <Properties>
+            <string name="Name">Plot6</string>
+            <bool name="NeedsPivotMigration">false</bool>
+          </Properties>
+          <Item class="Part" referent="109">
+            <Properties>
+              <string name="Name">Base</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>90</X>
+                <Y>0.5</Y>
+                <Z>60</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">11120568</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>64</X>
+                <Y>1</Y>
+                <Z>76</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Part" referent="110">
+            <Properties>
+              <string name="Name">Collect</string>
+              <bool name="Anchored">true</bool>
+              <token name="BottomSurface">0</token>
+              <CoordinateFrame name="CFrame">
+                <X>110</X>
+                <Y>1.3</Y>
+                <Z>90</Z>
+                <R00>1</R00>
+                <R01>0</R01>
+                <R02>0</R02>
+                <R10>0</R10>
+                <R11>1</R11>
+                <R12>-0</R12>
+                <R20>0</R20>
+                <R21>0</R21>
+                <R22>1</R22>
+              </CoordinateFrame>
+              <bool name="CanCollide">true</bool>
+              <bool name="CanQuery">true</bool>
+              <bool name="CanTouch">true</bool>
+              <bool name="CastShadow">true</bool>
+              <Color3uint8 name="Color3uint8">15910987</Color3uint8>
+              <token name="Material">272</token>
+              <Vector3 name="size">
+                <X>10</X>
+                <Y>0.6</Y>
+                <Z>6</Z>
+              </Vector3>
+              <token name="TopSurface">0</token>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="111">
+            <Properties>
+              <string name="Name">Buttons</string>
+            </Properties>
+          </Item>
+          <Item class="Folder" referent="112">
+            <Properties>
+              <string name="Name">Built</string>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

@@ -39,6 +39,8 @@ Look before you read what they said about it. Open every picture yourself, big a
 
 On round two, check that the old fixes really happened first. If it went up by less than half a point, the approach is wrong, not the details. Say that.
 
+**The owner's rules.** Go through every one that fits, one by one, against the picture. `python tools/rules.py list` has them. Something that breaks a rule scores under 8.5, however good the rest is, and a pass needs `--rules` with the ids you checked.
+
 **Save the score,** or the app won't let the work count:
 `python tools/score.py add <picture> --score 7.2 --fix "the exact thing to change"`, or `--good "what makes it great"` for 8.5 and up. One score for each picture. If `games/<slug>/board/` has the picture it should match, open both and list the differences.
 
