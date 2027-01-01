@@ -83,9 +83,38 @@ def fine(tool, args, allow, ask):
 
 # The lead plans and checks. Making things is the crew's job, and each one reads their own guide first.
 MAKERS = {"execute_luau": "builder for the map and light, ui-artist for menus, scripter for code, or playtester to check and measure", "multi_edit": "scripter, or ui-artist for menus",
-          "generate_animation": "animator", "generate_animation_from_video": "animator", "generate_scene": "builder", "generate_material": "builder", "generate_texture": "modeler", "generate_mesh": "modeler",
-          "generate_procedural_model": "modeler", "generate_avatar": "modeler", "segment_mesh": "modeler", "auto_setup_avatar": "animator", "insert_asset": "builder", "store_image": "ui-artist", "subagent": "the right crew member"}
-LEAD_TOOLS = "Bash|PowerShell|Edit|Write|MultiEdit|Agent|Task|mcp__.*__(" + "|".join(MAKERS) + ")"
+          "insert_asset": "builder", "store_image": "ui-artist"}
+# Studio's own AI. The owner doesn't want any of it, in any mode.
+STUDIO_AI = ("generate_mesh", "generate_scene", "generate_material", "generate_texture", "generate_procedural_model", "generate_avatar", "generate_animation",
+             "generate_animation_from_video", "segment_mesh", "auto_setup_avatar", "subagent")
+
+
+def studio_ai(tool):
+    """Why Studio's built-in AI stays off, or None for every other tool."""
+    short = tool.split("__")[-1]
+    if not tool.startswith("mcp__") or not (short in STUDIO_AI or short.startswith("generate_")) or tool.startswith("mcp__meshy"):
+        return None
+    return ("Studio's built-in AI is turned off in this app, because what it makes isn't good enough. Make it properly instead: models with `tools/assets.py find` or Blender, "
+            "surfaces with `tools/stock.py find surface`, whole rooms with `blender/mockup.py`, animation with key poses in Blender or Luau.")
+
+
+AI_TOOLS = "mcp__.*__(generate_.*|" + "|".join(t for t in STUDIO_AI if not t.startswith("generate_")) + ")"
+LEAD_TOOLS = "Bash|PowerShell|Edit|Write|MultiEdit|Agent|Task|mcp__.*__(" + "|".join(MAKERS) + ")|" + AI_TOOLS
+
+
+def from_file(args):
+    """`--run games/diner/models/place.luau` as the code means: run that file. Big scripts never have to go through the AI. Gives (new args, what's wrong)."""
+    found = re.fullmatch(r"\s*--\s*run[: ]\s*(\S[^\n]*?\.luau)\s*", str(args.get("code") or ""))
+    if not found:
+        return None, None
+    path = (ROOT / found[1].strip("`\"'")).resolve()
+    if not any(within(path, f"{d}/**") for d in ("games", "library", "blender", "roblox")):
+        return None, "Only .luau files inside games, library, blender or roblox can be run like that."
+    if not path.is_file():
+        return None, f"There's no file {found[1]}."
+    if path.stat().st_size > 400_000:
+        return None, f"{found[1]} is too big for one go. Split it up."
+    return {**args, "code": path.read_text(encoding="utf-8")}, None
 
 
 def changes(args):

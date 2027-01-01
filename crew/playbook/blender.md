@@ -9,8 +9,8 @@ Code is good at walls and trim. It's bad at charm. So most of a room should come
 | Walls, doors, counters, furniture, food, crates, barrels, fences | `python tools/assets.py find "..."`. 903 finished models that fit together, free for any game |
 | Surfaces for floors, walls and ground | `blender/surface.py` |
 | Trim, railings, tiles, signs, simple machines | `rbx.py` |
-| Creatures, food and round shapes the library doesn't have | Studio's `generate_mesh` from a picture or good words, then clean it up. Uses credits, so the owner says yes |
-| The one or two things players will remember | `rbx.py` or `generate_mesh`, with the most time spent on them |
+| Creatures, food and round shapes the library doesn't have | `rbx.py` from a concept picture: big soft shapes first, then cut in the details. Never Studio's built-in AI, it's turned off |
+| The one or two things players will remember | `rbx.py`, with the most time spent on them |
 | Still missing | Studio's `search_asset` in the Creator Store. Inserting asks the owner. Read every script inside, and drop anything that doesn't match |
 
 The free kits are cartoon with flat colors. They fit cartoon, studs, low poly and cozy games. They don't fit realistic, painted or voxel, so there you make your own.
@@ -87,6 +87,15 @@ Then change what makes it this game: your own hero model in the best spot, signs
 
 ## Getting it into Studio
 
+**Look first, upload later.** `mockup.py --export` also writes `preview_1.luau` and so on beside the models. They show every model in Studio with its real shape, size and colors, and nothing gets uploaded. Run each one, then the room:
+
+- `execute_luau` with the code `--run games/<slug>/models/preview_1.luau`, then the next ones, then `--run games/<slug>/models/place.luau`. The app swaps in the file, so never paste a long script yourself.
+- For models you made in Blender, end your script with `rbx.preview(objects, "games/<slug>/models")`.
+- Previews are for looking. Pictures show as plain colors, and Studio forgets them when the place closes. When the critic and the owner are happy, upload the real ones into `ServerStorage.Kit` under the same names, delete the previews and run `place.luau` again.
+
+Getting the real ones in:
+
+- No key needed: Studio's `open_cloud_invoke` can upload the file itself. Call `get_roblox_skill` with `rbx-import-asset` first and follow it. The place has to be published once, and the owner has to share the folder in Studio's Assistant settings.
 - By hand: File > Import, pick the FBX, keep Scale Unit on Stud.
 - Automatic: `python tools/upload_model.py <file> --name "<name>"` shows the plan. After the owner says yes, run it with `--yes`, then use `insert_asset` with the ID it prints. Uploads are permanent and go through moderation.
 
@@ -99,4 +108,4 @@ After inserting, check the size in studs matches what Blender printed, check whi
 
 ## Characters and animation
 
-The kit's helper is for solid objects. For rigged ones use `blockforge` or the `blender-rigging` skill, export one animation per file, and test on one character first. Studio's `generate_animation` is quicker for simple R15 moves.
+The kit's helper is for solid objects. For rigged ones use `blockforge` or the `blender-rigging` skill, export one animation per file, and test on one character first. Simple R15 moves can be key poses written in Luau.

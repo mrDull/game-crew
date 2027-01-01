@@ -9,6 +9,7 @@ import sys
 import threading
 
 from approve import DRAW, HAND_OFF, ask
+from policy import studio_ai
 
 NAME = os.environ.get("GATE_NAME", "Roblox_Studio")
 QUESTION = {
@@ -51,7 +52,7 @@ class Studio:
                 continue
             if message.get("id") in self.lists and "result" in message:
                 self.lists.discard(message["id"])
-                message["result"].setdefault("tools", []).extend(OURS)
+                message["result"]["tools"] = [t for t in message["result"].get("tools") or [] if not studio_ai(f"mcp__{NAME}__{t.get('name')}")] + OURS
             out(message)
         self.proc = None
 

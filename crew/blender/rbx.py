@@ -4,9 +4,12 @@
 Every model is one mesh with one material and one small palette texture, so models
 from the same palette always match and stay cheap in Roblox.
 """
+import base64
 import math
 import os
 import random
+import re
+import struct
 
 import bmesh
 import bpy
@@ -712,3 +715,88 @@ def flipbook(draw, path, grid=4, size=1024, samples=16, span=2.0):
     _save(sheet, path)
     print(f"FLIPBOOK {path}: {count} frames, Grid{grid}x{grid}")
     return path
+
+
+# seeing it in Studio without uploading ----------------------------------------
+
+def _colors(obj):
+    """For each material: a small version of its picture, or one plain color."""
+    out = []
+    for slot in obj.material_slots or [None]:
+        look = np.array([[[0.64, 0.64, 0.65]]])
+        shader = next((n for n in slot.material.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None) if slot and slot.material and slot.material.node_tree else None
+        if shader:
+            todo, seen, image = [shader.inputs["Base Color"]], 0, None
+            while todo and seen < 40 and not image:
+                link, seen = todo.pop(0), seen + 1
+                for line in link.links:
+                    if line.from_node.type == "TEX_IMAGE" and line.from_node.image:
+                        image = line.from_node.image
+                        break
+                    todo += list(line.from_node.inputs)
+            if image and image.size[0] and image.size[1]:
+                wide, high = image.size
+                px = np.empty(wide * high * 4, dtype=np.float32)
+                image.pixels.foreach_get(px)
+                px = px.reshape(high, wide, 4)[:, :, :3]
+                step = max(1, math.ceil(max(wide, high) / 256))
+                px = px[:high // step * step, :wide // step * step]
+                look = px.reshape(px.shape[0] // step, step, px.shape[1] // step, step, 3).mean(axis=(1, 3)) if step > 1 else px
+            elif not shader.inputs["Base Color"].links:
+                c = np.array(shader.inputs["Base Color"].default_value[:3])
+                look = np.where(c <= 0.0031308, c * 12.92, 1.055 * np.maximum(c, 0) ** (1 / 2.4) - 0.055)[None, None]
+        out.append(look)
+    return out
+
+
+def _pack(obj):
+    """One model as text: corners, sides and colors. Turned the same way as the real import."""
+    mesh = obj.data
+    mesh.calc_loop_triangles()
+    looks, uv = _colors(obj), mesh.uv_layers.active
+    turn = lambda v: (-v[0], v[2], v[1])
+    spots = [turn(v.co) for v in mesh.vertices]
+    low = [min(s[k] for s in spots) for k in range(3)]
+    size = [max(max(s[k] for s in spots) - low[k], 1e-4) for k in range(3)]
+    normals, colors, corners = {}, {}, []
+    smooth = mesh.corner_normals
+    for tri in mesh.loop_triangles:
+        look = looks[min(tri.material_index, len(looks) - 1)]
+        high, wide = look.shape[:2]
+        for loop in tri.loops:
+            u, v = uv.data[loop].uv if uv else (0, 0)
+            c = look[min(int(v % 1 * high), high - 1), min(int(u % 1 * wide), wide - 1)]
+            c = tuple(int(round(float(x) * 255)) & 252 for x in np.clip(c, 0, 1))
+            n = tuple(int(round(x * 127)) for x in turn(smooth[loop].vector))
+            corners += [mesh.loops[loop].vertex_index, normals.setdefault(n, len(normals)), colors.setdefault(c, len(colors))]
+    if max(len(spots), len(normals), len(colors)) > 65535 or len(corners) // 9 > 20000:
+        return None
+    data = struct.pack("<4H6f", len(spots), len(normals), len(colors), len(corners) // 9, *low, *size)
+    data += b"".join(struct.pack("<3H", *(int(round((s[k] - low[k]) / size[k] * 65535)) for k in range(3))) for s in spots)
+    data += b"".join(struct.pack("<3b", *n) for n in normals) + b"".join(bytes(c) for c in colors) + struct.pack(f"<{len(corners)}H", *corners)
+    return base64.b64encode(data).decode()
+
+
+def preview(objects, folder, limit=150_000):
+    """Scripts that put these models in Studio for a look, with no upload. They land in ServerStorage.Kit, where place.luau looks for them."""
+    os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder):
+        if re.fullmatch(r"preview_\d+\.luau", old):
+            os.remove(os.path.join(folder, old))
+    source = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "Preview.luau"), encoding="utf-8").read()
+    groups, paths = [[]], []
+    for obj in objects:
+        text = _pack(obj)
+        if not text or len(text) > 380_000 - len(source):
+            print(f"PREVIEW skipped {obj.name}, it has too many sides")
+            continue
+        if groups[-1] and sum(len(t) for _, t in groups[-1]) + len(text) > limit:
+            groups.append([])
+        groups[-1].append((obj.name.split(".")[0], text))
+    for i, group in enumerate(g for g in groups if g):
+        path = os.path.join(folder, f"preview_{i + 1}.luau")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(source.replace("--[[MODELS]]", "\n".join(f'\t{{ "{n}", "{t}" }},' for n, t in group)))
+        paths.append(path)
+        print(f"PREVIEW {path}")
+    return paths

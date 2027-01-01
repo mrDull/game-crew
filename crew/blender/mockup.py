@@ -227,7 +227,7 @@ for _, row in MODELS do
 	end
 end
 if #missing > 0 then
-	print("PLACE stopped. Import these into ServerStorage.Kit first: " .. table.concat(missing, ", "))
+	print("PLACE stopped. Run the preview files first, or import these into ServerStorage.Kit: " .. table.concat(missing, ", "))
 	return
 end
 local recording = History:TryBeginRecording("Place [[NAME]]")
@@ -394,6 +394,7 @@ def main():
     if args.export:
         bpy.context.view_layer.update()
         rbx.export(list(cache.values()), args.export)
+        rbx.preview(list(cache.values()), args.export)
         place(plan, placed, args.export, wide, deep, tall)
 
 

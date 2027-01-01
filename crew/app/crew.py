@@ -46,9 +46,8 @@ READ_STUDIO = ["list_roblox_studios", "get_studio_state", "search_game_tree", "i
                "script_read", "script_search", "script_grep", "get_console_output", "screen_capture",
                "http_get", "skill", "list_roblox_skills", "get_roblox_skill", "get_best_practices", "list_place", "list_plugin_guis",
                "list_plugin_actions", "capture_plugin_gui", "video_capture", "search_asset", "wait_job_finished"]
-EDIT_STUDIO = ["multi_edit", "execute_luau", "generate_animation", "generate_mesh", "generate_material",
-               "generate_procedural_model", "generate_texture", "generate_scene", "segment_mesh", "auto_setup_avatar", "open_place", "generate_avatar", "store_image", "start_stop_play",
-               "character_navigation", "user_keyboard_input", "user_mouse_input", "subagent", "save_place"]
+EDIT_STUDIO = ["multi_edit", "execute_luau", "open_place", "store_image", "start_stop_play",
+               "character_navigation", "user_keyboard_input", "user_mouse_input", "save_place"]
 ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
@@ -212,11 +211,17 @@ class Crew:
                 self.emit("step", run.key, agent="lead", text="Not done yet, the critic has to pass it")
                 return {"decision": "block", "reason": why}
             return {}
-        if helper:
+        code, wrong = policy.from_file(args) if tool.endswith("__execute_luau") else (None, None)
+        args = code or args
+        if wrong or policy.studio_ai(tool):
+            why = wrong or policy.studio_ai(tool)
+        elif run and run.parent:
+            why = self.locked(run, run.agent, tool, args)
+        elif helper:
             why = "Only the critic scores work." if policy.scoring(args) and body.get("agent_type") != "critic" else self.locked(run, body.get("agent_type"), tool, args)
         else:
             why = policy.not_the_leads(tool, args)
-        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}} if why else {}
+        return {"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": why}} if why else {"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": code}} if code else {}
 
     def locked(self, run, who, tool, args):
         """Pictures come first. Why this can't touch Studio yet, or None."""
@@ -244,6 +249,10 @@ class Crew:
     def judge(self, key, tool, args):
         """ChatGPT and Gemini check here first. Claude Code follows the same rules by itself."""
         run = self.runs.get(key)
+        code, wrong = policy.from_file(args) if tool.endswith("__execute_luau") else (None, None)
+        args = code or args
+        if wrong or policy.studio_ai(tool):
+            return {"behavior": "deny", "message": wrong or policy.studio_ai(tool)}
         if run and run.agent and run.agent != "critic" and policy.scoring(args):
             return {"behavior": "deny", "message": "Only the critic scores work."}
         if run and run.engine != "claude":
@@ -403,8 +412,9 @@ class Crew:
         wants = desk.settings()
         allow, ask = self.rules(run)
         save(settings, {"showThinkingSummaries": True, "permissions": {"defaultMode": "default", "allow": [*allow, "mcp__owner__hand_off", "mcp__owner__draw"], "ask": ask,
-                                                                                    "deny": [f"{t}({a})" for a in ([] if run.parent else self.elsewhere("claude")) for t in ("Agent", "Task")]},
-                        **({} if run.parent else {"hooks": {"PreToolUse": [{"matcher": policy.LEAD_TOOLS, "hooks": [
+                                                                                    "deny": [f"mcp__{STUDIO}__{t}" for t in policy.STUDIO_AI] + [f"{t}({a})" for a in ([] if run.parent else self.elsewhere("claude")) for t in ("Agent", "Task")]},
+                        **({"hooks": {"PreToolUse": [{"matcher": "mcp__.*__execute_luau|" + policy.AI_TOOLS, "hooks": [
+                            {"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 10}]}]}} if run.parent else {"hooks": {"PreToolUse": [{"matcher": policy.LEAD_TOOLS, "hooks": [
                             {"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 10}]}],
                             "Stop": [{"hooks": [{"type": "http", "url": self.ask_url + "/lead", "headers": {"X-Ask-Key": self.ask_key, "X-Run": run.key}, "timeout": 20}]}]}})})
         studio_server = studio.server()

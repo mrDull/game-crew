@@ -1,6 +1,3 @@
-- **6,545 free models.** It was 978. Food, houses, whole towns, nature, castles, caves, trains, pets, spaceships, horror. Pick a theme in Library. Every one keeps its colors in Roblox.
-- **2,937 photo-real surfaces.** Brick, wood, concrete, rust and more, with bumps and shine. Realistic games finally have real materials to build with.
-- **10,900 sounds and 4,900 songs.** Press Play to hear one, Add to keep it. Sounds for menus come in matching sets.
-- **Real games to learn from.** 257 hits with what their art does well, 400 screenshots of real menus, and 328 posts by Roblox's best creators. Your crew has to look at these before it designs anything.
-- **10 more expert skills.** Current Luau, menus, sound and testing. Press Download next to the expert shelf to get them.
-- **The crew knows all of it.** The builder, menu, sound, effects and art people each have their own way to search this.
+- **Studio's built-in AI is off.** Your crew can't use it for models, scenes, textures or animation anymore, in any mode. They make things properly instead.
+- **See a room in Studio before uploading anything.** Once you say yes to the pictures, the whole room shows up in Studio with its real shapes, sizes and colors. Upload only when you like it.
+- **Less waste.** Big scripts go straight from the file into Studio, so they stop eating your AI limits.

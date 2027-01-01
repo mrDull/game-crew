@@ -126,7 +126,7 @@ Growth needs snapshots over time. Autopilot takes one every 6 hours. You can als
 
 ## Meshy (optional)
 
-For models that are hard to build in Blender. Studio's own `generate_mesh` works from text only. Meshy can work from concept art and hit a triangle target, but needs a paid plan for its API key.
+For models that are hard to build in Blender. Studio's built-in AI is turned off in Game Crew, because what it makes isn't good enough. Meshy can work from concept art and hit a triangle target, but needs a paid plan for its API key.
 
 ```powershell
 npx add-mcp @meshy-ai/meshy-mcp-server --env 'MESHY_API_KEY=${MESHY_API_KEY}'

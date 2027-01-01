@@ -10,7 +10,7 @@ You have a surface maker. It writes color, bumps, roughness and metal, checks th
 
 `python tools/blender.py blender/surface.py library/surfaces brick planks concrete --wear 0.5`
 
-It knows brick, planks, concrete, tile, plaster, cobble, rock, rust, painted_metal, panel, ground, grass, sand, asphalt, shingles, wallpaper, carpet and snow. Give any of them a color: `wallpaper=#5a6b4e`. Studio's `generate_material` is the other way, good for odd ones like leather or marble.
+It knows brick, planks, concrete, tile, plaster, cobble, rock, rust, painted_metal, panel, ground, grass, sand, asphalt, shingles, wallpaper, carpet and snow. Give any of them a color: `wallpaper=#5a6b4e`. For odd ones like leather or marble, `python tools/stock.py find surface leather` has photo-real ones.
 
 - Pick **8 to 12 for the whole game** and write them in `style.md`. Every wall, floor and prop uses those.
 - Upload the pictures after the owner's yes, then make one `MaterialVariant` for each in `MaterialService`. The tool prints the base material, `StudsPerTile` and pattern. A part needs both `Material` and `MaterialVariant` set or nothing shows. If Studio won't let a script set the maps, the owner does it once in the Material Manager: tell them which picture goes where.
