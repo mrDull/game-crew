@@ -4,10 +4,12 @@
 
 A good action has five things: a **press** that feels good, a **risk** you choose, a **skill** you get better at, a **surprise**, and **someone watching**. Most weak games have one. Aim for four.
 
+These show how to deepen an action. Don't pitch them as games.
+
 | Weak | Same action, made deeper |
 |---|---|
 | Click to get coins | Hold to charge, let go at the peak. Too long and it blows up on you |
-| Walk over to collect | Carry it on your head. The more you stack, the more it sways |
+| Walk over to collect | It runs from you, and it's faster when it hears you |
 | Wait for a timer | You can shake it to go faster, but it may wake up |
 | Fight by clicking | Three moves that beat each other, and you can see theirs coming |
 

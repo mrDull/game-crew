@@ -71,10 +71,10 @@ def people():
 
 
 def games():
-    out = []
+    out, gone = [], desk.scratched()
     for d in sorted((ROOT / "games").glob("*/")) if (ROOT / "games").exists() else []:
         docs = [rel(f) for f in (d / "progress.md", d / "brief.md", d / "spec.md", d / "style.md") if f.exists()]
-        if docs:
+        if docs and d.name not in gone:
             out.append({"name": d.name, "docs": docs, "changed": max((ROOT / x).stat().st_mtime for x in docs)})
     return sorted(out, key=lambda g: -g["changed"])
 
@@ -203,6 +203,9 @@ def decide_review(body):
 
 
 def decide_idea(body):
+    if body.get("do") == "scratch":
+        row = desk.scratch(str(body.get("name") or ""), body.get("note"))
+        return crew.forget_game(desk.slug_of(row["name"]))
     row = desk.decide(body)
     if body.get("do") == "approved":
         slug = desk.write_brief(row)

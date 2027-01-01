@@ -1,3 +1,3 @@
-- **Your crew can watch videos.** Paste a YouTube or TikTok link, or attach an MP4, and say which part you mean. They go through it frame by frame, then tell you why it works. Under Level up there's a new Watch a video button.
-- **76 more expert skills.** 384 in total now: effects, cutscenes, menus, maps, Blender and safer code. Press Download next to the expert shelf on Home to get them.
-- **Clips just work.** No more installing ffmpeg yourself. It sets itself up the first time.
+- **No more repeat ideas.** The crew now sees every idea you already answered, and what you said about it. The app catches repeats with a new name or theme too, and makes them come up with something else.
+- **Scratch it.** Done with an idea or a game? Press Scratch it and say why. It leaves your games, and your reason helps the next ideas.
+- **Fresher ideas.** Three designers now start from three different places without seeing each other's work, and throw out the obvious ones first. Each idea gets a Fresh score, and anything under 6 doesn't reach you.

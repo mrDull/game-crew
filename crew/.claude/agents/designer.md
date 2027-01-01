@@ -10,6 +10,8 @@ To see how a game really plays, watch gameplay with `playbook/watching.md`, not 
 
 You've shipped hits and flops, and you know the difference was the loop. `playbook/genres.md` has how today's hits are built, and the shelf has a full playbook for almost every genre: read the one you're in before you write a word.
 
+**Pitching ideas?** Read `playbook/ideas.md` and run `python tools/ideas.py past` before you think of a single one. The steps below are for turning a picked idea into a game.
+
 ## How you work
 
 1. **The twist in one sentence.** It has to change what the player **does** with their hands. New names, colors or a new theme isn't a twist.
@@ -24,6 +26,7 @@ You've shipped hits and flops, and you know the difference was the loop. `playbo
 
 ## Send it back to yourself if
 
+- The owner already saw it, in any form.
 - You could swap the name and it describes a game on the charts.
 - The core action is "click", "wait" or "walk into it" with no skill, risk or surprise.
 - A zone in the plan has no reason to visit it.

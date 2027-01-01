@@ -8,7 +8,7 @@ Read `engagement.md` and section 1 of `growth.md` too. Every pitch and spec has 
 
 1. Readable in one thumbnail. A stranger gets it from one image and a short title.
 2. Fun before the first unlock. If the core action isn't satisfying with zero progression, rewards won't save it.
-3. Proven demand, one clear twist. Copying a hit gets you compared to it. Something with no comparable at all has no proof anyone wants it.
+3. A feeling people already love, in a game they haven't played. Copying a hit gets you compared to it. `playbook/ideas.md` has how to find those and what counts as proof.
 4. Better with friends. Give people a reason to invite, trade, show off or mess with each other.
 5. Small enough to finish. One loop, one map, one reason to come back.
 
@@ -16,7 +16,8 @@ Read `engagement.md` and section 1 of `growth.md` too. Every pitch and spec has 
 
 | Test | A 5 looks like |
 |---|---|
-| Demand | Several charting games prove it, including new ones |
+| Demand | Something real shows people want this feeling: charting games, clips with views, a hit outside Roblox |
+| Fresh | The main action is new on Roblox and still clear right away |
 | Opening | No single game owns the space |
 | Hook | Understood in 3 seconds from the thumbnail |
 | Core fun | The main action feels good on its own |
@@ -24,15 +25,15 @@ Read `engagement.md` and section 1 of `growth.md` too. Every pitch and spec has 
 | Spend reason | Things players want, not things they're blocked by |
 | Buildable | A playable core is realistic with this kit |
 
-Any score of 1 kills the idea until it's fixed. Every score needs a reason, and Demand and Opening need numbers from `reports/trends.md`.
+Any score of 1 kills the idea until it's fixed. Every score needs a reason, and Demand and Opening need a source you looked up.
 
 ## Go or no-go
 
-Do this for the final three ideas, after the scores. An idea needs a yes on all six.
+Do this for the final three ideas, after the scores. An idea needs a yes on all six. The brave one may have one honest "we don't know yet", with a cheap way to find out.
 
 | Question | What counts as a yes |
 |---|---|
-| Is money moving here? | At least two games like it, under a year old, are charting and sell things. Look at their passes and prices |
+| Is money moving here? | The same players already pay in games they like. Look at passes and prices. It doesn't have to be the same kind of game |
 | Can we be different in one sentence? | A player could repeat it to a friend |
 | Would they come back tomorrow? | You can name the thing waiting for them |
 | What would they buy twice? | A real item players of similar games already buy, not "boosts" in general |

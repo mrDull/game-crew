@@ -52,7 +52,7 @@ ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
                  "Bash(python tools/trends.py *)", "Bash(python tools/liveops.py *)",
-                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/stock.py *)", "Bash(python tools/refs.py *)", "Bash(python tools/watch.py *)", "Bash(python tools/study.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
+                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/ideas.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/stock.py *)", "Bash(python tools/refs.py *)", "Bash(python tools/watch.py *)", "Bash(python tools/study.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
 ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)", "Bash(python tools/add_pack.py *)"]
 ALLOW["build"] = ALLOW["make"] + [f"mcp__{STUDIO}__{t}" for t in EDIT_STUDIO]
 for mode in MODES:
@@ -205,6 +205,10 @@ class Crew:
             return None
         new, back = desk.unjudged(run.had)
         out = []
+        old = [(p, o) for p, o in desk.repeats() if o.get("t", 0) < run.began] if json.dumps(pitches()) != run.ideas else []
+        if old:
+            out.append("The owner already answered these, so the app won't show them: " + "; ".join(f"{p['name']} is too close to {o['name']} ({desk.SAID.get(o['status'], 'pitched before')})" for p, o in old)
+                       + ". Changing the name or the theme isn't enough. Have designer bring different ideas, following `playbook/ideas.md`, and save the round again.")
         if back:
             out.append("The critic sent these back and they haven't been fixed: " + "; ".join(f"{p} got {r['score']} ({r['fix'][:160]})" for p, r in back[:6]) + ". Give each one back to whoever made it with that note, then have the critic score it again.")
         if new:
@@ -284,7 +288,8 @@ class Crew:
         """What it's told before it starts."""
         if run.parent:
             card = re.sub(r"\A---.*?\n---\n", "", (ROOT / ".claude" / "agents" / f"{run.agent}.md").read_text(encoding="utf-8"), flags=re.S)
-            return "\n".join([card, (APP / "brief" / f"{run.mode}.md").read_text(encoding="utf-8"), HELPER.format(agent=run.agent), desk.learned(run.agent), FREE_HAND if desk.settings()["trust"] == "danger" else "", desk.taste()])
+            return "\n".join([card, (APP / "brief" / f"{run.mode}.md").read_text(encoding="utf-8"), HELPER.format(agent=run.agent), desk.learned(run.agent), FREE_HAND if desk.settings()["trust"] == "danger" else "", desk.taste(),
+                              desk.past() if run.agent in ("designer", "trend-scout", "critic") else ""])
         out = [(APP / "brief" / f"{name}.md").read_text(encoding="utf-8")
                for name in ("lead", run.mode, *(["autopilot"] if run.job else []))]
         if run.job and run.mode == "build":
@@ -299,7 +304,7 @@ class Crew:
         elif away:
             out.append("These crew members run on a different AI today: " + ", ".join(sorted(away)) + ". Never do their part yourself and never start them any other way. "
                        "Give them work with the `hand_off` tool, with everything they need in the job, because they can't see this chat. Read their report and check what they made before you go on.\n")
-        return "\n".join([*out, desk.taste()])
+        return "\n".join([*out, desk.taste(), desk.past()])
 
     def elsewhere(self, engine):
         """Crew members the owner put on a certain AI, as {name: (ai, model)}. Only counts AIs that are set up."""
@@ -630,7 +635,8 @@ class Crew:
         if pictures:
             self.emit("show", keep=True, files=pictures[:12], more=max(len(pictures) - 12, 0))
         if final:
-            ideas = pitches()
+            old = [p["name"] for p, _ in desk.repeats()]
+            ideas = [p for p in pitches() if p["name"] not in old]
             if ideas and json.dumps(ideas) != run.ideas:
                 self.emit("pitches", keep=True, ideas=[{**i, "id": desk.key_of(i)} for i in ideas])
             if files:
@@ -773,6 +779,12 @@ class Crew:
                 raise UserError("There are 60 jobs waiting. Remove some first.")
             self.jobs.append({"id": uuid.uuid4().hex[:8], "text": text, "label": label, "mode": mode, "every": every, "by": by,
                               "status": status, "now": now, "who": who, "about": about, "engine": engine, "due": 0, "made": int(time.time()), "cost": 0.0, "result": "", "asks": []})
+        self.changed()
+
+    def forget_game(self, slug):
+        """Takes waiting jobs for a scratched game off the list. One that's running keeps going until it's stopped."""
+        with self.lock:
+            self.jobs = [j for j in self.jobs if j["status"] not in ("next", "idea") or not re.search(rf"(^/\w+ |games/){re.escape(slug)}(?![\w-])", j["text"])]
         self.changed()
 
     def job(self, key):

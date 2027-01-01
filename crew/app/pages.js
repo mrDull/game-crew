@@ -253,7 +253,7 @@ PAGES.review = (page) => {
 
 // ideas ------------------------------------------------------------------------
 
-const SCORES = { fun: "Fun", back: "Come back", money: "Earns", build: "Easy to build" };
+const SCORES = { fun: "Fun", fresh: "Fresh", back: "Come back", money: "Earns", build: "Easy to build" };
 const LOOKS = [["Chunky studs", "Bricks, bold colors, classic Roblox"], ["Cute and rounded", "Soft shapes, bright, a bit silly"], ["Realistic", "Real materials and moody light"], ["Low poly", "Big flat shapes, calm colors"], ["Painted fantasy", "Hand-painted stone, wood and magic"], ["Anime", "Clean shapes, huge sky, strong colors"], ["Voxel", "Everything from little cubes"], ["Cozy pastel", "Soft, warm and calm"], ["Old Roblox", "Classic bricks and studs"]];
 // What the crew is told, what you see, and what it means.
 const GENRES = [["Simulator", "Simulator", "Collect, upgrade, repeat. Numbers keep going up"], ["Tycoon", "Tycoon", "Build a business and earn cash"], ["Horror", "Horror", "Scary. Hide, run, escape"], ["Roleplay", "Roleplay", "Pretend to be someone: a cop, a parent, a student"],
@@ -263,7 +263,7 @@ const MUST = [["like games that already earn well", "Proven to make money", "Sim
   ["great on phones", "Easy to play on a phone", "Big buttons, simple controls"], ["something that hasn't been done to death", "Something new", "Not a copy of what everyone's already playing"], ["funny to watch in short clips", "Good for TikTok", "Has funny moments people want to record"]];
 
 const meters = (p) => el("dl", { class: "meters" }, ...Object.entries(SCORES).filter(([k]) => p.scores[k] != null).map(([k, label]) => el("div", {}, el("dt", {}, label), el("dd", {}, el("meter", { min: 0, max: 10, value: p.scores[k], "aria-label": label }), ` ${p.scores[k]}`))));
-const IDEA = { approved: "You said yes", building: "Being built", declined: "You passed", changes: "Being reworked", mine: "Your idea" };
+const IDEA = { approved: "You said yes", building: "Being built", declined: "You passed", scratched: "You scratched it", changes: "Being reworked", mine: "Your idea" };
 
 function ideaCard(p) {
   const now = state.ideas.find((i) => i.id === p.id) || { status: "new", ...p };
@@ -293,8 +293,15 @@ function openIdea(p) {
     el("section", {}, el("h3", {}, "Pick the look"), looks, own),
     el("details", {}, el("summary", {}, "Change the words first"), el("div", { class: "edits" }, ...Object.values(edits).map(([l, i]) => field(l, i)))),
     field("Anything to add or change?", note),
-    el("div", { class: "row" }, button("Yes, build it now", decide("approved", { build: true }), "main"), button("Yes, save it for later", decide("approved")), button("Rework it", decide("changes")), button("No thanks", decide("declined"), "plainer")),
+    el("div", { class: "row" }, button("Yes, build it now", decide("approved", { build: true }), "main"), button("Yes, save it for later", decide("approved")), button("Rework it", decide("changes")), ["approved", "building"].includes(p.status) ? button("Scratch it", () => { box.close(); scratchIt(p.name); }, "plainer") : p.status === "scratched" ? null : button("No thanks", decide("declined"), "plainer")),
     el("p", { class: "soft" }, "To build now, open base/BaseGame.rbxlx in Roblox Studio first. They turn a copy of it into this game."));
+}
+
+/** Done with an idea or a game. Asking why is what makes the next ideas better. */
+function scratchIt(name) {
+  const why = el("textarea", { rows: 2, maxLength: 600, placeholder: "It's the same as every other tycoon" });
+  const go = button("Scratch it", () => busy(go, "Saving", async () => { await api("/api/idea", { do: "scratch", name, note: why.value }); box.close(); await refresh(); toast("Scratched. They won't pitch it again."); }), "main");
+  const box = dialog("start", el("h2", {}, `Scratch ${name}?`), el("p", { class: "soft" }, "It leaves your games and nobody brings it up again. The files stay in the games folder."), field("What was wrong with it? (you can skip this)", why), el("div", { class: "row" }, go, button("Keep it", () => box.close(), "plainer")));
 }
 
 function compare(list) {
@@ -305,7 +312,7 @@ function compare(list) {
 }
 
 function ownIdea(fill = "") {
-  const name = el("input", { type: "text", maxLength: 60, required: true }), hook = el("input", { type: "text", maxLength: 160, required: true, value: fill, placeholder: "Carry a wobbling tower of milkshakes across a train" }), play = el("textarea", { rows: 3, maxLength: 320 });
+  const name = el("input", { type: "text", maxLength: 60, required: true }), hook = el("input", { type: "text", maxLength: 160, required: true, value: fill, placeholder: "You are the furniture, and the new owners can't find out" }), play = el("textarea", { rows: 3, maxLength: 320 });
   const keep = async (score) => { if (!name.value.trim() || !hook.value.trim()) return toast("Give it a name and one line about it.");
     try { await api("/api/idea", { do: "own", name: name.value, hook: hook.value, play: play.value });
       if (score) await startJob(`/ideas Score this idea of the owner's: ${name.value}. ${hook.value}. ${play.value}`, `Score my idea: ${name.value}`, "critic");
@@ -322,8 +329,8 @@ const choose = (title, hint, body) => el("div", { class: "choose", role: "group"
 
 PAGES.ideas = (page) => {
   const by = (...s) => state.ideas.filter((i) => s.includes(i.status));
-  const sets = { new: by("new"), changes: by("changes"), approved: by("approved", "building"), mine: by("mine"), old: by("declined") };
-  page.append(head("Ideas", "They check the charts, pitch a few games and throw out the weak ones. You pick.", button("I have an idea", () => ownIdea())));
+  const sets = { new: by("new"), changes: by("changes"), approved: by("approved", "building"), mine: by("mine"), old: by("declined", "scratched") };
+  page.append(head("Ideas", "They come up with a lot of ideas, throw out the weak ones and the repeats, and show you the best. You pick.", button("I have an idea", () => ownIdea())));
   const looking = state.jobs.some((j) => ["working", "next"].includes(j.status) && j.text.startsWith("/ideas"));
   const like = draft("like", el("input", { type: "text", maxLength: 200, placeholder: "Up to five games, any ones" }));
   const more = draft("more", el("input", { type: "text", maxLength: 300, placeholder: "2 to 4 players, nothing scary" }));
@@ -626,7 +633,7 @@ PAGES.games = async (page) => {
   if (state.games.length > 1) page.append(pills(state.games.map((g) => [g.name, title(g.name)]), game.name, (n) => { docView.game = n; draw(); }));
   const go = button("Keep building", () => busy(go, "Starting", () => send("/build " + game.name, "Keep building " + title(game.name), "build")), "main");
   page.append(el("div", { class: "row spread" }, el("h2", {}, title(game.name)), el("div", { class: "row" }, go, button("Play test it", () => send(`Have playtester play the game in games/${game.name}/ that's open in Studio, on a phone sized screen too. List what's broken, confusing or boring, worst first. Don't fix anything yet.`, "Play test " + title(game.name), "build").catch(cheer)),
-    button("Make it better", () => send(`/polish Find why players would quit ${game.name}, what would bring them back and what they'd gladly pay for. Rank fixes by keeping players first.`, "Make " + title(game.name) + " better", "build").catch(cheer)))));
+    button("Make it better", () => send(`/polish Find why players would quit ${game.name}, what would bring them back and what they'd gladly pay for. Rank fixes by keeping players first.`, "Make " + title(game.name) + " better", "build").catch(cheer)), button("Scratch it", () => scratchIt(title(game.name)), "plainer"))));
   const pics = state.review.filter((r) => r.path.startsWith(`games/${game.name}/`) && r.kind !== "clip" && r.status !== "rejected");
   if (pics.length) page.append(album(pics.slice(0, 8).map((r) => r.path), Math.max(pics.length - 8, 0)));
   await docs(page, "game:" + game.name, game.docs);

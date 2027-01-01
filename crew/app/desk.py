@@ -10,7 +10,7 @@ from functools import wraps
 
 from store import DATA, PICTURES, ROOT, UserError, load, made, save
 
-SCORES = ("fun", "back", "money", "build")
+SCORES = ("fun", "fresh", "back", "money", "build")
 PITCH = {"name": 60, "hook": 160, "genre": 40, "play": 320, "minute": 320, "goal": 240, "different": 280, "earns": 280, "clip": 220,
          "icon": 220, "proof": 280, "building": 280, "risk": 220}
 STYLES = ("Chunky studs", "Cute and rounded", "Realistic", "Low poly", "Painted fantasy", "Anime", "Voxel", "Cozy pastel", "Old Roblox")
@@ -90,13 +90,101 @@ def key_of(p):
     return hashlib.sha1(f"{p['name']}|{p['hook']}".encode()).hexdigest()[:10]
 
 
+SAID = {"declined": "the owner said no", "scratched": "the owner started it and scratched it", "building": "already being built", "approved": "the owner already said yes",
+        "new": "already waiting for an answer", "changes": "the owner wants it changed", "mine": "the owner's own idea"}
+DULL = set("a an the and or of to in on it its is are be as at by for from with without you your they them their that this then than so if but not no into out up down off over under while who what when where how all any each every "
+           "one two three more most other another others game games player players friend friends play playing get gets make makes take takes keep keeps go goes back before after until only just can will have has new big bigger".split())
+
+
+def gist(text):
+    """The words that carry an idea, without endings, so "stacking plates" and "stack a plate" match."""
+    out = set()
+    for w in re.findall(r"[a-z0-9+]+", str(text).lower().replace("'", "")):
+        if w not in DULL and len(w) > 2:
+            out.add(re.sub(r"(ing|ers|er|ies|es|ed|s|y|e)$", "", w) if len(w) > 4 else w.rstrip("s"))
+    return out
+
+
+def alike(a, b):
+    """Is this the same game with other words? The same title counts, and so does mostly the same thing to do."""
+    one, two = gist(a["name"]), gist(b["name"])
+    if one == two and one:
+        return True
+    titles = one & two if len(one & two) >= 2 and len(one & two) / min(len(one), len(two)) >= .66 else set()
+    one, two = (gist(f"{x['name']} {x['hook']} {x.get('play', '')}") for x in (a, b))
+    both = len(one & two)
+    return both >= 5 and both / min(len(one), len(two)) >= .5 or bool(titles) and both - len(titles) >= 2
+
+
+def seen_before(p, rows=None):
+    """The earlier idea this one repeats, or None. An idea the owner asked to rework, or came up with, may come back changed."""
+    rows = load(DATA / "ideas.json", []) if rows is None else rows
+    close = [r for r in rows if r["id"] != key_of(p) and alike(p, r)]
+    last = max(close, key=lambda r: r.get("t", 0), default=None)
+    return last if last and last["status"] not in ("changes", "mine") else None
+
+
+def repeats():
+    """Pitches in the newest round that the owner already answered: [(pitch, earlier idea)]."""
+    rows = load(DATA / "ideas.json", [])
+    by = {r["id"]: r for r in rows}
+    out = []
+    for p in pitches():
+        same = by.get(key_of(p))
+        old = same if same and same["status"] not in ("new", "changes", "mine") else None if same else seen_before(p, rows)
+        if old:
+            out.append((p, old))
+    return out
+
+
+def past(most=40):
+    """What was pitched before and what the owner said, for anyone who comes up with ideas."""
+    rows = load(DATA / "ideas.json", [])
+    if not rows:
+        return ""
+    out = ["Ideas the owner already saw. Never pitch one of these again, and not the same thing with a new name, place or theme either.\n"]
+    out += [f"- {r['name']}: {r['hook']} ({SAID.get(r['status'], 'pitched')}{'. They said: ' + r['note'] if r.get('note') else ''})" for r in sorted(rows, key=lambda r: -r.get("t", 0))[:most]]
+    no = [r for r in rows if r["status"] in ("declined", "scratched")]
+    if len(no) >= 3:
+        out.append("\nLook at what the ones they said no to have in common, and stay away from that too.")
+    return "\n".join(out) + "\n"
+
+
+def slug_of(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
+
+
+@alone
+def scratch(name, why=""):
+    """The owner is done with an idea or a game they started. Its files stay, but nobody brings it up again."""
+    rows = ideas()
+    row = next((r for r in rows if slug_of(r["name"]) == slug_of(name) and slug_of(name)), None)
+    if not row:
+        folder = ROOT / "games" / slug_of(name)
+        if not slug_of(name) or not folder.is_dir():
+            raise UserError("There's no idea or game with that name.")
+        doc = next((folder / f for f in ("brief.md", "spec.md", "progress.md") if (folder / f).is_file()), None)
+        says = re.sub(r"(?m)^#.*$|^Approved by.*$", "", doc.read_text(encoding="utf-8", errors="replace")) if doc else ""
+        row = {**read_pitch({"name": name.replace("-", " ").title(), "hook": words(says, 160) or name}), "status": "", "look": "", "note": ""}
+        row["id"] = key_of(row)
+        rows.insert(0, row)
+    row.update(status="scratched", note=words(why, 600) or row["note"], t=int(time.time()))
+    save(DATA / "ideas.json", rows)
+    return row
+
+
+def scratched():
+    """Folder names of games the owner gave up on."""
+    return {slug_of(r["name"]) for r in load(DATA / "ideas.json", []) if r["status"] == "scratched"}
+
+
 @alone
 def ideas():
-    """Every idea so far with what you decided. New ones from the crew are added as they show up."""
+    """Every idea so far with what you decided. New ones from the crew are added as they show up. Repeats aren't."""
     kept = load(DATA / "ideas.json", [])
     seen, fresh = {i["id"] for i in kept}, []
     for p in pitches():
-        if key_of(p) not in seen:
+        if key_of(p) not in seen and not seen_before(p, fresh + kept):
             seen.add(key_of(p))
             fresh.append({**p, "id": key_of(p), "status": "new", "look": "", "note": "", "t": int(time.time())})
     if fresh:
@@ -130,7 +218,7 @@ def decide(body):
         row = find(rows, body.get("id"))
         if what == "remove":
             rows.remove(row)
-        elif what in ("approved", "declined", "changes", "new", "building"):
+        elif what in ("approved", "declined", "changes", "new", "building", "scratched"):
             row.update(status=what, note=words(body.get("note"), 600) or row["note"], look=words(body.get("look"), 200) or row["look"], t=int(time.time()))
             for field in ("name", "hook", "play"):
                 if what == "approved" and body.get(field):
@@ -143,7 +231,7 @@ def decide(body):
 
 def write_brief(row):
     """The approved idea as a file, so whoever builds it has the whole thing."""
-    slug = re.sub(r"[^a-z0-9]+", "-", row["name"].lower()).strip("-")[:40] or row["id"]
+    slug = slug_of(row["name"]) or row["id"]
     folder = ROOT / "games" / slug
     folder.mkdir(parents=True, exist_ok=True)
     parts = [("The idea", row["hook"]), ("What you do", row["play"]), ("First minute", row["minute"]), ("Goal at 10 to 15 minutes", row["goal"]),

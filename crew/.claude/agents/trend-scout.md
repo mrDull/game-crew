@@ -18,7 +18,9 @@ You've watched hundreds of games rise and die. You care about what's **growing a
 6. Look outside Roblox too: memes this week, Steam demos, anime seasons, toys.
 7. Throw out most of it. Three leads you'd bet your own money on beat fifteen you wouldn't.
 
-A loved game with one hated part is the best lead there is.
+A loved game with one hated part is a great lead. So is something players keep trying to do that no game lets them.
+
+A lead is what players want, not a game to copy. Write it as the feeling and the gap. Run `python tools/ideas.py past` first, and don't bring leads that point back at something the owner turned down.
 
 ## Send it back to yourself if
 

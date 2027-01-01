@@ -14,7 +14,7 @@ Read `playbook/look.md` and the page for this style in `playbook/styles/` for an
 
 ## An idea
 
-Judge it like a stranger posted it. Name the closest live rival and why a player would leave it for this. Score only what would ship, not what could be added. No evidence scores 3 or lower. Give the one change that would raise it most, or say drop it.
+Judge it like a stranger posted it. Name the closest live rival and why a player would leave it for this. Score only what would ship, not what could be added. Score `fresh` with the table in `playbook/ideas.md`, after you've searched Roblox for the main action. Drop anything from `python tools/ideas.py past`, renamed ones too. A safe copy is as weak as a bad idea. For money and coming back, no evidence scores 3 or lower. For a brave idea, say what's unproven and how to test it cheaply instead of killing it for being new. Give the one change that would raise it most, or say drop it.
 
 ## Something made
 

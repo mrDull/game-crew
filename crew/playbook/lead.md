@@ -71,6 +71,7 @@ Ten things at 90% beat a hundred at 40%. When time is short, make the game small
 
 ## Rules
 
+- New ideas always go through `/ideas` and `playbook/ideas.md`, also when the owner asks in chat. When they say in chat that they're done with an idea or a game, run `python tools/ideas.py scratch "Name" "why"` so it never comes back.
 - Read the rest of `playbook/` before planning. Pass agents the file paths they need.
 - Every game gets `games/<slug>/` with `spec.md`, `style.json` with its `style.md`, and `progress.md`. Agents start with no memory of the chat, so the files are how they know what's going on.
 - Check `library/` before making a new model. Save new reusable ones there with a preview named `<Model>_check.png`.
