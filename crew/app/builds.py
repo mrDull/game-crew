@@ -40,11 +40,16 @@ def guess(idea):
     return ""
 
 
+ASK = """Work out what to ask the owner before this game gets planned. Nothing gets built or planned in this step.
+
+Read `games/{slug}/brief.md`, `playbook/questions.md`, the owner's rules and `python tools/ideas.py past`. Picture the whole game, and find the places where two good designers would build it differently. Those are the questions.
+
+Write `games/{slug}/questions.json` the way the guide says: 5 to 8 questions that only make sense for this game. They get answered once, by tapping, and then nobody asks again, so make each one count."""
 SPEC = """Plan this game properly. Nothing gets built in this step.
 
 It starts from the working game in `{base}`, which already has saving, a shop and its own loop. Read its `Config.luau` and `Game.luau` or `Main.server.luau` first, so the plan says what stays, what changes and what's new.
 
-1. Designer writes `games/{slug}/spec.md` from `games/{slug}/brief.md`, following their own guide: the twist, the loop with seconds, the first 60 seconds, the first 15 minutes, every system, every number in tables, every zone with its size and why people go there, and what was left out.
+1. Designer writes `games/{slug}/spec.md` from `games/{slug}/brief.md` and the owner's answers in the Never forget list, following their own guide: the twist, the loop with seconds, the first 60 seconds, the first 15 minutes, every system, every number in tables, every zone with its size and why people go there, and what was left out.
 2. Critic reads it against the brief and sends it back once if anything in the brief is missing or it reads like another game.
 3. Save the 10 to 20 things that must never get lost, one at a time: `python tools/plan.py keep {slug} "The twist: ..."`. Names, numbers other parts depend on, what the owner asked for, and what the game must never do. Write each so someone who knows nothing else understands it."""
 STEPS = """Split the whole game into small steps. Nothing gets built in this step.
@@ -95,6 +100,41 @@ def every():
 
 def note(b, text):
     b["log"] = (b.get("log", []) + [{"t": int(time.time()), "text": text[:300]}])[-80:]
+
+
+# questions before anything gets planned -------------------------------------------------
+
+def questions(slug):
+    """What the crew wants to know, and what's wrong with how they wrote it."""
+    rows, out, wrong = load(ROOT / "games" / slug / "questions.json", []), [], []
+    if not isinstance(rows, list) or not rows:
+        return [], ["`questions.json` isn't a list of questions."]
+    for n, r in enumerate(rows[:8], 1):
+        ask = desk.words(r.get("ask"), 160) if isinstance(r, dict) else ""
+        pick = [{"say": desk.words(p["say"], 70), "means": desk.words(p.get("means"), 150)} for p in (r.get("pick") or [] if ask and isinstance(r.get("pick"), list) else []) if isinstance(p, dict) and p.get("say")][:5]
+        best = r.get("best") if isinstance(r, dict) else None
+        if not ask or len(pick) < 2:
+            wrong.append(f"Question {n} needs `ask` and at least 2 in `pick`.")
+        elif type(best) is not int or not 0 <= best < len(pick):
+            wrong.append(f"Question {n} needs `best`, the number of the answer you'd pick, counting from 0.")
+        else:
+            out.append({"ask": ask, "pick": pick, "best": best, "many": r.get("many") is True})
+    if len(out) < 4 and not wrong:
+        wrong.append("That's fewer than 4 questions. There's more to decide in a whole game than that.")
+    return out, wrong
+
+
+def answered(b, rows):
+    """Turns the owner's taps into facts everyone gets. What they skipped is the crew's pick, and says so."""
+    b["facts"] = [f for f in b["facts"] if f["id"] not in b.get("asked", [])]
+    b["asked"], rows = [], rows if isinstance(rows, list) else []
+    for n, q in enumerate(questions(b["slug"])[0]):
+        mine = rows[n] if n < len(rows) and isinstance(rows[n], dict) else {}
+        taps = [q["pick"][i] for i in dict.fromkeys(mine.get("pick") or []) if type(i) is int and 0 <= i < len(q["pick"])] if isinstance(mine.get("pick"), list) else []
+        taps = taps if q["many"] else taps[:1]
+        own = desk.words(mine.get("own"), 160)
+        says = [p["say"] for p in taps] + ([own] if own else [])
+        b["asked"].append(fact(b, f"{q['ask']} {', '.join(says) or q['pick'][q['best']]['say']}", "you" if says else "crew")["id"])
 
 
 # what nobody may forget ------------------------------------------------------------
@@ -241,7 +281,8 @@ def start(slug, name="", idea=None, kind="", limit=None):
         known = [k["id"] for k in kinds()]
         b = {"slug": slug, "name": name or slug.replace("-", " ").title(), "on": True, "status": "building", "gate": None, "pause": "", "kind": kind if kind in known else "", "made": int(time.time()),
              "limit": limit or 150, "spent": 0.0, "lanes": 2, "facts": [], "said": [], "log": [], "since": 0, "backs": 0,
-             "steps": [step("spec", "Write the full plan", "plan", "plan", SPEC.format(slug=slug, base=f"base/kinds/{kind}/" if kind in known else "base/"), files=["spec.md"], must=True, who="designer"),
+             "steps": [step("ask", "Think of what to ask you", "plan", "plan", ASK.format(slug=slug), files=["questions.json"], who="designer"),
+                       step("spec", "Write the full plan", "plan", "plan", SPEC.format(slug=slug, base=f"base/kinds/{kind}/" if kind in known else "base/"), files=["spec.md"], after=["ask"], must=True, who="designer"),
                        step("steps", "Split it into steps", "plan", "plan", STEPS.format(slug=slug), files=["steps.json"], after=["spec"], must=True, who="lead"),
                        step("look", "Make the pictures", "look", "make", LOOK.format(slug=slug), files=["style.json"], after=["spec"], must=True, who="art-director")]}
         for label, text in (("The idea", (idea or {}).get("hook")), ("What you do", (idea or {}).get("play")), ("What makes it different", (idea or {}).get("different")), ("The look", (idea or {}).get("look"))):
@@ -402,6 +443,8 @@ def ready(b):
     by = {s["id"]: s for s in b["steps"]}
     order = list(STAGES)
     out = []
+    if (gate(b) or {}).get("kind") == "questions":
+        return out
     for s in b["steps"]:
         if s["status"] != "waiting" or not all(over(by[a]) for a in s["after"] if a in by):
             continue
@@ -432,7 +475,8 @@ def brief(b, s):
         out.append("\nIt leaves these files behind: " + ", ".join(f"`games/{slug}/{f}`" for f in s["files"]))
     if s["play"]:
         out.append("\nPlaytester runs the play bot at the end, the way `playbook/playbot.md` says. The app reads the bot's own numbers, so a report in words doesn't count. Fix what it finds and run it again.")
-    out.append(f"\nRead `games/{slug}/spec.md`" + (f" and `games/{slug}/style.json`" if (ROOT / "games" / slug / "style.json").exists() else "") + " for the parts this step touches, and pass those parts on. Never work from memory of them.")
+    if s["id"] != "ask":
+        out.append(f"\nRead `games/{slug}/spec.md`" + (f" and `games/{slug}/style.json`" if (ROOT / "games" / slug / "style.json").exists() else "") + " for the parts this step touches, and pass those parts on. Never work from memory of them.")
     if s["mode"] == "build":
         out.append(f"\nThe place is `{spot}`. " if spot else "\nThe place is the one in this game's folder. ")
         out.append("If it isn't open, open it with `open_place` and that path. Never change any other place. When the work is done and nobody is playtesting, save with `save_place`, or the app won't count it.")
@@ -466,7 +510,9 @@ def check(b, s, job, left=""):
             wrong.append(f"`games/{b['slug']}/{f}` was there already and didn't change.")
     if s["id"] == "steps" and not any(x["stage"] == "core" for x in b["steps"]):
         wrong.append("The steps were never saved. Run `python tools/plan.py set` and fix what it says.")
-    if s["id"] == "spec" and len(b["facts"]) < 8:
+    if s["id"] == "ask" and not wrong:
+        wrong += questions(b["slug"])[1]
+    if s["id"] == "spec" and sum(f["by"] == "crew" and f["id"] not in b.get("asked", []) for f in b["facts"]) < 8:
         wrong.append("Fewer than 8 facts were saved with `python tools/plan.py keep`. Someone building step 40 has nothing else to go on.")
     spot = place(b["slug"])
     if s["mode"] == "build" and spot and not (s["id"].startswith("back-") or s["stage"] == "ship") and spot.stat().st_mtime < began:
@@ -515,7 +561,7 @@ def finished(b, s, job, left="", error="", cost=0.0):
         s["status"] = "waiting"
         note(b, f"Not good enough yet, trying again: {s['title']}")
         return
-    s["status"], s["ended"] = ("stuck" if s["must"] or s["stage"] in ("plan", "look", "core", "ship") else "weak"), int(time.time())
+    s["status"], s["ended"] = ("weak" if s["id"] == "ask" else "stuck" if s["must"] or s["stage"] in ("plan", "look", "core", "ship") else "weak"), int(time.time())
     note(b, f"{'Needs you' if s['status'] == 'stuck' else 'Left as not good enough'} after {TRIES} tries: {s['title']}")
     checkpoint(b, s["title"] + " (not good enough)")
 
@@ -526,6 +572,10 @@ def gate(b):
     stuck = next((s for s in steps if s["status"] == "stuck"), None)
     if stuck:
         return {"kind": "stuck", "step": stuck["id"], "title": f"{stuck['title']} didn't work out after {TRIES} tries", "text": stuck["notes"][-1] if stuck["notes"] else ""}
+    if "questions" not in yes and any(s["id"] == "ask" and s["status"] == "done" for s in steps):
+        asks = questions(b["slug"])[0]
+        if asks:
+            return {"kind": "questions", "title": f"{len(asks)} questions before they start", "text": "Tap what you want. Skip any you don't care about and they'll pick.", "asks": asks}
     if "pictures" not in yes and any(s["id"] == "look" and over(s) for s in steps):
         return {"kind": "pictures", "title": "Is this how it should look?", "text": "Nothing goes into Studio until you say yes."}
     core = [s for s in steps if s["stage"] == "core"]
@@ -550,7 +600,7 @@ def more(b):
         steps.append(step(f"ship-{sum(s['stage'] == 'ship' for s in steps) + 1}", "Last checks", "ship", "build", SHIP.format(slug=b["slug"]), files=["ready.md"], who="playtester", play=True))
 
 
-def answer(slug, yes, text=""):
+def answer(slug, yes, text="", rows=None):
     """The owner answered a gate."""
     with LOCK:
         b = get(slug)
@@ -570,6 +620,9 @@ def answer(slug, yes, text=""):
                 s["notes"].append("The owner says: " + text)
         elif yes:
             b.setdefault("yes", []).append(kind)
+            if kind == "questions":
+                answered(b, rows)
+                note(b, "You answered their questions")
             if kind == "pictures":
                 desk.board_ok([f for f in desk.boards() if f.startswith(f"games/{slug}/")])
                 ground(b)
@@ -610,7 +663,7 @@ def change(slug, body):
                 raise UserError("It's being worked on right now.")
             said = desk.words(body.get("text"), 600)
             s.update(status="waiting", tries=0, notes=["The owner wants this redone" + (": " + said if said else ".")])
-            b["yes"] = [y for y in b.get("yes", []) if y != "ship"]
+            b["yes"] = [y for y in b.get("yes", []) if y != "ship" and not (y == "questions" and s["id"] == "ask")]
             b["on"], b["status"] = True, "building"
         elif do == "skip":
             s = find(b, body.get("id"))

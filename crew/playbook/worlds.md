@@ -48,3 +48,5 @@ Under 15,000 is good, over 22,000 is heavy for phones. Grass, leaves and trees a
 - Props are spread evenly. Put them in groups where somebody would use them: crates by the shop, benches by the water.
 - There's one light mood everywhere. One warm spot in a cool place pulls people in.
 - You could drop it into any game. Add the one strange thing this game is about, as big as a house.
+
+Deserts: `"season": "desert"` gives sand and dry bushes, and `"cactus"` is a tree. Islands: `"edge": "sea"` with `"palm"` trees.

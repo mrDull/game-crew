@@ -1,4 +1,5 @@
-- **Build it and leave it.** Say yes to an idea and the crew makes the whole game in small steps, each with a fresh AI. It saves after every step, so you can go back to any of them. You get asked twice: once for the pictures, and once to play a rough version.
+- **Questions first.** Before a build starts, the crew asks 5 to 8 things that only make sense for your game. Tap an answer, write your own, or let them pick. Your answers go on the Never forget list, so every AI gets them.
+- **Build it and leave it.** Say yes to an idea and the crew makes the whole game in small steps, each with a fresh AI. It saves after every step, so you can go back to any of them. After the questions it stops twice: once for the pictures, and once to play a rough version.
 - **Never forget.** Each game has a list of things that must stay true, in your words. Everyone who works on it gets that list, and they check it against the real game as they go.
 - **Your rules.** When you ask for a change that counts next time too, it becomes a rule. Nothing gets a pass until it's checked against your rules.
 - **A bot that plays your game.** It walks around, does the main thing, and shows where nothing happens, what broke and how long each goal took.

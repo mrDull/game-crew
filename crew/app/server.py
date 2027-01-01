@@ -214,7 +214,7 @@ def decide_build(body):
         builds.start(slug, kind=str(body.get("kind") or ""))
     elif do == "answer":
         yes = body.get("yes")
-        builds.answer(slug, yes if yes == "skip" else yes is True, body.get("text"))
+        builds.answer(slug, yes if yes == "skip" else yes is True, body.get("text"), body.get("answers"))
     elif do == "pause":
         crew.pause_build(slug)
     elif do == "back":

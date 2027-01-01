@@ -285,7 +285,7 @@ function openIdea(p) {
   const decide = (what, extra = {}) => async (ev) => busy(ev.target, "Saving", async () => {
     await api("/api/idea", { do: what, id: p.id, look, note: note.value, ...(what === "approved" ? Object.fromEntries(Object.entries(edits).map(([k, [, i]]) => [k, i.value])) : {}), ...extra });
     forget("idea:" + p.id); box.close();
-    if (extra.build) { docView.game = ""; show("games"); toast("They're writing the plan. You'll get pictures to say yes to first."); } else if (what === "changes") toast("They're reworking it. The new version shows up under Ideas."); else if (what === "approved") { tab.ideas = "approved"; show("ideas"); }
+    if (extra.build) { docView.game = ""; show("games"); toast("They're thinking of a few questions for you first."); } else if (what === "changes") toast("They're reworking it. The new version shows up under Ideas."); else if (what === "approved") { tab.ideas = "approved"; show("ideas"); }
   });
   const from = pick([["", "Let them pick the closest one"], ...state.kinds.map((k) => [k.id, `${k.name}: ${k.about.toLowerCase()}`])], "");
   const box = dialog("big idea-page", el("div", { class: "row spread" }, el("div", {}, p.best ? el("p", { class: "flag" }, "The crew's pick") : null, el("h2", {}, p.name), p.genre ? el("p", { class: "soft" }, p.genre) : null), button("Close", () => box.close(), "plainer")),
@@ -298,7 +298,7 @@ function openIdea(p) {
     el("details", {}, el("summary", {}, "Change the words first"), el("div", { class: "edits" }, ...Object.values(edits).map(([l, i]) => field(l, i)))),
     field("Anything to add or change?", note),
     el("div", { class: "row" }, button("Yes, build it now", (ev) => decide("approved", { build: true, kind: from.value })(ev), "main"), button("Yes, save it for later", decide("approved")), button("Rework it", decide("changes")), ["approved", "building"].includes(p.status) ? button("Scratch it", () => { box.close(); scratchIt(p.name); }, "plainer") : p.status === "scratched" ? null : button("No thanks", decide("declined"), "plainer")),
-    el("p", { class: "soft" }, "Build it now makes the whole game in small steps. It asks you twice: once for the pictures, and once to play a rough version."));
+    el("p", { class: "soft" }, "Build it now makes the whole game in small steps. First a few questions about this game, then pictures to say yes to, then a rough version to play. After that it runs without you."));
 }
 
 /** Done with an idea or a game. Asking why is what makes the next ideas better. */

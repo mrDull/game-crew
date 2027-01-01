@@ -9,8 +9,26 @@ const minutes = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padSt
 /** One line for Home. */
 const gateLine = (b) => el("button", { type: "button", class: "line", onclick: () => { docView.game = b.slug; tab.build = "steps"; show("games"); } }, face("lead"), el("span", {}, el("strong", {}, b.gate.title), b.name));
 
+/** Questions about this one game, answered by tapping. Nothing has to be filled in. */
+function questionCard(b) {
+  const g = b.gate, mine = (n) => drafts[`ask:${b.slug}:${n}`] ||= { pick: [], own: "" };
+  const words = draft("gate:" + b.slug, el("textarea", { rows: 2, maxLength: 1500, placeholder: "My friends should be able to join halfway", "aria-label": "Anything else they should know?" }));
+  const one = (q, n) => {
+    const a = mine(n), own = el("input", { type: "text", maxLength: 160, value: a.own, placeholder: "Or say it your way", "aria-label": `Your own answer to: ${q.ask}`, oninput: (ev) => { a.own = ev.target.value; } });
+    const picks = el("div", { class: "looks", role: "group", "aria-label": q.ask }, ...q.pick.map((p, i) => el("button", { type: "button", "aria-pressed": String(a.pick.includes(i)), onclick: () => {
+      a.pick = a.pick.includes(i) ? a.pick.filter((x) => x !== i) : q.many ? [...a.pick, i] : [i];
+      [...picks.children].forEach((k, j) => k.setAttribute("aria-pressed", String(a.pick.includes(j)))); } }, el("strong", {}, p.say), el("span", {}, p.means), i === q.best ? el("small", {}, "They'd pick this") : null)));
+    return el("section", { class: "asked" }, el("h3", {}, q.ask, q.many ? el("span", { class: "soft" }, " Pick as many as you want.") : null), picks, own);
+  };
+  const send = (rows) => (ev) => busy(ev.target, "Starting", async () => {
+    await build(b.slug, { do: "answer", yes: true, text: words.value, answers: rows() }); forget("gate:" + b.slug, ...g.asks.map((_, n) => `ask:${b.slug}:${n}`)); await refresh(); toast("Got it. They're writing the plan. Pictures are next."); });
+  return el("section", { class: "gate" }, el("p", { class: "flag" }, "Waiting for you"), el("h2", {}, g.title), el("p", {}, g.text), ...g.asks.map(one), field("Anything else they should know?", words),
+    el("div", { class: "row" }, button("Start planning", send(() => g.asks.map((_, n) => mine(n))), "main"), button("You decide all of it", send(() => []))));
+}
+
 /** The few things that wait for you, with everything you need to answer right there. */
 function gateCard(b) {
+  if (b.gate.kind === "questions") return questionCard(b);
   const g = b.gate, pics = state.review.filter((r) => r.path.startsWith(`games/${b.slug}/board/`)).slice(0, 8).map((r) => r.path);
   const words = draft("gate:" + b.slug, el("textarea", { rows: 2, maxLength: 1500, placeholder: { pictures: "Darker, and the shop should be round", play: "Digging feels too slow", review: "The shop is hard to find", stuck: "Try it without the moving parts" }[g.kind], "aria-label": "What should change?" }));
   const reply = (yes, label) => (ev) => busy(ev.target, label, async () => { await build(b.slug, { do: "answer", yes, text: words.value }); forget("gate:" + b.slug); await refresh(); });
