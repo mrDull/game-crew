@@ -1,5 +1,5 @@
 {
-  // afterdark.ilyfredo.com. Its own site, separate from the portfolio.
+  // afterdark.ilyfredo.com. Its own site, separate from the portfolio. Any push to site/ goes live by itself.
   "name": "afterdark",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public" },
