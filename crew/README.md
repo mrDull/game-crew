@@ -64,7 +64,7 @@ Work on a copy of any game you care about until you trust it.
 - Pictures of real games and links to creators' posts come from github.com/isaiahagi/roblox-ai. They belong to their makers, download one at a time to your computer, and never go in a game.
 - The menu fonts in `blender/fonts` are Fredoka, Montserrat and Press Start 2P, under the SIL Open Font License. Their notice is in that folder.
 
-To have the crew study YouTube, type `/study` and a topic. It reads captions from the top 20 videos and updates `playbook/videos.md`. It needs `python -m pip install yt-dlp` once.
+To show the crew a video, paste its link in the chat or attach the file, and say which part you mean. They look at it frame by frame. `/watch` does the same and saves a breakdown. To have them study a topic on YouTube, type `/study` and the topic. It reads what people say in the top 20 videos and updates `playbook/videos.md`. The free programs that open videos download by themselves the first time.
 
 It only listens on this computer. Don't forward its port to the internet.
 
@@ -88,7 +88,7 @@ Type `/build`, `/ideas` and the other commands there the same way.
 
 1. Install Blender 5.2 or newer from blender.org.
 2. Test it: `python tools/blender.py blender/example_pizza.py models/pizza`. You should get three FBX files, renders and a smoke flipbook.
-3. On Home, press Download next to Get the expert shelf. It fills `data/shelf` with 308 skills and 3,800 notes. `python tools/install_skills.py` lists every one.
+3. On Home, press Download next to Get the expert shelf. It fills `data/shelf` with 384 skills and 4,400 notes. `python tools/install_skills.py` lists every one.
 4. Optional, to watch it work in an open Blender window: add the official Blender connector from Claude's connector directory and its add-on from lab.blender.org/mcp-server.
 
 To let agents upload models without the Import window, make an Open Cloud key with Assets read and write, then set `ROBLOX_ASSET_KEY` and `ROBLOX_CREATOR` (`user:YOUR_ID` or `group:YOUR_ID`). It still needs `--yes` for each upload.

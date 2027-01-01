@@ -224,7 +224,7 @@ class Other:
         self.crew, self.run = crew, run
         self.brief = brief + ALONE.format(root=ROOT)
         self.text = spell_out(text)
-        self.shots = [ROOT / p for p in re.findall(r"data/shots/[0-9a-f]{16}\.\w+", text) if (ROOT / p).is_file()]
+        self.shots = [ROOT / p for p in re.findall(r"data/shots/[0-9a-f]{16}\.(?:png|jpg|webp|gif)", text) if (ROOT / p).is_file()]
         self.role = "lead"
 
     def gate(self):

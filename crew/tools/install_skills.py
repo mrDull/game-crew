@@ -74,9 +74,26 @@ WHOLE = [
     ("engine", "MSayib/roblox-dev-skill", "46cc55d07eacb6e665b8d290f4fec8e2ca7ddcfb", "MIT", ["SKILL.md", "references"], False),
     ("workflow", "zawarudoovaheaven/roblox-workflow-skills", "a79a76a327b446a5187eb015642b6d0b3e0f951d", "MIT", ["skills/roblox-workflow"], False),
     ("town", "laSenu/roblox-in-this-town", "b1352660e291d26fcbdec57e0034c7c5a4732382", "MIT", ["SKILL.md", "references"], False),
+    ("scenario", "scenario-labs/skills", "e873613a66c4571f9619fea4b524a8c266913867", "MIT", ["skills/game-engines/roblox/scenario-roblox-animation", "skills/game-engines/roblox/scenario-roblox-architecture", "skills/game-engines/roblox/scenario-roblox-assets", "skills/game-engines/roblox/scenario-roblox-data", "skills/game-engines/roblox/scenario-roblox-environment", "skills/game-engines/roblox/scenario-roblox-expert", "skills/game-engines/roblox/scenario-roblox-gameplay", "skills/game-engines/roblox/scenario-roblox-luau", "skills/game-engines/roblox/scenario-roblox-monetization", "skills/game-engines/roblox/scenario-roblox-networking", "skills/game-engines/roblox/scenario-roblox-performance", "skills/game-engines/roblox/scenario-roblox-ui", "skills/game-engines/roblox/scenario-roblox-vfx-audio", "skills/dcc/blender/scenario-blender-animation", "skills/dcc/blender/scenario-blender-blockout", "skills/dcc/blender/scenario-blender-expert", "skills/dcc/blender/scenario-blender-export", "skills/dcc/blender/scenario-blender-geometry-nodes", "skills/dcc/blender/scenario-blender-hard-surface", "skills/dcc/blender/scenario-blender-lighting-rendering", "skills/dcc/blender/scenario-blender-retopology", "skills/dcc/blender/scenario-blender-rigging", "skills/dcc/blender/scenario-blender-sculpting", "skills/dcc/blender/scenario-blender-texturing-shading", "skills/dcc/blender/scenario-blender-uv-baking"], True),
+    ("akito", "AkitoDevs/roblox-brain", "fb69c1c893b54b280559bb853beb8424204ce327", "MIT", ["knowledge"], False),
+    ("vfxmotion", "KanzeroG/roblox-vfx-animation", "7a9ef2484e2cbb4d08e8dcc174165cf5513858df", "MIT", ["SKILL.md", "references", "templates", "scripts"], False),
+    ("vfxsim", "1nird/roblox-vfx-v2", "b2a2a1daa6be92fe7a060d7c6e3a1ad3328c82c1", "free to use, can't be sold", ["skills/roblox-vfx/SKILL.md", "skills/roblox-vfx/references"], False),
+    ("cinema", "adnvli/roblox-cinematic-animation", "405147e9020344157c50047952aee1ef10445dab", "MIT", ["SKILL.md", "references", "recipes", "templates", "scripts"], False),
+    ("r6r15", "dillydog580/animate-roblox-characters", "9f73625a84abdf40144bf769d5c72f6d9a93318e", "MIT", ["animate-roblox-characters"], False),
+    ("keyframes", "Guilherme-M-Mateus/keyframe-coach", "9d21312d4984f78188b7317df74c1890f64df812", "MIT", ["skills"], False),
+    ("gfx", "Temicide/roblox-gfx-skill", "631cc001172691a862eace6a8a872483a1fddeeb", "MIT", ["skills"], False),
+    ("uipro", "isaiahagi/roblox-ui-skill", "9a15b5bd1d00e36e76fbd098138df356ba72ea56", "MIT", ["skills"], False),
+    ("studkit", "archieharris0n/StudUI-Roblox-Skill", "d543f3bb757f05cb37837c3c477d9eb88d36e1f8", "MIT", ["SKILL.md", "THIRD_PARTY_NOTICES.md", "references", "src"], False),
+    ("devkit", "PROROBLOX43/roblox-devkit-ai", "b2e3523b665ec3cedcd9b2420c50c936a98172b3", "MIT", ["skills", "agents"], False),
+    ("suite", "nonlooped/roblox-suite", "6f065c14c76b59ca08be1cd27ca6fe5a37f16503", "MIT", ["roblox-animation", "roblox-audio", "roblox-audit", "roblox-core", "roblox-datastores", "roblox-gamepasses", "roblox-npcs", "roblox-physics", "roblox-teleport", "roblox-testing", "roblox-user-interfaces", "roblox-vfx"], False),
+    ("crusher", "Crusherfire-Media/roblox-skills", "61c3dcae71befd4cdd7add65d130ee052f4fe43a", "MIT", ["plugins/roblox-dev/skills/game-architecture", "plugins/roblox-dev/skills/game-ui-design", "plugins/roblox-dev/skills/luau-style-guide", "plugins/roblox-dev/skills/rbx-perf-profiling", "plugins/roblox-dev/skills/roblox-performance", "plugins/roblox-dev/skills/roblox-testing"], False),
+    ("designer", "excaldev/ro-engineer", "54067e1a67d9251b6521d0e047fbf9cfc18f8a5b", "MIT", ["SKILL.md", "references", "workflows"], False),
+    ("gamemodels", "mintdotgg/mint-threejs-skills", "8154839b302eb3cc1ede5417785c5761d847e2df", "MIT, the models are CC0", ["plugins/mint-game-models/skills/3d-models-for-games"], False),
+    ("worldbuilder", "benigeci/roblox-world-builder", "301b66d510cf08cd5ebc5e4dfcc0764a88663818", "MIT", ["SKILL.md"], False),
+    ("official", "Roblox/roblox-studio-agent-plugin", "57d72048b1d36da3621628dc280baa86e0c6b125", "MIT, by Roblox", ["skills"], False),
 ]
 KEEP = NOTES | {".luau", ".lua", ".png", ".jpg", ".jpeg"}
-VERSION = "5 " + " ".join(p[2][:7] for p in PACKS + WHOLE)
+VERSION = "6 " + " ".join(p[2][:7] for p in PACKS + WHOLE)
 
 
 def fetch(url):

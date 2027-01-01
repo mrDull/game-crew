@@ -1,3 +1,3 @@
-- **New name: Afterdark.** Same app, new name and icon. All your games and settings stay.
-- **A No stays a No.** Things you turned down kept coming back in Review after every update. Fixed. The sample models that come with the app don't show up there anymore either.
-- **Get new ideas makes sense now.** Every choice says what it means.
+- **Your crew can watch videos.** Paste a YouTube or TikTok link, or attach an MP4, and say which part you mean. They go through it frame by frame, then tell you why it works. Under Level up there's a new Watch a video button.
+- **76 more expert skills.** 384 in total now: effects, cutscenes, menus, maps, Blender and safer code. Press Download next to the expert shelf on Home to get them.
+- **Clips just work.** No more installing ffmpeg yourself. It sets itself up the first time.

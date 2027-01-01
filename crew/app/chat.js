@@ -51,6 +51,11 @@ function zoom(src, label) {
   document.body.append(box);
   box.showModal();
 }
+function playFilm(src) {
+  const box = el("dialog", { class: "zoom", onclose: () => box.remove() }, el("video", { src, controls: true, autoplay: true }), el("button", { autofocus: true, onclick: () => box.close() }, "Close"));
+  document.body.append(box);
+  box.showModal();
+}
 
 /** Opens a file the crew wrote, on the page it belongs to. */
 function openFile(path) {
@@ -123,7 +128,7 @@ function happened(e, who, text) {
 function handle(e) {
   const chat = e.run === "chat";
   switch (e.kind) {
-    case "you": add(el("div", { class: "you" }, e.text, e.shots?.length ? el("div", { class: "thumbs" }, ...e.shots.map((s) => el("button", { "aria-label": "See your picture bigger", onclick: () => zoom(shot(s), "Your picture") }, el("img", { src: shot(s), alt: "" })))) : null)); break;
+    case "you": add(el("div", { class: "you" }, e.text, e.shots?.length ? el("div", { class: "thumbs" }, ...e.shots.map((s) => el("button", { "aria-label": film(s) ? "Play your video" : "See your picture bigger", onclick: () => film(s) ? playFilm(shot(s)) : zoom(shot(s), "Your picture") }, thumbOf(s)))) : null)); break;
     case "show": add(say("modeler", el("p", {}, e.files.length === 1 ? "Here's how it looks." : "Here's how they look."), album(e.files, e.more))); happened(e, "modeler", `Finished ${count(e.files.length + (e.more || 0), "picture")}`); break;
     case "pitches": add(say("designer", el("p", {}, "Open one to see all of it, then say yes or no."), el("div", { class: "ideas" }, ...e.ideas.map(ideaCard)))); happened(e, "designer", `Pitched ${count(e.ideas.length, "idea")}`); break;
     case "made": add(say("lead", el("p", {}, "The details are saved here."), fileKeys(e.files))); break;

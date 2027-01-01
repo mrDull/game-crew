@@ -52,7 +52,7 @@ ALLOW = {}
 ALLOW["plan"] = ["Read", "Glob", "Grep", "WebSearch", "WebFetch", "Skill", "Agent", "Task", "TodoWrite",
                  "Edit(reports/**)", "Edit(games/**)", "Edit(playbook/lessons.md)",
                  "Bash(python tools/trends.py *)", "Bash(python tools/liveops.py *)",
-                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/stock.py *)", "Bash(python tools/refs.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
+                 "Bash(python tools/skill.py *)", "Bash(python tools/brain.py *)", "Bash(python tools/assets.py *)", "Bash(python tools/style.py *)", "Bash(python tools/stock.py *)", "Bash(python tools/refs.py *)", "Bash(python tools/watch.py *)", "Bash(python tools/study.py *)", "Bash(python tools/score.py *)", "Bash(python tools/learn.py *)", "Bash(python tools/check_model.py *)", "Bash(python tools/job.py *)"]
 ALLOW["make"] = ALLOW["plan"] + ["Edit(library/**)", "Bash(python tools/blender.py *)", "Bash(python tools/clip.py *)", "Bash(python tools/add_pack.py *)"]
 ALLOW["build"] = ALLOW["make"] + [f"mcp__{STUDIO}__{t}" for t in EDIT_STUDIO]
 for mode in MODES:
@@ -77,8 +77,21 @@ def describe(name, args):
     return f"{label} {target}".strip()[:180]
 
 
+LINK = re.compile(r"https://(?:[\w-]+\.)*(?:youtube\.com|youtu\.be|tiktok\.com|twitch\.tv|medal\.tv|streamable\.com|vimeo\.com|x\.com|twitter\.com)/[^\s<>\"')]+", re.I)
+
+
 def pictures(shots):
-    return "\n\nThe owner attached pictures. Open each one with Read before you start:\n" + "\n".join(f"- data/shots/{s}" for s in shots)
+    """What to tell the crew about the pictures and videos that came along."""
+    films = [s for s in shots if s.endswith((".mp4", ".mov", ".webm"))]
+    still = [s for s in shots if s not in films]
+    return (("\n\nThe owner attached pictures. Open each one with Read before you start:\n" + "\n".join(f"- data/shots/{s}" for s in still)) if still else "") + (
+        ("\n\nThe owner attached videos. Watch each one before you start, following `playbook/watching.md`:\n" + "\n".join(f"- `python tools/watch.py data/shots/{s}`" for s in films)) if films else "")
+
+
+def links(text):
+    """Video links only help if somebody really watches them."""
+    found = [] if text.startswith("/watch") else list(dict.fromkeys(u.rstrip(".,!?;") for u in LINK.findall(text)))[:4]
+    return ("\n\nThere are video links in that. Watch each one before you start, following `playbook/watching.md`:\n" + "\n".join(f"- `python tools/watch.py {u}`" for u in found if not re.search(r"[`$;&|\\]", u))) if found else ""
 
 
 class Run:
@@ -648,7 +661,7 @@ class Crew:
             if not self.room(mode):
                 raise UserError("Another job is changing your game right now. Wait for it to finish.")
             engine, session = self.pick(engine), self.session
-            text += pictures(shots) if shots else ""
+            text += links(text) + (pictures(shots) if shots else "")
             if session and session["engine"] != engine:
                 text, session = self.recap() + text, None
             self.launch(Run("chat", mode, session and session["id"], engine=engine), text, label or said)
@@ -750,6 +763,7 @@ class Crew:
         if not text:
             raise UserError("Say what the job is.")
         label = label or text
+        text += links(text)
         if shots:
             text += pictures(shots)
         if mode not in MODES:

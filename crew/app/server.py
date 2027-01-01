@@ -37,7 +37,8 @@ VIEWABLE = PICTURES | {".mp4", ".mov", ".webm"}
 VIDEO = {".mp4", ".mov", ".webm", ".mkv"}
 MODELS = {".fbx", ".glb"}
 SHOTS = DATA / "shots"
-SHOT = re.compile(r"[0-9a-f]{16}\.(png|jpg|webp|gif)")
+SHOT = re.compile(r"[0-9a-f]{16}\.(png|jpg|webp|gif|mp4|mov|webm)")
+FILMS = (".mp4", ".mov", ".webm")
 OLD = re.compile(r"[0-9a-f]{16}\.(png|jpg|jpeg|webp)")
 STATIC = {**{f"/{f.name}": "text/javascript; charset=utf-8" for f in APP.glob("*.js")}, "/app.css": "text/css; charset=utf-8",
           **{f"/free/{f.name}": "image/webp" for f in (APP / "free").glob("*.webp")},
@@ -108,7 +109,7 @@ def setup():
     import blender
     exe = blender.find()
     return {"engines": {e: bool(engines.find(e)) for e in engines.NAMES}, "os": "mac" if engines.MAC else "windows" if engines.WINDOWS else "linux", "blender": bool(exe and os.path.exists(exe)),
-            "skills": shelf(), "ffmpeg": bool(shutil.which("ffmpeg"))}
+            "skills": shelf(), "ffmpeg": True}
 
 
 def state():
@@ -137,10 +138,36 @@ def keep_shot(data):
     return name
 
 
+def keep_film(read, size):
+    """Saves a video the owner attached, without holding it all in memory. Only the newest eight stay."""
+    head = read(min(size, 64))
+    kind = ("mov" if head[8:12] == b"qt  " else "mp4") if head[4:8] == b"ftyp" else "webm" if head[:4] == b"\x1aE\xdf\xa3" else None
+    if not kind:
+        raise UserError("That video doesn't open here. Use an MP4, MOV or WebM.")
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    for old in sorted((f for f in SHOTS.iterdir() if f.suffix in FILMS), key=lambda f: -f.stat().st_mtime)[7:]:
+        old.unlink(missing_ok=True)
+    name = f"{secrets.token_hex(8)}.{kind}"
+    part, left = SHOTS / f"{name}.part", size - len(head)
+    try:
+        with open(part, "wb") as f:
+            f.write(head)
+            while left > 0:
+                piece = read(min(left, 1 << 20))
+                if not piece:
+                    raise UserError("The video stopped halfway. Try again.")
+                f.write(piece)
+                left -= len(piece)
+        part.replace(SHOTS / name)
+    finally:
+        part.unlink(missing_ok=True)
+    return name
+
+
 def attached(body):
     shots = body.get("shots") or []
     if not isinstance(shots, list) or len(shots) > 6 or not all(isinstance(s, str) and SHOT.fullmatch(s) and (SHOTS / s).is_file() for s in shots):
-        raise UserError("Attach up to 6 pictures.")
+        raise UserError("Attach up to 6 pictures or videos.")
     return shots
 
 
@@ -459,6 +486,16 @@ class Handler(BaseHTTPRequestHandler):
                     self.close_connection = True
                     raise UserError("That picture is too big. Keep it under 15 MB.")
                 return self.reply(200, {"id": keep_shot(self.rfile.read(size))})
+            if self.path == "/api/film":
+                size = int(self.headers.get("Content-Length") or 0)
+                if not 64 < size <= 800_000_000:
+                    self.close_connection = True
+                    raise UserError("Keep a video under 800 MB. A short clip of the part you mean works best.")
+                try:
+                    return self.reply(200, {"id": keep_film(self.rfile.read, size)})
+                except UserError:
+                    self.close_connection = True
+                    raise
             if self.path == "/api/pack":
                 size = int(self.headers.get("Content-Length") or 0)
                 if not 0 < size <= 1_500_000_000:

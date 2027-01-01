@@ -1,6 +1,6 @@
 # Which expert to read
 
-The shelf in `data/shelf/` holds 308 skills and 3,800 notes. Read the one that fits, not the whole row. If the folder is empty, the owner hasn't downloaded it yet: say so once and work from the playbook.
+The shelf in `data/shelf/` holds 384 skills and 4,400 notes. Read the one that fits, not the whole row. If the folder is empty, the owner hasn't downloaded it yet: say so once and work from the playbook.
 
 Not here? `python tools/skill.py ask "question"` searches every note at once and gives the file and line. `python tools/skill.py find "words"` finds a skill. `python tools/skill.py note "<file>" "<heading>"` reads one part of a long note. A path ending in `/` is a folder: list it and open the one that fits.
 
@@ -36,6 +36,9 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Finding holes in your own plan | `data/shelf/grill/skills/grill-my-game/SKILL.md` |
 | Fights that are fun | `data/shelf/gamestack/plugins/gamestack/skills/combat-design/SKILL.md` |
 | What deserves a big reveal | `data/shelf/rodesigner/skills/roblox-fun-effects/SKILL.md` |
+| Numbers for rolls, rarity and RNG games | `data/shelf/akito/knowledge/design/roll-reveals-and-rng-systems.md` |
+| Obby course layout and jump numbers | `data/shelf/akito/knowledge/design/obby-jump-numbers-and-hazards.md` |
+| Why players come back, in psychology | `data/shelf/designer/references/retention-psychology.md` |
 
 ## art-director
 
@@ -45,6 +48,9 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Light that carries the mood | `data/shelf/roblox-lighting/skills/roblox-lighting/SKILL.md` |
 | Judging menus against the style | `data/shelf/rbxui/checklist.md` |
 | How the hits look, one by one | `data/shelf/topgames/01 Games/` |
+| What the default AI look is, and how to avoid it | `data/shelf/akito/knowledge/design/avoid-3d-defaults.md` |
+| Building the look before the systems | `data/shelf/akito/knowledge/design/look-first-build-order.md` |
+| Interface that doesn't look generated | `data/shelf/uipro/skills/roblox-ui/references/anti-slop.md` |
 
 ## critic
 
@@ -57,6 +63,9 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Judging an effect frame by frame | `data/shelf/gates/skills/vfx-review/SKILL.md` |
 | Judging menus | `data/shelf/rbxui/checklist.md` |
 | Judging a whole live game | `data/shelf/guide/references/audit-existing-game.md` |
+| Judging an effect, with a strict list | `data/shelf/vfxmotion/references/vfx-critic.md` |
+| Judging a build with measured checks | `data/shelf/akito/knowledge/building/build-critique-and-checks.md` |
+| Judging menus with a scoring sheet | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-ui/references/critique.md` |
 
 ## modeler
 
@@ -78,6 +87,14 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Holes, floaters, bad faces | `data/shelf/blender5/skills/blender-asset-qa/SKILL.md` |
 | Scale, pivot, export, budgets | `data/shelf/rodesigner/skills/roblox-blender-export/SKILL.md` |
 | Making characters readable | `data/shelf/rodesigner/skills/roblox-character-design/SKILL.md` |
+| Working out a shape before the details | `data/shelf/scenario/skills/dcc/blender/scenario-blender-blockout/SKILL.md` |
+| Hard surfaces at a pro level | `data/shelf/scenario/skills/dcc/blender/scenario-blender-hard-surface/SKILL.md` |
+| Sculpted creatures | `data/shelf/scenario/skills/dcc/blender/scenario-blender-sculpting/SKILL.md` |
+| Cutting down triangles cleanly | `data/shelf/scenario/skills/dcc/blender/scenario-blender-retopology/SKILL.md` |
+| Texture painting and materials | `data/shelf/scenario/skills/dcc/blender/scenario-blender-texturing-shading/SKILL.md` |
+| Weapons that read | `data/shelf/akito/knowledge/art/weapon-design.md` |
+| Trees and leaves | `data/shelf/akito/knowledge/art/tree-structure.md` |
+| Nearly 1,300 more free everyday models, real size | `data/shelf/gamemodels/plugins/mint-game-models/skills/3d-models-for-games/references/models.md` |
 
 ## builder
 
@@ -91,6 +108,11 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | What hit maps look like | `data/shelf/topgames/03 3D Assets and Models/Environment and Map Design.md` |
 | Lighting | `data/shelf/roblox-lighting/skills/roblox-lighting/SKILL.md` |
 | Lighting moods with values | `data/shelf/guide/references/lighting-and-atmosphere.md` |
+| Graybox to finished map, with checks tested in Studio | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-environment/SKILL.md` |
+| Big maps planned at three scales | `data/shelf/worldbuilder/SKILL.md` |
+| Interiors that feel cozy and full | `data/shelf/akito/knowledge/building/cozy-interiors.md` |
+| Lighting those interiors | `data/shelf/akito/knowledge/building/cozy-interiors-lighting.md` |
+| Rebuilding from a picture | `data/shelf/akito/knowledge/building/recreating-from-a-reference.md` |
 
 ## animator
 
@@ -105,6 +127,12 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Cutscenes and intros | `data/shelf/oddblock/skills/roblox-cinematic-director/SKILL.md` |
 | Boss and move cutscenes, camera work | `data/shelf/flowrpot/skills/flowrpotdevs-cinematics/SKILL.md` |
 | Anime fights and transformations | `data/shelf/syphodev/skills/roblox-cutscene/SKILL.md` |
+| Timing and spacing, measured from real motion | `data/shelf/cinema/references/animation-craft.md` |
+| Fight recipes you can load | `data/shelf/cinema/recipes/fight/` |
+| R6 and R15 on real rigs in Blender | `data/shelf/r6r15/animate-roblox-characters/SKILL.md` |
+| Walks and attacks like a game animator | `data/shelf/keyframes/skills/keyframe-coach/SKILL.md` |
+| Playback, blending and faces in Studio | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-animation/SKILL.md` |
+| Camera, shots and trailers, with numbers | `data/shelf/cinema/references/cinematics.md` |
 
 ## vfx-artist
 
@@ -121,6 +149,14 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Effects that grow out of a pet | `data/shelf/oddblock/skills/roblox-pet-vfx/SKILL.md` |
 | Reward and rarity reveals | `data/shelf/topgames/07 VFX/Reward and Rarity VFX.md` |
 | How big an effect should be | `data/shelf/rodesigner/skills/roblox-fun-effects/SKILL.md` |
+| How one effect is designed, from words to layers | `data/shelf/vfxmotion/references/vfx-design.md` |
+| Movement inside an effect | `data/shelf/vfxmotion/references/vfx-motion.md` |
+| Explosions by type | `data/shelf/vfxmotion/references/explosion-patterns/` |
+| Effects locked to the animation | `data/shelf/vfxmotion/references/anim-vfx-sync.md` |
+| Hits by weight | `data/shelf/akito/knowledge/vfx/combat-impacts-by-weight.md` |
+| Brightness and timing values | `data/shelf/akito/knowledge/vfx/brightness-and-timing-values.md` |
+| Auras for each rarity | `data/shelf/akito/knowledge/vfx/rarity-auras.md` |
+| Effects and sound tested live in Studio | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-vfx-audio/SKILL.md` |
 
 ## sound-designer
 
@@ -152,6 +188,10 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Sci-fi and shooter look | `data/shelf/rodesigner/skills/roblox-ui-genre-scifi/SKILL.md` |
 | Icons drawn in code | `data/shelf/oddblock/skills/roblox-stud-icons/SKILL.md` |
 | Matching an icon set | `data/shelf/oddblock/skills/consistent-roblox-icons/SKILL.md` |
+| Every screen, built and measured in Studio | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-ui/SKILL.md` |
+| Nine styles with their rules | `data/shelf/uipro/skills/roblox-ui/references/styles/` |
+| Chunky studded menus with a ready library | `data/shelf/studkit/SKILL.md` |
+| Motion and feedback on buttons | `data/shelf/uipro/skills/roblox-ui/references/motion-feedback.md` |
 
 ## scripter
 
@@ -177,6 +217,11 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Vehicles and physics | `data/shelf/guide/references/physics-and-vehicles.md` |
 | Something fails for no clear reason | `data/shelf/lihfolk/LihFolk Vault V2/SYMPTOMS.md` |
 | Speed | `data/shelf/el4cteo/skills/roblox-performance/SKILL.md` |
+| Gameplay systems: enemies, rounds, states, with working kits | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-gameplay/SKILL.md` |
+| Saves that don't lose data, with a working kit | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-data/SKILL.md` |
+| Laying out a whole game's code | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-architecture/SKILL.md` |
+| Vehicles | `data/shelf/devkit/skills/vehicle-systems/SKILL.md` |
+| Enemies that think | `data/shelf/suite/roblox-npcs/SKILL.md` |
 
 ## playtester
 
@@ -188,6 +233,7 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Testing through Studio | `data/shelf/agentcode/skills/roblox-agent-studio/SKILL.md` |
 | Phones, consoles and more players | `data/shelf/topgames/10 Reference Workflows/Device and Multiplayer Test Plan.md` |
 | Finding a bug's real cause | `data/shelf/lihfolk/skills/roblox-debugging/SKILL.md` |
+| Driving Studio and testing for real | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-expert/SKILL.md` |
 
 ## reviewer
 
@@ -199,6 +245,9 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Paid random items and policy | `data/shelf/lihfolk/skills/roblox-monetization-compliance/SKILL.md` |
 | Everything before going live | `data/shelf/robrain/skills/tools/roblox-publish-checklist/SKILL.md` |
 | Lag | `data/shelf/lihfolk/skills/roblox-performance-audit/SKILL.md` |
+| Remotes an exploiter can't abuse, with a working kit | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-networking/SKILL.md` |
+| Finding what's slow, with measured checks | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-performance/SKILL.md` |
+| A full audit, finding by finding | `data/shelf/suite/roblox-audit/SKILL.md` |
 
 ## thumbnail-artist
 
@@ -209,6 +258,7 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | Testing a thumbnail on a fake Home page | `data/shelf/oddblock/skills/roblox-thumbnail-lab/SKILL.md` |
 | Icon, thumbnails, logo, loading screen | `data/shelf/rodesigner/skills/roblox-store-art-pack/SKILL.md` |
 | Posing and lighting the shot | `data/shelf/oddblock/skills/roblox-thumbnail-gfx/SKILL.md` |
+| Posed character renders in six looks | `data/shelf/gfx/skills/roblox-gfx/SKILL.md` |
 
 ## marketer
 
@@ -232,5 +282,6 @@ Not here? `python tools/skill.py ask "question"` searches every note at once and
 | How hits time their updates | `data/shelf/topgames/02 Game Design/Live Ops and Update Cadence.md` |
 | Saving a game that's dropping | `data/shelf/guide/references/audit-existing-game.md` |
 | Real players say it lags | `data/shelf/oddblock/skills/roblox-smooth-release/SKILL.md` |
+| Passes, subscriptions and events, done right | `data/shelf/scenario/skills/game-engines/roblox/scenario-roblox-monetization/SKILL.md` |
 
 Each pack's makers and license are in its own folder and in `README.md`.

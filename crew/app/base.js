@@ -171,28 +171,31 @@ function dialog(cls, ...kids) {
   return box;
 }
 
-/** Pictures you attach: button, paste or drop. Up to six. */
+/** Pictures and videos you attach: button, paste or drop. Up to six. */
+const film = (id) => /\.(mp4|mov|webm)$/.test(id);
+const thumbOf = (id, cls = "") => film(id) ? el("video", { src: shot(id) + "#t=0.1", muted: true, preload: "metadata", playsInline: true, class: cls }) : el("img", { src: shot(id), alt: "", class: cls });
 const held = {};
 let pasteInto = null;
 function pictureBox(key) {
   const list = held[key] ??= [];
   const strip = el("div", { class: "shots" });
-  const draw = () => { strip.hidden = !list.length; strip.replaceChildren(...list.map((id) => el("button", { type: "button", "aria-label": "Take this picture off", title: "Take it off",
-    onclick: () => { list.splice(list.indexOf(id), 1); draw(); } }, el("img", { src: shot(id), alt: "" }), el("span", {}, "\u00d7")))); };
+  const draw = () => { strip.hidden = !list.length; strip.replaceChildren(...list.map((id) => el("button", { type: "button", "aria-label": film(id) ? "Take this video off" : "Take this picture off", title: "Take it off",
+    onclick: () => { list.splice(list.indexOf(id), 1); draw(); } }, thumbOf(id), el("span", {}, "\u00d7")))); };
   const add = async (files) => {
-    for (const f of [...files].filter((x) => x.type.startsWith("image/"))) {
-      if (list.length >= 6) { toast("Six pictures at most."); break; }
-      try { list.push(await keepPicture(f)); draw(); } catch (err) { toast(err.message || "That picture didn't work."); }
+    for (const f of [...files].filter((x) => /^(image|video)\//.test(x.type) || /\.(mp4|mov|webm)$/i.test(x.name))) {
+      if (list.length >= 6) { toast("Six at most."); break; }
+      if (f.size > 40e6) toast("Adding your video. Give it a second.");
+      try { list.push(await keepPicture(f)); draw(); } catch (err) { toast(err.message || "That one didn't work."); }
     }
   };
-  const input = el("input", { type: "file", class: "picker", accept: "image/png,image/jpeg,image/webp,image/gif", multiple: true, hidden: true, onchange: () => { add(input.files); input.value = ""; } });
-  const open = el("button", { type: "button", class: "attach", "aria-label": "Add a picture", title: "Add a picture. You can also paste or drop one.", onclick: () => input.click() }, icon("picture", 18));
+  const input = el("input", { type: "file", class: "picker", accept: "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/quicktime,video/webm", multiple: true, hidden: true, onchange: () => { add(input.files); input.value = ""; } });
+  const open = el("button", { type: "button", class: "attach", "aria-label": "Add a picture or video", title: "Add a picture or a video. You can also paste or drop one.", onclick: () => input.click() }, icon("picture", 18));
   draw();
   pasteInto = add;
   return { strip, open, input, list, add, clear: () => { list.length = 0; draw(); } };
 }
 async function keepPicture(blob) {
-  const res = await fetch("/api/shot", { method: "POST", headers: { "X-Studio": "1" }, body: blob });
+  const res = await fetch(/^image\//.test(blob.type) ? "/api/shot" : "/api/film", { method: "POST", headers: { "X-Studio": "1" }, body: blob });
   const data = await res.json();
   if (!res.ok) throw new Error(data.error);
   return data.id;

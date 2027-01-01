@@ -312,7 +312,8 @@ def tool(name):
     return __import__(name)
 
 
-PACKS = {"kogical": "Current Luau", "engine": "Engine right now", "workflow": "Testing with AI", "lihfolk": "LihFolk vault", "topgames": "Hit game breakdowns", "guide": "Roblox building guide", "vfxmith": "Studied effects", "course": "Full Roblox course", "blender5": "Blender", "craft": "Game design craft",
+PACKS = {"scenario": "Studio and Blender experts", "akito": "Roblox craft notes", "vfxmotion": "Effects in motion", "vfxsim": "Effects lab", "cinema": "Cutscenes, measured", "r6r15": "Character animation", "keyframes": "Keyframe coach", "gfx": "Character renders", "uipro": "Menu craft", "studkit": "Stud menu kit", "devkit": "Dev kit", "suite": "Roblox suite", "crusher": "Speed and testing", "designer": "Player psychology", "gamemodels": "More free models", "worldbuilder": "World builder", "official": "Roblox's own",
+         "kogical": "Current Luau", "engine": "Engine right now", "workflow": "Testing with AI", "lihfolk": "LihFolk vault", "topgames": "Hit game breakdowns", "guide": "Roblox building guide", "vfxmith": "Studied effects", "course": "Full Roblox course", "blender5": "Blender", "craft": "Game design craft",
          "gamestack": "Studio methods", "rbxui": "Hit game menus", "studui": "Stud menus", "robrain": "Roblox brain", "rodesigner": "RoDesigner", "syphodev": "SyphoDev", "oddblock": "Oddblock", "el4cteo": "Engineering",
          "moves": "Moves and hits", "voxel": "Voxel art", "ash": "Business", "gates": "Quality gates", "juice": "Game feel", "playbook": "Our playbook", "games": "Your games", "reports": "Research"}
 

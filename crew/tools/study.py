@@ -4,8 +4,7 @@
     python tools/study.py --all --top 20        every topic in TOPICS
     python tools/study.py https://www.youtube.com/watch?v=...
 
-Needs yt-dlp:  python -m pip install -U yt-dlp
-Saves captions only, never the video. For your own study: don't repost them.
+Saves captions only. To see the picture too, use tools/watch.py. For your own study: don't repost them.
 """
 import argparse, json, re, sys, time
 from pathlib import Path
@@ -97,10 +96,10 @@ def main():
     a = ap.parse_args()
     if not a.topic and not a.all:
         ap.error("give a topic, a video link, or --all")
-    try:
-        from yt_dlp import YoutubeDL
-    except ImportError:
-        sys.exit("This needs yt-dlp. Run: python -m pip install -U yt-dlp")
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import video
+    video.ytdlp()
+    from yt_dlp import YoutubeDL
     if a.topic and re.match(r"https://(www\.)?(youtube\.com|youtu\.be)/", a.topic):
         with YoutubeDL({"quiet": True, "no_warnings": True, "skip_download": True}) as ydl:
             item = save(ydl, a.topic, OUT / "single")

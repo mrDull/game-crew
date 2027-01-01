@@ -1,4 +1,4 @@
-"""Turn gameplay footage into a vertical clip with a hook on top. Needs ffmpeg.
+"""Turn gameplay footage into a vertical clip with a hook on top.
 
   python tools/clip.py clips/in/fail.mp4 --hook "he had ONE job" --start 12 --length 14 --style split
 
@@ -12,6 +12,9 @@ import sys
 import tempfile
 import textwrap
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import video
 
 OUT = Path(__file__).resolve().parent.parent / "clips" / "out"
 FONTS = [r"C:\Windows\Fonts\ariblk.ttf", r"C:\Windows\Fonts\arialbd.ttf",
@@ -42,8 +45,6 @@ def main():
     ap.add_argument("--start", type=float, default=0)
     ap.add_argument("--length", type=float, default=15)
     args = ap.parse_args()
-    if not shutil.which("ffmpeg"):
-        sys.exit("ffmpeg isn't installed. On Windows: winget install Gyan.FFmpeg")
     if not args.video.is_file():
         sys.exit("Can't find that video.")
     font = next((f for f in FONTS if Path(f).exists()), None)
@@ -73,7 +74,7 @@ def main():
                       f"fontcolor=white:borderw=10:bordercolor=black:x=(w-text_w)/2:y={top + i * int(size * 1.15)}[v{i + 1}]")
             last = f"v{i + 1}"
         done = subprocess.run(
-            ["ffmpeg", "-y", "-v", "error", "-ss", str(args.start), "-t", str(args.length),
+            [video.ffmpeg(), "-y", "-v", "error", "-ss", str(args.start), "-t", str(args.length),
              "-i", str(args.video.resolve()), "-filter_complex", chain, "-map", f"[{last}]", "-map", "0:a?",
              "-r", "30", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
              "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(target.resolve())],
