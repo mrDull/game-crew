@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Afterdark - AI automation for Roblox Studio</title>
+<meta name="description" content="A crew of AI agents that builds your Roblox game in Studio and Blender while you do something else. You say yes or no.">
+<meta property="og:title" content="Afterdark">
+<meta property="og:description" content="AI automation for Roblox Studio. Your crew works after dark.">
+<meta property="og:image" content="https://afterdark.ilyfredo.com/og.png">
+<meta property="og:url" content="https://afterdark.ilyfredo.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a0e22">
+<link rel="icon" href="/icon.png">
+<link rel="preload" href="/geist.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Geist; src: url(/geist.woff2) format("woff2"); font-weight: 300 900; font-display: swap; }
+:root { --night: #0a0e22; --deep: #070918; --tile: #131937; --line: #28305a; --text: #eef0fa; --soft: #a2a9cb; --moon: #ffc94d; --pale: #ffe9a8; --ink: #1c1503; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--night); color: var(--text); font: 17px/1.6 Geist, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 600; font-size: 18px; text-decoration: none; letter-spacing: -.01em; }
+.brand svg { width: 26px; }
+nav { display: flex; gap: 26px; font-size: 15px; color: var(--soft); }
+nav a { text-decoration: none; } nav a:hover { color: var(--text); }
+.hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: center; padding: 76px 0 110px; }
+h1 { font-size: clamp(42px, 6.4vw, 78px); line-height: 1.02; letter-spacing: -.045em; font-weight: 650; text-wrap: balance; }
+.hero p { margin-top: 24px; font-size: 19px; color: var(--soft); max-width: 32em; }
+.get { margin-top: 34px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.button { display: inline-block; padding: 14px 24px; border-radius: 10px; background: var(--moon); color: var(--ink); font-weight: 650; text-decoration: none; }
+.button:hover { background: var(--pale); }
+.get span { font-size: 15px; color: var(--soft); }
+.moon { width: 100%; max-width: 400px; justify-self: center; overflow: visible; }
+.t { animation: drop .7s cubic-bezier(.2, 1.25, .4, 1) both; animation-delay: calc(var(--i) * 55ms + .15s); }
+@keyframes drop { from { opacity: 0; transform: translateY(-120px); } }
+.star { animation: drop .7s both, blink 5s 3s infinite; animation-delay: 1.5s, 3s; }
+@keyframes blink { 0%, 88%, 100% { opacity: 1; } 94% { opacity: .25; } }
+h2 { font-size: clamp(30px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035em; font-weight: 650; text-wrap: balance; }
+h3 { font-size: 20px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.night { background: linear-gradient(var(--deep), #10163a 62%, #3a2c5c 88%, #84546a); padding: 110px 0 130px; }
+.night .wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 70px; }
+.night .say { position: sticky; top: 90px; align-self: start; }
+.say p { margin-top: 18px; color: var(--soft); }
+ol { list-style: none; padding: 0; }
+li { display: grid; grid-template-columns: 122px 1fr; gap: 22px; padding: 24px 0; border-top: 1px solid rgb(255 255 255 / .13); }
+li p { margin-top: 3px; color: #c9cde3; }
+time { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--moon); white-space: nowrap; }
+.see { padding: 120px 0 40px; }
+article { display: grid; grid-template-columns: 1fr 1.9fr; gap: 54px; align-items: center; margin-top: 76px; }
+article:nth-of-type(even) { grid-template-columns: 1.9fr 1fr; } article:nth-of-type(even) img { order: -1; }
+article h3 { font-size: 27px; letter-spacing: -.03em; line-height: 1.16; text-wrap: balance; }
+article p { margin-top: 12px; color: var(--soft); }
+article img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid var(--line); }
+.rules { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; padding: 110px 0; }
+.rules ul { padding: 0; list-style: none; margin-top: 24px; }
+.rules li { display: block; padding: 16px 0; border-color: var(--line); color: var(--soft); } .rules strong { color: var(--text); font-weight: 600; }
+.last { background: var(--tile); text-align: center; padding: 96px 0; }
+.last p { margin: 16px auto 0; max-width: 34em; color: var(--soft); } .last svg { width: 74px; margin-bottom: 26px; }
+.soon { display: inline-block; margin-top: 30px; padding: 13px 22px; border-radius: 10px; border: 1px solid var(--moon); color: var(--pale); font-weight: 600; }
+footer { padding: 34px 0 44px; font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 10px 30px; justify-content: space-between; }
+footer p { max-width: 46em; }
+:focus-visible { outline: 3px solid var(--moon); outline-offset: 4px; border-radius: 4px; }
+@media (max-width: 860px) {
+  .hero, .night .wrap, .rules, article, article:nth-of-type(even) { grid-template-columns: 1fr; }
+  .hero { padding: 34px 0 80px; gap: 44px; } .moon { max-width: 230px; order: -1; justify-self: start; }
+  .night { padding: 80px 0 100px; } .night .wrap, .rules { gap: 40px; } .night .say { position: static; }
+  article { gap: 22px; margin-top: 60px; } article:nth-of-type(even) img { order: 0; } .see { padding-top: 84px; } .rules { padding: 84px 0; }
+}
+@media (max-width: 520px) { body { font-size: 16px; } nav a:not(:last-child) { display: none; } li { grid-template-columns: 1fr; gap: 4px; } }
+@media (prefers-reduced-motion: reduce) { .t, .star { animation: none; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<a class="brand" href="/"><svg viewBox="0 0 350 350" aria-hidden="true"><rect x="102" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="152" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="202" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="52" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="102" y="52" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="2" y="102" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="102" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="2" y="152" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="152" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="2" y="202" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="202" width="46" height="46" rx="9" fill="#FFC94D"/><rect x="302" y="202" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="52" y="252" width="46" height="46" rx="9" fill="#FFC94D"/><rect x="102" y="252" width="46" height="46" rx="9" fill="#FFC94D"/><rect x="152" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="202" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="252" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="102" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="152" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="202" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="252" y="102" width="46" height="46" rx="9" fill="#fff"/></svg>Afterdark</a>
+<nav><a href="#night">How it works</a><a href="#see">See it</a><a href="#get">Download</a></nav>
+</header>
+<main class="hero">
+<div>
+<h1>Your Roblox game gets better while you sleep.</h1>
+<p>Afterdark is AI automation for Roblox Studio. Tell a crew of AI agents what you want. They model it in Blender, build it in Studio and test it. You say yes or no.</p>
+<div class="get"><a class="button" href="#get">Get Afterdark</a><span>For Mac and Windows</span></div>
+</div>
+<svg class="moon" viewBox="0 0 350 350" role="img" aria-label="A crescent moon made of blocks"><rect class="t" style="--i:18" x="102" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:17" x="152" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:19" x="202" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:16" x="52" y="52" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:15" x="102" y="52" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:13" x="2" y="102" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:14" x="52" y="102" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:12" x="2" y="152" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:11" x="52" y="152" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:8" x="2" y="202" width="46" height="46" rx="9" fill="#FFE9A8"/><rect class="t" style="--i:10" x="52" y="202" width="46" height="46" rx="9" fill="#FFC94D"/><rect class="t" style="--i:9" x="302" y="202" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t" style="--i:4" x="52" y="252" width="46" height="46" rx="9" fill="#FFC94D"/><rect class="t" style="--i:3" x="102" y="252" width="46" height="46" rx="9" fill="#FFC94D"/><rect class="t" style="--i:5" x="152" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t" style="--i:7" x="202" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t" style="--i:6" x="252" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t" style="--i:2" x="102" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t" style="--i:1" x="152" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t" style="--i:0" x="202" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect class="t star" style="--i:24" x="252" y="102" width="46" height="46" rx="9" fill="#fff"/></svg>
+</main>
+</div>
+<section class="night" id="night">
+<div class="wrap">
+<div class="say"><h2>What one night could look like</h2><p>An example, not a promise. Small jobs take minutes, big ones take longer. Close the window if you want, they keep going as long as your computer is on.</p></div>
+<ol><li><time>11:40 PM</time><div><h3>You</h3><p>Say what you want before bed: the shop looks bare, make it feel like a real diner.</p></div></li><li><time>11:48 PM</time><div><h3>Art director</h3><p>Shows you pictures of how it could look. You say yes, and go to sleep.</p></div></li><li><time>12:25 AM</time><div><h3>Modeler</h3><p>Builds the booths, the counter and the sign in Blender.</p></div></li><li><time>2:10 AM</time><div><h3>Builder</h3><p>Puts it all in your game in Roblox Studio, in the right spots and sizes.</p></div></li><li><time>3:05 AM</time><div><h3>Critic</h3><p>Scores the counter 6.5 out of 10 and sends it back. It gets fixed.</p></div></li><li><time>4:30 AM</time><div><h3>Tester</h3><p>Plays it, and finds a stool you can get stuck behind.</p></div></li><li><time>7:15 AM</time><div><h3>You again</h3><p>Before and after pictures are waiting. Keep it, change it, or say no.</p></div></li></ol>
+</div>
+</section>
+<section class="see wrap" id="see">
+<h2>Take a look inside</h2>
+<article><div><h3>Sixteen specialists and a lead</h3><p>Each one has a single job, like models, menus, sound or testing. Pick which AI runs each of them.</p></div><img src="/crew.webp" alt="The crew page in Afterdark" width="1600" height="1000" loading="lazy"></article><article><div><h3>6,545 free models to start from</h3><p>Plus 2,937 photo-real surfaces and thousands of sounds. Search, press Add, and it's sized for a Roblox player.</p></div><img src="/library.webp" alt="The library page in Afterdark" width="1600" height="1000" loading="lazy"></article><article><div><h3>Fix the game you already have</h3><p>Bare map, boring menus, bad lighting, lag on old phones. Pick one and they know how to do the rest.</p></div><img src="/level.webp" alt="The level page in Afterdark" width="1600" height="1000" loading="lazy"></article><article><div><h3>Find a game worth making</h3><p>They check what's growing on Roblox, pitch a few games and throw out the weak ones.</p></div><img src="/ideas.webp" alt="The ideas page in Afterdark" width="1600" height="1000" loading="lazy"></article><article><div><h3>Nothing counts until you say so</h3><p>Everything they make comes back to you as a picture. Draw on it, ask for changes, or turn it down.</p></div><img src="/review.webp" alt="The review page in Afterdark" width="1600" height="1000" loading="lazy"></article>
+</section>
+<section class="rules wrap">
+<div><h2>You stay in charge</h2><ul>
+<li><strong>It never publishes on its own.</strong> Not your game, not a post, not an ad. It won't spend your Robux either.</li>
+<li><strong>Pictures first.</strong> For big changes you see how it will look before anything goes into your game.</li>
+<li><strong>You pick how much it asks.</strong> Every time, only for the big stuff, or never.</li>
+<li><strong>Your files stay on your computer.</strong> The AI you connect sees what it needs to do the job.</li></ul></div>
+<div><h2>What you need</h2><ul>
+<li><strong>A computer.</strong> A Mac with an Apple chip, or a Windows PC.</li>
+<li><strong>Roblox Studio.</strong> Free, from Roblox.</li>
+<li><strong>Blender.</strong> Free. It's how your crew makes its own models.</li>
+<li><strong>An AI to run it.</strong> Claude, ChatGPT or Gemini. You can mix them.</li></ul></div>
+</section>
+<section class="last" id="get">
+<div class="wrap"><svg viewBox="0 0 350 350" aria-hidden="true"><rect x="102" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="152" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="202" y="2" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="52" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="102" y="52" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="2" y="102" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="102" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="2" y="152" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="152" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="2" y="202" width="46" height="46" rx="9" fill="#FFE9A8"/><rect x="52" y="202" width="46" height="46" rx="9" fill="#FFC94D"/><rect x="302" y="202" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="52" y="252" width="46" height="46" rx="9" fill="#FFC94D"/><rect x="102" y="252" width="46" height="46" rx="9" fill="#FFC94D"/><rect x="152" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="202" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="252" y="252" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="102" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="152" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="202" y="302" width="46" height="46" rx="9" fill="#F0A42B"/><rect x="252" y="102" width="46" height="46" rx="9" fill="#fff"/></svg>
+<h2>Almost ready</h2>
+<p>The first public version for Mac and Windows is being finished. The download will be right here.</p>
+<span class="soon">Coming soon</span></div>
+</section>
+<footer class="wrap"><p>Afterdark isn't made by or connected to Roblox, Anthropic, OpenAI or Google.</p><a href="https://ilyfredo.com">Made by Fredo</a></footer>
+</body>
+</html>

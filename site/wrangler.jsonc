@@ -1,0 +1,7 @@
+{
+  // afterdark.ilyfredo.com. Its own site, separate from the portfolio.
+  "name": "afterdark",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "afterdark.ilyfredo.com", "custom_domain": true }]
+}
